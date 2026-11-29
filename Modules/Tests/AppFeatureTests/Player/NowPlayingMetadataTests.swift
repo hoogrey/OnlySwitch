@@ -62,6 +62,15 @@ struct NowPlayingMetadataTests {
         #expect(state.mediaInfo[MPNowPlayingInfoPropertyPlaybackRate] as? Double == 0)
     }
 
+    @Test func pausingPreservesFiniteTimelineAndSetsZeroPlaybackRate() {
+        var state = NowPlayingMetadataState(playbackID: UUID(), station: "Concert")
+        state.updateTiming(elapsed: 15, duration: 90, isPlaying: true)
+        state.setPlaying(false)
+        #expect(state.mediaInfo[MPMediaItemPropertyPlaybackDuration] as? Double == 90)
+        #expect(state.mediaInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] as? Double == 15)
+        #expect(state.mediaInfo[MPNowPlayingInfoPropertyPlaybackRate] as? Double == 0)
+    }
+
     @Test func boundedProgramPublishesOnlyAValidMediaTimeline() {
         var state = NowPlayingMetadataState(playbackID: UUID(), station: "Concert")
         state.updateTiming(elapsed: 15, duration: 90, isPlaying: false)

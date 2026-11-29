@@ -76,6 +76,7 @@ extension AudioPlayer {
             return .success
         }
         
+        commandCenter.togglePlayPauseCommand.isEnabled = true
         commandCenter.togglePlayPauseCommand.addTarget{ event in
             guard let item = self.currentPlayerItem else {return .commandFailed}
             item.isPlaying = !item.isPlaying
@@ -135,6 +136,7 @@ extension AudioPlayer {
         commandCenter.previousTrackCommand.isEnabled = false
         commandCenter.playCommand.isEnabled = false
         commandCenter.pauseCommand.isEnabled = false
+        commandCenter.togglePlayPauseCommand.isEnabled = false
         commandCenter.nextTrackCommand.removeTarget(nil)
         commandCenter.previousTrackCommand.removeTarget(nil)
         commandCenter.pauseCommand.removeTarget(nil)

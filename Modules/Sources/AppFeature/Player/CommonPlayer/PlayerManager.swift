@@ -11,7 +11,6 @@ import Foundation
 final class PlayerManager: @unchecked Sendable {
     static let shared = PlayerManager()
     var player:AudioPlayer!
-    private var remoteCommandsConfigured = false
     
     var soundWaveEffectDisplay:Bool{
         Preferences.shared.soundWaveEffectDisplay
@@ -20,7 +19,6 @@ final class PlayerManager: @unchecked Sendable {
     init() {
         
         self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
-        updateRemoteCommands()
         
         NotificationCenter.default.addObserver(forName: .soundWaveToggle, object: nil, queue: .main, using: { [self] _ in
             
@@ -28,24 +26,19 @@ final class PlayerManager: @unchecked Sendable {
             
             self.player.currentPlayerItem?.isPlaying = false
             self.player.clearCommandCenter()
-            self.remoteCommandsConfigured = false
             
             self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
             self.player.currentPlayerItem = currentPlayerItem
             
-            self.updateRemoteCommands()
+            MainActor.assumeIsolated {
+                (self.player as? HostedAudioPlayer)?.synchronizeMediaSession()
+            }
         })
     }
 
     @MainActor
     func applyAvailabilityChange(for type: PlayerType, enabled: Bool) {
-        if enabled {
-            if remoteCommandsConfigured, let item = player.currentPlayerItem,
-               item.type == type, !item.isPlaying {
-                player.setupNowPlaying()
-                player.pauseCommandCenter()
-            }
-        } else {
+        if !enabled {
             let item: CommonPlayerItem
             switch type {
             case .Radio:
@@ -54,22 +47,8 @@ final class PlayerManager: @unchecked Sendable {
                 item = BackNoisesTrackManager.shared.currentBackNoisesItem
             }
             // A noise download can have playback intent before it becomes the current item.
-            if item.isPlaying { item.isPlaying = false }
-            if player.currentPlayerItem === item {
-                player.clearNowPlaying()
-            }
+            if item.isPlaying || player.currentPlayerItem === item { item.isPlaying = false }
         }
-        updateRemoteCommands()
-    }
-
-    private func updateRemoteCommands() {
-        let shouldConfigure = Preferences.shared.radioEnable || Preferences.shared.backNoisesEnable
-        guard shouldConfigure != remoteCommandsConfigured else { return }
-        remoteCommandsConfigured = shouldConfigure
-        if shouldConfigure {
-            player.setupRemoteCommandCenter()
-        } else {
-            player.clearCommandCenter()
-        }
+        (player as? HostedAudioPlayer)?.synchronizeMediaSession()
     }
 }

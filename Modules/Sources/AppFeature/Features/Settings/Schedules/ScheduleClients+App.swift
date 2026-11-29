@@ -34,9 +34,11 @@ extension ScheduleExecutorClient {
                 guard let remoteAction = action.remoteAction(currentlyOn: currentlyOn) else {
                     return .failed("Current state unavailable")
                 }
-                let response = await router.perform(
-                    RemoteActionRequest(requestID: UUID(), controlID: id, action: remoteAction)
-                )
+                let response = await RadioOperationContext.$isScheduled.withValue(true) {
+                    await router.perform(
+                        RemoteActionRequest(requestID: UUID(), controlID: id, action: remoteAction)
+                    )
+                }
                 switch response.result {
                 case .success: return .succeeded
                 case let .failure(error): return .failed(error.message)

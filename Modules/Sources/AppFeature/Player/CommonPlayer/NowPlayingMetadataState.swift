@@ -36,6 +36,8 @@ struct NowPlayingMetadataState {
         programArtwork = data
     }
 
+    mutating func setPlaying(_ playing: Bool) { isPlaying = playing }
+
     mutating func updateTiming(elapsed: Double?, duration: Double?, isPlaying: Bool) {
         self.isPlaying = isPlaying
         guard let duration, duration.isFinite, duration > 0,

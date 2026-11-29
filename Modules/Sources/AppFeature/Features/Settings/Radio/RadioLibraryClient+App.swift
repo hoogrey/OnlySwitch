@@ -125,7 +125,7 @@ final class RadioLibraryAdapter {
         try save()
         guard previewingStationID == nil, player.id == id else { return }
         let wasPlaying = player.isPlaying
-        if urlChanged, wasPlaying { player.isPlaying = false }
+        if urlChanged { player.isPlaying = false }
         player.model.artworkURL = radio.favicon.flatMap(URL.init(string:))
         player.title = station.name
         player.streamUrl = station.streamURL
@@ -157,13 +157,14 @@ final class RadioLibraryAdapter {
         restoreStationID = nil
         RadioStationSwitch.shared.setPlayerItem(station: station)
         Preferences.shared.radioStationID = id.uuidString
-        player.isPlaying = true
+        player.playFromUser()
         refreshSwitch()
     }
 
     func togglePlayback() {
         guard Preferences.shared.radioEnable else { return }
-        player.isPlaying.toggle()
+        if player.isPlaying { player.pauseFromUser() }
+        else { player.playFromUser() }
         refreshSwitch()
     }
 
@@ -172,7 +173,7 @@ final class RadioLibraryAdapter {
         let status = playbackStatus()
         guard status.sessionID == sessionID, status.phase.canRetry else { return }
         // Restart the selected favorite or audition in place, keeping the audition's restore target.
-        player.isPlaying = true
+        player.playFromUser()
         refreshSwitch()
     }
 
@@ -183,14 +184,14 @@ final class RadioLibraryAdapter {
             restoreWasPlaying = player.isPlaying
         }
         previewingStationID = station.id
-        if player.isPlaying { player.isPlaying = false }
+        player.isPlaying = false
         player.model.artworkURL = station.favicon
         player.title = station.name
         player.streamUrl = station.streamURL.absoluteString
         player.streamInfo = ""
         // A transient identity: next/previous and edits never match it to a saved station.
         player.id = UUID()
-        player.isPlaying = true
+        player.playFromUser()
         refreshSwitch()
     }
 

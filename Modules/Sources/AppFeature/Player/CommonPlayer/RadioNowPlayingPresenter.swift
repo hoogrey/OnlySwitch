@@ -5,13 +5,23 @@ import MediaPlayer
 @MainActor
 final class RadioNowPlayingPresenter {
     private var state: NowPlayingMetadataState?
+    private var isPublishing = false
     private var stationIconTask: Task<Void, Never>?
     private var imageData: Data?
     private var artwork: MPMediaItemArtwork?
+    private let publishInfo: ([String: Any]) -> Void
 
-    func start(id: UUID, station: String, icon: URL?) {
+    init(publishInfo: @escaping ([String: Any]) -> Void = {
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = $0
+    }) {
+        self.publishInfo = publishInfo
+    }
+
+    func start(id: UUID, station: String, icon: URL?, publishing: Bool = true, playing: Bool? = nil) {
         invalidate()
         state = NowPlayingMetadataState(playbackID: id, station: station)
+        if let playing { state?.setPlaying(playing) }
+        isPublishing = publishing
         publish()
         guard let icon else { return }
         stationIconTask = Task { [weak self] in
@@ -44,7 +54,22 @@ final class RadioNowPlayingPresenter {
         invalidate()
     }
 
+    func setPlaying(_ playing: Bool) {
+        state?.setPlaying(playing)
+        publish()
+    }
+
+    func suspend() {
+        isPublishing = false
+    }
+
+    func resume() {
+        isPublishing = true
+        publish()
+    }
+
     func invalidate() {
+        isPublishing = false
         stationIconTask?.cancel()
         stationIconTask = nil
         state = nil
@@ -53,7 +78,7 @@ final class RadioNowPlayingPresenter {
     }
 
     private func publish() {
-        guard let state else { return }
+        guard isPublishing, let state else { return }
         let data = state.artworkData
         if artwork == nil || imageData != data {
             imageData = data
@@ -66,7 +91,7 @@ final class RadioNowPlayingPresenter {
         }
         var info = state.mediaInfo
         info[MPMediaItemPropertyArtwork] = artwork
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        publishInfo(info)
     }
 
     nonisolated static func makeArtwork(data: Data, size: CGSize) -> MPMediaItemArtwork {
