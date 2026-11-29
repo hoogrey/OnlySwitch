@@ -1,3 +1,4 @@
+import OSLog
 import AppKit
 import ComposableArchitecture
 import Extensions
@@ -10,11 +11,12 @@ struct DockPreviewScreenFrame: Equatable, Sendable {
 }
 
 @MainActor
-final class DockPreviewPanelController {
+final class DockPreviewPanelController: NSObject {
     private let store: StoreOf<DockPreviewFeature>
     private let panel: DockPreviewPanel
     private let updatePreviewFrame: @MainActor (CGRect?) -> Void
     private var isObserving = false
+    private var diagnosticState = DockPreviewDiagnosticDeduplicator<String>()
 
     init(
         store: StoreOf<DockPreviewFeature>,
@@ -28,6 +30,7 @@ final class DockPreviewPanelController {
             backing: .buffered,
             defer: false
         )
+        super.init()
         panel.backgroundColor = .clear
         panel.isOpaque = false
         if #available(macOS 26.0, *) {
@@ -46,14 +49,21 @@ final class DockPreviewPanelController {
     func start() {
         guard !isObserving else { return }
         isObserving = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(layoutChanged), name: DockPreviewLayoutSettings.didChange, object: nil
+        )
         render()
     }
 
     func stop() {
         isObserving = false
+        NotificationCenter.default.removeObserver(self, name: DockPreviewLayoutSettings.didChange, object: nil)
+        diagnosticState.reset()
         panel.orderOut(nil)
         updatePreviewFrame(nil)
     }
+
+    @objc private func layoutChanged() { render() }
 
     private func render() {
         guard isObserving else { return }
@@ -77,13 +87,15 @@ final class DockPreviewPanelController {
             }
         }
 
+        let diagnostic = "preview=\(preview != nil) settled=\(preview?.isPositionSettled ?? false) presentable=\(preview.map { Self.isPresentable($0, status: status) } ?? false)"
+        if diagnosticState.accepts(diagnostic) { Logger.dockPreview.info("panel \(diagnostic, privacy: .public)") }
         guard let preview, Self.isPresentable(preview, status: status) else {
             panel.orderOut(nil)
             updatePreviewFrame(nil)
             return
         }
 
-        let size = Self.size(for: preview, status: status)
+        let size = Self.size(for: preview, status: status, layout: DockPreviewLayout(width: DockPreviewLayoutSettings.shared.width))
         let frame = Self.frame(
             size: size,
             item: preview.itemFrame,
@@ -110,15 +122,17 @@ final class DockPreviewPanelController {
 
     static func size(
         for preview: DockPreviewFeature.State.Preview,
-        status: DockPreviewFeature.State.Status
+        status: DockPreviewFeature.State.Status,
+        layout: DockPreviewLayout = DockPreviewLayout(width: DockPreviewLayout.defaultWidth)
     ) -> CGSize {
         let hasMedia = preview.mediaPlayer != nil
         guard !preview.windows.isEmpty else {
             guard status == .captureFailed else { return CGSize(width: 240, height: 52) }
             return CGSize(width: 240, height: hasMedia ? 52 + DockPreviewView.mediaControlsHeight : 52)
         }
-        let width = min(CGFloat(preview.windows.count) * 190 + 24, 784)
-        var height: CGFloat = status == .activationFailed ? 190 : 164
+        let itemWidth = layout.thumbnailSize.width + 10
+        let width = min(CGFloat(preview.windows.count) * itemWidth + 24, 4 * itemWidth + 24)
+        var height: CGFloat = layout.thumbnailSize.height + (status == .activationFailed ? 78 : 52)
         if hasMedia { height += DockPreviewView.mediaControlsHeight }
         return CGSize(width: width, height: height)
     }

@@ -21,6 +21,7 @@ public extension UserDefaults {
         /// Newly added Settings pages the user has opened; their sidebar "New" badge stays hidden.
         public static let seenNewSettingsItems = "seenNewSettingsItemsKey"
         public static let dockPreviewEnabled = "dockPreviewEnabledKey"
+        public static let dockPreviewWidth = "dockPreviewWidthKey"
         //Evolution
         public static let evolutionIDs = "evolutionIDsKey"
         //PomodoroTimer
@@ -155,8 +156,6 @@ public extension UserDefaults {
         public static let checkUpdateOnLaunch = "checkUpdateOnLaunchKey"
         public static let hideMenuAfterRunning = "hideMenuAfterRunningKey"
         public static let canPlayEffectSound = "canPlayESKey"
-        public static let onlySwitchLaunchCampaignAcknowledgedDate = "onlySwitchLaunchCampaignAcknowledgedDateKey"
-        public static let onlyRemoteCampaignAcknowledgedVersion = "onlyRemoteCampaignAcknowledgedVersionKey"
 
         /// `UserDefaults.standard` keys included in a settings backup.
         /// Deliberately excludes: API keys and authenticator secrets (never leave the device),
@@ -166,6 +165,7 @@ public extension UserDefaults {
         public static let exportableKeys: [String] = [
             menubarIcon, appearanceColumnCount, showAds, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
+            dockPreviewWidth,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

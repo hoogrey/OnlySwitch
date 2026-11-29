@@ -1,4 +1,6 @@
+import OSLog
 import ComposableArchitecture
+import Extensions
 import CoreGraphics
 import Foundation
 
@@ -131,6 +133,7 @@ struct DockPreviewFeature {
                     } catch is CancellationError {
                         return
                     } catch {
+                        Logger.dockPreview.info("window listing failed pid=\(hover.pid, privacy: .private) generation=\(generation, privacy: .private) code=\((error as NSError).code)")
                         let authorization = await client.authorizationStatus()
                         if !authorization.isAuthorized {
                             await send(.authorizationChanged(authorization, requested: false))
@@ -166,6 +169,7 @@ struct DockPreviewFeature {
                             } catch is CancellationError {
                                 return
                             } catch {
+                                Logger.dockPreview.info("capture failed pid=\(window.pid, privacy: .private) generation=\(generation, privacy: .private) code=\((error as NSError).code)")
                                 let authorization = await client.authorizationStatus()
                                 if !authorization.isAuthorized {
                                     await send(.authorizationChanged(authorization, requested: false))
@@ -216,8 +220,13 @@ struct DockPreviewFeature {
                       generation == state.hoverGeneration,
                       let index = state.preview?.windows.firstIndex(where: { $0.id == windowID })
                 else { return .none }
-                if case let .success(data) = result {
+                switch result {
+                case let .success(data):
                     state.preview?.windows[index].thumbnailData = data
+                    state.preview?.windows[index].isThumbnailUnavailable = false
+                case .failure:
+                    state.preview?.windows[index].thumbnailData = nil
+                    state.preview?.windows[index].isThumbnailUnavailable = true
                 }
                 return .none
 

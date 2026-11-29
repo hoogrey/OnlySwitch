@@ -47,7 +47,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     private var desktopPetPomodoroRefreshTask: Task<Void, Never>?
     private let remoteAccessController = RemoteAccessController()
     private lazy var crashReportPrompt = CrashReportPrompt()
-    private lazy var onlyRemoteCampaignController = OnlyRemoteCampaignWindowController()
     let dockPreviewController = DockPreviewController()
     private lazy var dockPreviewPanelController = DockPreviewPanelController(
         store: dockPreviewController.store,
@@ -149,8 +148,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         Task { @MainActor [weak self] in
             await Task.yield()
             guard let self else { return }
-            if !CrashReportPrompt.isRunningTests, await self.crashReportPrompt.presentIfNeeded() { return }
-            self.onlyRemoteCampaignController.presentIfNeeded()
+            if !CrashReportPrompt.isRunningTests {
+                _ = await self.crashReportPrompt.presentIfNeeded()
+            }
         }
     }
 

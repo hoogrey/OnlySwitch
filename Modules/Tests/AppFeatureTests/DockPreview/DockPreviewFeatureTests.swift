@@ -161,6 +161,28 @@ struct DockPreviewFeatureTests {
     }
 
     @Test
+    func thumbnailFailureIsVisibleAndLaterSuccessClearsIt() async {
+        let window = DockPreviewWindow(id: 1, title: "Document", pid: 42, frame: .zero,
+                                       isActivatable: true, thumbnailData: Data([1]))
+        let store = TestStore(initialState: DockPreviewFeature.State(
+            isEnabled: true, authorization: .authorized, isObserving: true, hoverGeneration: 2,
+            preview: .init(generation: 2, appName: "App", itemFrame: .zero,
+                           screenFrame: .zero, windows: [window])
+        )) { DockPreviewFeature() }
+
+        await store.send(.thumbnailLoaded(generation: 1, windowID: 1, result: .failure(.capture)))
+        await store.send(.thumbnailLoaded(generation: 2, windowID: 1, result: .failure(.capture))) {
+            $0.preview?.windows[0].thumbnailData = nil
+            $0.preview?.windows[0].isThumbnailUnavailable = true
+        }
+        await store.send(.thumbnailLoaded(generation: 1, windowID: 1, result: .success(Data([2]))))
+        await store.send(.thumbnailLoaded(generation: 2, windowID: 1, result: .success(Data([3])))) {
+            $0.preview?.windows[0].thumbnailData = Data([3])
+            $0.preview?.windows[0].isThumbnailUnavailable = false
+        }
+    }
+
+    @Test
     func sameAppGeometryMovesPreviewWithoutReloadingWindows() async {
         let original = DockHoverEvent(pid: 42, appName: "TextEdit", itemFrame: .zero, screenFrame: .zero)
         var moved = original
@@ -511,11 +533,12 @@ struct DockPreviewFeatureTests {
 
         var withWindow = controlsOnly
         withWindow.windows = [.init(id: 1, title: "Music", pid: 7, frame: .zero, isActivatable: true)]
-        #expect(DockPreviewPanelController.size(for: withWindow, status: .idle) == CGSize(width: 214, height: 204))
+        let originalLayout = DockPreviewLayout(width: 180)
+        #expect(DockPreviewPanelController.size(for: withWindow, status: .idle, layout: originalLayout) == CGSize(width: 214, height: 204))
 
         var plainWindow = base
         plainWindow.windows = withWindow.windows
-        #expect(DockPreviewPanelController.size(for: plainWindow, status: .idle) == CGSize(width: 214, height: 164))
+        #expect(DockPreviewPanelController.size(for: plainWindow, status: .idle, layout: originalLayout) == CGSize(width: 214, height: 164))
         #expect(DockPreviewPanelController.size(for: base, status: .captureFailed) == CGSize(width: 240, height: 52))
         #expect(DockPreviewPanelController.size(for: controlsOnly, status: .captureFailed) == CGSize(width: 240, height: 92))
     }

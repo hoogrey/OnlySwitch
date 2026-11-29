@@ -168,6 +168,9 @@ final class Preferences: @unchecked Sendable {
         }
     }
 
+    @UserDefaultValue(key: UserDefaults.Key.dockPreviewWidth, defaultValue: DockPreviewLayout.defaultWidth)
+    var dockPreviewWidth: Double
+
     @UserDefaultValue(key: UserDefaults.Key.dockPreviewEnabled, defaultValue: false)
     var dockPreviewEnabled: Bool {
         didSet {

@@ -122,5 +122,6 @@ struct DockPreviewWindow: Equatable, Identifiable, Sendable {
     var frame: CGRect
     var isActivatable: Bool
     var thumbnailData: Data?
+    var isThumbnailUnavailable = false
 }
 

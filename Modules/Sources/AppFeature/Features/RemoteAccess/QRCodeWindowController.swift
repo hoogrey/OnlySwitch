@@ -1,113 +1,9 @@
 import AppKit
-import Combine
-import ComposableArchitecture
 import Extensions
 import SwiftUI
 import Utilities
 
-private let campaignWindowContentSize = NSSize(width: 520, height: 560)
 private let qrCodeWindowContentSize = NSSize(width: 400, height: 440)
-
-@MainActor
-final class OnlyRemoteCampaignWindowController: NSWindowController, NSWindowDelegate {
-    private let store: StoreOf<OnlyRemoteCampaignFeature>
-    private var documentObservation: AnyCancellable?
-    private var renderer: OnlyRemoteCampaignView?
-    private var renderingDate: String?
-
-    init(
-        store: StoreOf<OnlyRemoteCampaignFeature> = Store(
-            initialState: OnlyRemoteCampaignFeature.State()
-        ) {
-#if DEBUG
-            OnlyRemoteCampaignFeature(forcePresentation: true)
-#else
-            OnlyRemoteCampaignFeature()
-#endif
-        }
-    ) {
-        self.store = store
-        let window = OnlyRemoteCampaignWindow(
-            contentRect: NSRect(origin: .zero, size: campaignWindowContentSize),
-            styleMask: [.titled, .closable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "OnlySwitch · OnlyRemote"
-        window.minSize = NSSize(width: 480, height: 500)
-        window.titlebarAppearsTransparent = true
-        window.isReleasedWhenClosed = false
-        super.init(window: window)
-        window.delegate = self
-        documentObservation = store.publisher.document.removeDuplicates().sink { [weak self] document in
-            self?.render(document)
-        }
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(updateLanguage), name: .changeSettings, object: nil
-        )
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    func presentIfNeeded() {
-        store.send(.launch)
-    }
-
-    private func render(_ document: OnlyRemoteCampaignDocument?) {
-        guard let document else {
-            renderingDate = nil
-            renderer?.stopLoading()
-            renderer = nil
-            window?.contentView = nil
-            close()
-            return
-        }
-        guard renderingDate != document.manifest.date else { return }
-        let date = document.manifest.date
-        renderingDate = date
-        let view = OnlyRemoteCampaignView(
-            language: LanguageManager.sharedManager.currentLang,
-            onLoaded: { [weak self] in self?.presentLoadedDocument(date: date) },
-            onFailed: { [weak self] in
-                guard let self, self.renderingDate == date else { return }
-                self.store.send(.pageFailed(date))
-            },
-            onDownload: { [weak self] in self?.store.send(.showQRCodeTapped) }
-        )
-        renderer = view
-        window?.contentView = view
-        view.loadHTMLString(document.html, baseURL: nil)
-    }
-
-    private func presentLoadedDocument(date: String) {
-        guard renderingDate == date, store.document?.manifest.date == date,
-              !store.isPresented, let window = window as? OnlyRemoteCampaignWindow else { return }
-        updateLanguage()
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
-        let available = screen?.visibleFrame.size ?? campaignWindowContentSize
-        let size = NSSize(
-            width: min(campaignWindowContentSize.width, available.width),
-            height: min(campaignWindowContentSize.height, available.height)
-        )
-        window.setContentSize(size)
-        centerOnCurrentScreen(window)
-        showWindow(nil)
-        window.bringToFront()
-        // Only acknowledge a page after WebKit finished and the window was made visible.
-        store.send(.pageLoaded(date))
-    }
-
-    @objc private func updateLanguage() {
-        renderer?.updateLanguage(LanguageManager.sharedManager.currentLang)
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        if store.document != nil {
-            store.send(.dismissTapped)
-        }
-    }
-}
 
 @MainActor
 final class QRCodeWindowController: NSWindowController {
@@ -117,7 +13,7 @@ final class QRCodeWindowController: NSWindowController {
     )!
 
     private init() {
-        let window = OnlyRemoteCampaignWindow(
+        let window = QRCodeWindow(
             contentRect: NSRect(origin: .zero, size: qrCodeWindowContentSize),
             styleMask: [.borderless],
             backing: .buffered,
@@ -134,7 +30,7 @@ final class QRCodeWindowController: NSWindowController {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func show(url: URL) {
-        guard let window = window as? OnlyRemoteCampaignWindow else { return }
+        guard let window = window as? QRCodeWindow else { return }
         window.contentViewController = NSHostingController(
             rootView: QRCodeView(url: url, close: { [weak self] in self?.close() })
         )
@@ -145,7 +41,7 @@ final class QRCodeWindowController: NSWindowController {
 }
 
 @MainActor
-final class OnlyRemoteCampaignWindow: NSWindow {
+final class QRCodeWindow: NSWindow {
     private var observesApplicationDeactivation = false
 
     override var canBecomeKey: Bool { true }
