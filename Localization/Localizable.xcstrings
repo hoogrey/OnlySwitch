@@ -1,6 +1,626 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+      "Local Update Available" : {
+        "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local 版有可用更新"
+          }
+        },
+          "en" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local update available"
+            }
+          },
+          "zh-Hans" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local 版有可用更新"
+            }
+          },
+          "ja" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local 版のアップデートがあります"
+            }
+          },
+          "ko" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local 업데이트 사용 가능"
+            }
+          },
+          "de" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local-Update verfügbar"
+            }
+          },
+          "fr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Mise à jour Local disponible"
+            }
+          },
+          "es" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Actualización de Local disponible"
+            }
+          },
+          "it" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Aggiornamento Local disponibile"
+            }
+          },
+          "nl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local-update beschikbaar"
+            }
+          },
+          "pt-BR" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Atualização Local disponível"
+            }
+          },
+          "ru" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Доступно обновление Local"
+            }
+          },
+          "uk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Доступне оновлення Local"
+            }
+          },
+          "pl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Dostępna aktualizacja Local"
+            }
+          },
+          "cs" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Je dostupná aktualizace Local"
+            }
+          },
+          "sk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Je dostupná aktualizácia Local"
+            }
+          },
+          "hr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Dostupno je ažuriranje Local"
+            }
+          },
+          "fil" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "May available na update para sa Local"
+            }
+          },
+          "so" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Cusboonaysiin Local ah ayaa diyaar ah"
+            }
+          },
+          "tr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Local güncellemesi mevcut"
+            }
+          }
+        }
+      },
+      "Local Update Available Message" : {
+        "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本 %@ 已發布。打開發布頁面，手動下載並安裝。"
+          }
+        },
+          "en" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Version %@ is available. Open the release page to download and install it manually."
+            }
+          },
+          "zh-Hans" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "版本 %@ 已发布。打开发布页面，手动下载并安装。"
+            }
+          },
+          "ja" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "バージョン %@ が公開されました。リリースページから手動でダウンロードしてインストールしてください。"
+            }
+          },
+          "ko" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "버전 %@이 출시되었습니다. 릴리스 페이지에서 직접 다운로드하여 설치하세요."
+            }
+          },
+          "de" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Version %@ ist verfügbar. Öffne die Release-Seite zum manuellen Herunterladen und Installieren."
+            }
+          },
+          "fr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "La version %@ est disponible. Ouvrez la page de publication pour la télécharger et l’installer manuellement."
+            }
+          },
+          "es" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "La versión %@ está disponible. Abre la página de versiones para descargarla e instalarla manualmente."
+            }
+          },
+          "it" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "La versione %@ è disponibile. Apri la pagina delle versioni per scaricarla e installarla manualmente."
+            }
+          },
+          "nl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Versie %@ is beschikbaar. Open de releasepagina om deze handmatig te downloaden en installeren."
+            }
+          },
+          "pt-BR" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "A versão %@ está disponível. Abra a página de lançamentos para baixar e instalar manualmente."
+            }
+          },
+          "ru" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Доступна версия %@. Откройте страницу выпуска, чтобы скачать и установить её вручную."
+            }
+          },
+          "uk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Доступна версія %@. Відкрийте сторінку випуску, щоб завантажити та встановити її вручну."
+            }
+          },
+          "pl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Wersja %@ jest dostępna. Otwórz stronę wydania, aby pobrać i zainstalować ją ręcznie."
+            }
+          },
+          "cs" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Je dostupná verze %@. Otevřete stránku vydání a stáhněte a nainstalujte ji ručně."
+            }
+          },
+          "sk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Je dostupná verzia %@. Otvorte stránku vydania a stiahnite a nainštalujte ju ručne."
+            }
+          },
+          "hr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Dostupna je verzija %@. Otvorite stranicu izdanja za ručno preuzimanje i instalaciju."
+            }
+          },
+          "fil" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Available ang bersyon %@. Buksan ang release page para manu-manong i-download at i-install ito."
+            }
+          },
+          "so" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Nooca %@ waa diyaar. Fur bogga sii-deynta si aad gacanta ugu soo dejiso una rakibto."
+            }
+          },
+          "tr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "%@ sürümü mevcut. Elle indirip yüklemek için sürüm sayfasını açın."
+            }
+          }
+        }
+      },
+      "Open Release Page" : {
+        "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開發布頁面"
+          }
+        },
+          "en" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Open Release Page"
+            }
+          },
+          "zh-Hans" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "打开发布页面"
+            }
+          },
+          "ja" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "リリースページを開く"
+            }
+          },
+          "ko" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "릴리스 페이지 열기"
+            }
+          },
+          "de" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Release-Seite öffnen"
+            }
+          },
+          "fr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Ouvrir la page de publication"
+            }
+          },
+          "es" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Abrir página de versiones"
+            }
+          },
+          "it" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Apri pagina delle versioni"
+            }
+          },
+          "nl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Open releasepagina"
+            }
+          },
+          "pt-BR" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Abrir página de lançamentos"
+            }
+          },
+          "ru" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Открыть страницу выпуска"
+            }
+          },
+          "uk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Відкрити сторінку випуску"
+            }
+          },
+          "pl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Otwórz stronę wydania"
+            }
+          },
+          "cs" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Otevřít stránku vydání"
+            }
+          },
+          "sk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Otvoriť stránku vydania"
+            }
+          },
+          "hr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Otvori stranicu izdanja"
+            }
+          },
+          "fil" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Buksan ang Release Page"
+            }
+          },
+          "so" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Fur bogga sii-deynta"
+            }
+          },
+          "tr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Sürüm Sayfasını Aç"
+            }
+          }
+        }
+      },
+      "Update Check Failed" : {
+        "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "檢查更新失敗"
+          }
+        },
+          "en" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Update check failed"
+            }
+          },
+          "zh-Hans" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "检查更新失败"
+            }
+          },
+          "ja" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "アップデートを確認できませんでした"
+            }
+          },
+          "ko" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "업데이트 확인 실패"
+            }
+          },
+          "de" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Updateprüfung fehlgeschlagen"
+            }
+          },
+          "fr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Échec de la recherche de mises à jour"
+            }
+          },
+          "es" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Error al buscar actualizaciones"
+            }
+          },
+          "it" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Controllo aggiornamenti non riuscito"
+            }
+          },
+          "nl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Zoeken naar updates mislukt"
+            }
+          },
+          "pt-BR" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Falha ao buscar atualizações"
+            }
+          },
+          "ru" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Не удалось проверить обновления"
+            }
+          },
+          "uk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Не вдалося перевірити оновлення"
+            }
+          },
+          "pl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Nie udało się sprawdzić aktualizacji"
+            }
+          },
+          "cs" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Kontrola aktualizací selhala"
+            }
+          },
+          "sk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Kontrola aktualizácií zlyhala"
+            }
+          },
+          "hr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Provjera ažuriranja nije uspjela"
+            }
+          },
+          "fil" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Nabigo ang pagtingin ng update"
+            }
+          },
+          "so" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Hubinta cusboonaysiinta way fashilantay"
+            }
+          },
+          "tr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Güncelleme denetimi başarısız"
+            }
+          }
+        }
+      },
+      "Local Update Check Failed Message" : {
+        "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請檢查網路連線後重試。"
+          }
+        },
+          "en" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Please check your connection and try again."
+            }
+          },
+          "zh-Hans" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "请检查网络连接后重试。"
+            }
+          },
+          "ja" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "接続を確認してもう一度お試しください。"
+            }
+          },
+          "ko" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "연결을 확인하고 다시 시도하세요."
+            }
+          },
+          "de" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Prüfe deine Verbindung und versuche es erneut."
+            }
+          },
+          "fr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Vérifiez votre connexion et réessayez."
+            }
+          },
+          "es" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Comprueba la conexión y vuelve a intentarlo."
+            }
+          },
+          "it" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Controlla la connessione e riprova."
+            }
+          },
+          "nl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Controleer je verbinding en probeer opnieuw."
+            }
+          },
+          "pt-BR" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Verifique sua conexão e tente novamente."
+            }
+          },
+          "ru" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Проверьте подключение и повторите попытку."
+            }
+          },
+          "uk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Перевірте з’єднання та повторіть спробу."
+            }
+          },
+          "pl" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Sprawdź połączenie i spróbuj ponownie."
+            }
+          },
+          "cs" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Zkontrolujte připojení a zkuste to znovu."
+            }
+          },
+          "sk" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Skontrolujte pripojenie a skúste to znova."
+            }
+          },
+          "hr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Provjerite vezu i pokušajte ponovno."
+            }
+          },
+          "fil" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Suriin ang iyong koneksyon at subukan muli."
+            }
+          },
+          "so" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Hubi isku xirkaaga oo mar kale isku day."
+            }
+          },
+          "tr" : {
+            "stringUnit" : {
+              "state" : "translated",
+              "value" : "Bağlantınızı kontrol edip tekrar deneyin."
+            }
+          }
+        }
+      },
     "Dock Preview Size" : {
       "extractionState": "manual",
       "localizations": {

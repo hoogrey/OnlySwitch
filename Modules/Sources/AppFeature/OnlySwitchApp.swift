@@ -107,14 +107,12 @@ struct OnlySwitchApp: App {
                 })
             }
             SidebarCommands()
-            if !AppBuildConfiguration.current.isLocal {
-                CommandGroup(after: .appSettings) {
-                    Button(action: {
-                        appDelegate.checkUpdate()
-                    }, label: {
-                        Text("Check For Update...")
-                    })
-                }
+            CommandGroup(after: .appSettings) {
+                Button(action: {
+                    appDelegate.checkUpdate()
+                }, label: {
+                    Text("Check For Update...")
+                })
             }
             CommandGroup(replacing: .newItem) {
 

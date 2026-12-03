@@ -32,7 +32,7 @@ final class UpdateCheckScheduler {
     private let policy: UpdateReminderPolicy
     private let isEnabled: @MainActor () -> Bool
     private let probe: @MainActor () async -> UpdateProbeResult
-    private let presentUpdate: @MainActor () -> Void
+    private let presentUpdate: @MainActor (AvailableUpdate) -> Void
     private let now: @MainActor () -> Date
     private var task: Task<Void, Never>?
 
@@ -41,7 +41,7 @@ final class UpdateCheckScheduler {
         policy: UpdateReminderPolicy = UpdateReminderPolicy(),
         isEnabled: @escaping @MainActor () -> Bool,
         probe: @escaping @MainActor () async -> UpdateProbeResult,
-        presentUpdate: @escaping @MainActor () -> Void,
+        presentUpdate: @escaping @MainActor (AvailableUpdate) -> Void,
         now: @escaping @MainActor () -> Date = { Date() }
     ) {
         self.defaults = defaults
@@ -55,8 +55,8 @@ final class UpdateCheckScheduler {
     static func live() -> UpdateCheckScheduler {
         UpdateCheckScheduler(
             isEnabled: { PreferencesObserver.shared.preferences.checkUpdateOnLaunch },
-            probe: { await Updater.shared.probeForUpdate() },
-            presentUpdate: { Updater.shared.showUpdateWindow() }
+            probe: { await Updater.shared.probeForAutomaticUpdate() },
+            presentUpdate: { Updater.shared.presentAutomaticUpdate($0) }
         )
     }
 
@@ -80,13 +80,13 @@ final class UpdateCheckScheduler {
         guard isEnabled() else { return }
         guard case let .available(update) = await probe() else { return }
         // The preference may have been turned off while the network request was running.
-        guard isEnabled() else { return }
+        guard !Task.isCancelled, isEnabled() else { return }
 
         let currentDate = now()
         guard policy.shouldPrompt(build: update.build, lastPrompt: lastPrompt, now: currentDate) else { return }
         defaults.set(update.build, forKey: UserDefaults.Key.lastPromptedUpdateBuild)
         defaults.set(currentDate, forKey: UserDefaults.Key.lastPromptedUpdateDate)
-        presentUpdate()
+        presentUpdate(update)
     }
 
     private var lastPrompt: UpdateReminderPolicy.Prompt? {

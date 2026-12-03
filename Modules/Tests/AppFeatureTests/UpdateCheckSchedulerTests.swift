@@ -57,7 +57,7 @@ struct UpdateCheckSchedulerTests {
                     self.probeCount += 1
                     return self.result
                 },
-                presentUpdate: { self.presentCount += 1 },
+                presentUpdate: { _ in self.presentCount += 1 },
                 now: { self.now }
             )
         }
