@@ -4,6 +4,8 @@ import Dependencies
 /// Checks the fork's latest stable release without using Sparkle or credentials.
 struct LocalReleaseClient: Sendable {
     static let endpoint = URL(string: "https://api.github.com/repos/hoogrey/OnlySwitch/releases/latest")!
+    static let historyEndpoint = URL(string: "https://api.github.com/repos/hoogrey/OnlySwitch/releases?per_page=100")!
+    static let repositoryPage = URL(string: "https://github.com/hoogrey/OnlySwitch")!
     static let releasePage = URL(string: "https://github.com/hoogrey/OnlySwitch/releases/latest")!
     var fetch: @Sendable (URLRequest) async throws -> (Data, URLResponse)
     var currentVersion: String
@@ -36,6 +38,34 @@ struct LocalReleaseClient: Sendable {
         } catch {
             return .failed
         }
+    }
+
+    struct HistoryEntry: Decodable, Equatable, Sendable {
+        let tagName: String
+        let name: String?
+        let body: String?
+        let draft: Bool
+        let prerelease: Bool
+        enum CodingKeys: String, CodingKey { case tagName = "tag_name", name, body, draft, prerelease }
+
+        var text: String {
+            let title = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+            let heading = (title?.isEmpty == false ? title : nil) ?? tagName
+            let notes = body?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return notes.isEmpty ? heading : "\(heading)\n\n\(notes)"
+        }
+    }
+
+    func history() async throws -> [HistoryEntry] {
+        var request = URLRequest(url: Self.historyEndpoint, timeoutInterval: 15)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("OnlySwitch-Local", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await fetch(request)
+        guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        return try JSONDecoder().decode([HistoryEntry].self, from: data)
+            .filter { !$0.draft && !$0.prerelease }
     }
 
     private struct Release: Decodable {
