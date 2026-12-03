@@ -1,5 +1,7 @@
 import Foundation
 import Dependencies
+import Extensions
+import OSLog
 
 /// Checks the fork's latest stable release without using Sparkle or credentials.
 struct LocalReleaseClient: Sendable {
@@ -23,21 +25,101 @@ struct LocalReleaseClient: Sendable {
     }
 
     func check() async -> UpdateProbeResult {
+        guard let current = Version(currentVersion) else {
+            Logger.app.error("Local update API check failed: invalid installed version")
+            return .failed
+        }
         var request = URLRequest(url: Self.endpoint, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("OnlySwitch-Local", forHTTPHeaderField: "User-Agent")
         do {
             let (data, response) = try await fetch(request)
-            guard let response = response as? HTTPURLResponse, (200..<300).contains(response.statusCode),
-                  let release = try? JSONDecoder().decode(Release.self, from: data),
-                  !release.draft, !release.prerelease,
-                  let latest = Version(release.tagName), let current = Version(currentVersion)
-            else { return .failed }
-            guard latest > current else { return .upToDate }
-            return .available(AvailableUpdate(build: latest.normalized, displayVersion: release.tagName.hasPrefix("v") ? String(release.tagName.dropFirst()) : release.tagName))
+            guard !Task.isCancelled else { return .failed }
+            guard let response = response as? HTTPURLResponse else {
+                Logger.app.error("Local update API check failed: non-HTTP response")
+                return .failed
+            }
+            guard (200..<300).contains(response.statusCode) else {
+                Logger.app.warning("Local update API HTTP status: \(response.statusCode, privacy: .public)")
+                if response.statusCode == 403 || response.statusCode == 429 || (500..<600).contains(response.statusCode) {
+                    return await checkFallback(current: current)
+                }
+                return .failed
+            }
+            guard let release = try? JSONDecoder().decode(Release.self, from: data) else {
+                Logger.app.error("Local update API check failed: invalid release data")
+                return .failed
+            }
+            guard !release.draft, !release.prerelease else {
+                Logger.app.error("Local update API check failed: non-stable release")
+                return .failed
+            }
+            guard let latest = Version(release.tagName) else {
+                Logger.app.error("Local update API check failed: invalid release version")
+                return .failed
+            }
+            Logger.app.info("Local update check succeeded via API")
+            return result(latest: latest, tag: release.tagName, current: current)
         } catch {
+            let error = error as NSError
+            Logger.app.warning("Local update API network error: domain \(error.domain), code \(error.code, privacy: .public)")
+            guard !Task.isCancelled, error.domain == NSURLErrorDomain,
+                  Self.transientNetworkErrors.contains(error.code) else { return .failed }
+            return await checkFallback(current: current)
+        }
+    }
+
+    private static let transientNetworkErrors: Set<Int> = [
+        URLError.timedOut.rawValue, URLError.cannotFindHost.rawValue, URLError.cannotConnectToHost.rawValue,
+        URLError.networkConnectionLost.rawValue, URLError.dnsLookupFailed.rawValue,
+        URLError.notConnectedToInternet.rawValue, URLError.resourceUnavailable.rawValue
+    ]
+
+    private func checkFallback(current: Version) async -> UpdateProbeResult {
+        guard !Task.isCancelled else { return .failed }
+        var request = URLRequest(url: Self.releasePage, timeoutInterval: 15)
+        request.httpMethod = "HEAD"
+        request.setValue("OnlySwitch-Local", forHTTPHeaderField: "User-Agent")
+        do {
+            let (_, response) = try await fetch(request)
+            guard !Task.isCancelled else { return .failed }
+            guard let response = response as? HTTPURLResponse else {
+                Logger.app.error("Local update fallback failed: non-HTTP response")
+                return .failed
+            }
+            guard (200..<300).contains(response.statusCode) else {
+                Logger.app.warning("Local update fallback HTTP status: \(response.statusCode, privacy: .public)")
+                return .failed
+            }
+            guard let url = response.url, let tag = Self.trustedTag(from: url), let latest = Version(tag) else {
+                Logger.app.error("Local update fallback failed: invalid release redirect")
+                return .failed
+            }
+            Logger.app.info("Local update check succeeded via fallback")
+            return result(latest: latest, tag: tag, current: current)
+        } catch {
+            let error = error as NSError
+            Logger.app.warning("Local update fallback network error: domain \(error.domain), code \(error.code, privacy: .public)")
             return .failed
         }
+    }
+
+    static func trustedTag(from url: URL) -> String? {
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              parts.scheme == "https", parts.host == "github.com", parts.user == nil,
+              parts.password == nil, parts.port == nil, parts.query == nil, parts.fragment == nil,
+              !parts.percentEncodedPath.contains("%") else { return nil }
+        let prefix = "/hoogrey/OnlySwitch/releases/tag/"
+        guard parts.percentEncodedPath.hasPrefix(prefix) else { return nil }
+        let tag = String(parts.percentEncodedPath.dropFirst(prefix.count))
+        guard Version(tag) != nil else { return nil }
+        return tag
+    }
+
+    private func result(latest: Version, tag: String, current: Version) -> UpdateProbeResult {
+        guard latest > current else { return .upToDate }
+        let display = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        return .available(AvailableUpdate(build: latest.normalized, displayVersion: display))
     }
 
     struct HistoryEntry: Decodable, Equatable, Sendable {
