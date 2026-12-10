@@ -206,7 +206,10 @@ struct TabVisibilitySettingsTests {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: section)) {
             OnlyControlReducer()
         }
-        await store.send(.availableSectionsChanged([.controls])) { $0.selectedSection = .controls }
+        await store.send(.availableSectionsChanged([.controls])) {
+            $0.selectedSection = .controls
+            $0.availableSections = [.controls]
+        }
     }
 
     @Test func schedulesTabUsesSharedVisibilityAndDefaultsToVisible() throws {

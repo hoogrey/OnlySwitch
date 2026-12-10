@@ -147,13 +147,7 @@ class StatusBarController {
                 return
             }
             
-            let condition = currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
-            
-            if condition {
-                hidePopover(sender)
-            } else {
-                showPopover(sender)
-            }
+            toggleMainContent(sender)
             return
         }
         
@@ -171,13 +165,18 @@ class StatusBarController {
                 return
             }
 
-            let condition = currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
+            toggleMainContent(sender)
+        }
+    }
 
-            if(condition) {
-                hidePopover(sender)
-            } else {
-                showPopover(sender)
-            }
+    private func toggleMainContent(_ sender: AnyObject?) {
+        if currentAppearance == .onlyControl {
+            onlyControlWindow.statusBarWindowNumber = mainItem.button?.window?.windowNumber
+            onlyControlWindow.performClick(show: { showPopover(sender) }, hide: { hidePopover(sender) })
+        } else if popover.isShown {
+            hidePopover(sender)
+        } else {
+            showPopover(sender)
         }
     }
 
@@ -327,7 +326,15 @@ class StatusBarController {
         }
         
         if currentAppearance == .onlyControl {
-            onlyControlWindow.show()
+            Self.showControlWindow(
+                wasShowing: onlyControlWindow.isShowing,
+                show: { onlyControlWindow.show() },
+                didShow: {
+                    NotificationCenter.default.post(name: .showPopover, object: nil)
+                    eventMonitor?.start()
+                }
+            )
+            return
         } else {
             // macOS 26 Tahoe: Add safety check before showing popover
             guard !popover.isShown else {
@@ -343,6 +350,11 @@ class StatusBarController {
 
         NotificationCenter.default.post(name: .showPopover, object: nil)
         eventMonitor?.start()
+    }
+
+    static func showControlWindow(wasShowing: Bool, show: () -> Void, didShow: () -> Void) {
+        show()
+        if !wasShowing { didShow() }
     }
 
     @MainActor
@@ -383,11 +395,26 @@ class StatusBarController {
             return
         }
 
-        if currentAppearance == .onlyControl {
-            guard onlyControlWindow.isShowing, !onlyControlWindow.preventsOutsideClickDismissal else { return }
+        let isControl = currentAppearance == .onlyControl
+        Self.handleOutsideClick(event, statusButton: mainItem.button,
+                                isShowing: isControl ? onlyControlWindow.isShowing : popover.isShown,
+                                preventsDismissal: isControl ? onlyControlWindow.preventsOutsideClickDismissal : listPreventsOutsideClickDismissal,
+                                hide: { self.hidePopover(event) })
+    }
+
+    static func handleOutsideClick(_ event: NSEvent?, statusButton: NSView?, isShowing: Bool,
+                                   preventsDismissal: Bool, hide: () -> Void) {
+        let statusButtonHit: Bool
+        if let event, let button = statusButton, let window = button.window {
+            let buttonFrame = window.convertToScreen(button.convert(button.bounds, to: nil))
+            let point = event.window.map { $0.convertPoint(toScreen: event.locationInWindow) } ?? event.locationInWindow
+            statusButtonHit = buttonFrame.contains(point)
         } else {
-            guard popover.isShown, !listPreventsOutsideClickDismissal else { return }
+            statusButtonHit = false
         }
-        hidePopover(event)
+        let shouldHide = isShowing && !preventsDismissal && !statusButtonHit
+        let reason = statusButtonHit ? "statusButton" : (!isShowing ? "hidden" : (preventsDismissal ? "prevented" : "outside"))
+        Logger.statusBar.info("OnlyControl outside click reason=\(reason, privacy: .public) statusButtonHit=\(statusButtonHit, privacy: .public) hideRequested=\(shouldHide, privacy: .public)")
+        if shouldHide { hide() }
     }
 }

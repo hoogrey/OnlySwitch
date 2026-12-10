@@ -5,6 +5,7 @@ struct SystemMonitorCompactMetricView: View {
     @Environment(\.colorScheme) private var colorScheme
     let metric: SystemMonitorMetric
     let snapshot: SystemMonitorSnapshot
+    var fitsControlTile = false
 
     var body: some View {
         VStack(spacing: 8) {
@@ -24,7 +25,7 @@ struct SystemMonitorCompactMetricView: View {
                     }
                 }
             case .network:
-                HStack(spacing: 10) {
+                HStack(spacing: fitsControlTile ? 4 : 10) {
                     metricLabel("Network".localized(), symbol: "network", tint: .blue)
                     Spacer(minLength: 4)
                     if let network = snapshot.network.value {
@@ -40,8 +41,11 @@ struct SystemMonitorCompactMetricView: View {
                             .accessibilityValue(Text(SystemMonitorFormatter.rate(bytesPerSecond: network.uploadBytesPerSecond)))
                     } else {
                         Text("Unavailable".localized()).foregroundStyle(.secondary)
+                            .lineLimit(fitsControlTile ? 1 : nil)
+                            .minimumScaleFactor(fitsControlTile ? 0.6 : 1)
                     }
                 }
+                .minimumScaleFactor(fitsControlTile ? 0.6 : 1)
                 .monospacedDigit()
                 .accessibilityElement(children: .combine)
             }
@@ -73,9 +77,11 @@ struct SystemMonitorCompactMetricView: View {
     }
 
     private func usageRow(_ title: String, symbol: String, usage: Double?, tint: Color) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: fitsControlTile ? 4 : 10) {
             metricLabel(title, symbol: symbol, tint: tint)
-                .frame(width: 90, alignment: .leading)
+                .frame(width: fitsControlTile ? 58 : 90, alignment: .leading)
+                .lineLimit(fitsControlTile ? 1 : nil)
+                .truncationMode(.tail)
             if let usage {
                 let boundedUsage = usage.isFinite ? min(max(usage, 0), 1) : 0
                 GeometryReader { geometry in
@@ -95,6 +101,8 @@ struct SystemMonitorCompactMetricView: View {
             } else {
                 Spacer(minLength: 4)
                 Text("Unavailable".localized()).foregroundStyle(.secondary)
+                    .lineLimit(fitsControlTile ? 1 : nil)
+                    .minimumScaleFactor(fitsControlTile ? 0.6 : 1)
             }
         }
         .accessibilityElement(children: .combine)

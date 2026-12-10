@@ -5,6 +5,8 @@
 
 import AppKit
 import ComposableArchitecture
+import Extensions
+import OSLog
 import SwiftUI
 
 @MainActor
@@ -17,14 +19,17 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     private(set) var isShowing = false
     var onVisibilityChanged: ((Bool) -> Void)?
     var outsideClickExclusionWindowNumbers = Set<Int>()
+    var statusBarWindowNumber: Int?
 
     private let onlyControlStore: StoreOf<OnlyControlReducer> = .init(initialState: .init()) {
         OnlyControlReducer()
     } withDependencies: {
         $0.systemMonitor = MacSystemMonitorCollector.liveClient()
+        $0.nowPlaying = .appLive
     }
     var preventsOutsideClickDismissal: Bool {
-        !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
+        // Editing the layout must not be lost to a stray click while dragging modules from the gallery.
+        onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
             screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
         )
     }
@@ -58,8 +63,8 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         contentView = view
 
         isMovable = true
-        collectionBehavior = [.participatesInCycle, .canJoinAllSpaces, .fullScreenPrimary]
-        level = .mainMenu
+        collectionBehavior = [.participatesInCycle, .canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary]
+        level = .normal
         ignoresMouseEvents = false
         hasShadow = true
         isReleasedWhenClosed = false
@@ -76,8 +81,12 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     func show(monitorsOutsideClicks: Bool = false) {
         hideTask?.cancel()
         hideTask = nil
+        if isShowing {
+            reveal()
+            return
+        }
         restoreFrame()
-        makeKeyAndOrderFront(nil)
+        reveal()
         setShowing(true)
         if monitorsOutsideClicks {
             startOutsideClickMonitoring()
@@ -88,6 +97,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     func hide(completion: (() -> Void)? = nil) {
+        Logger.statusBar.info("OnlyControl hide requested showing=\(self.isShowing, privacy: .public)")
         guard isShowing else {
             completion?()
             return
@@ -112,7 +122,59 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     func toggle(monitorsOutsideClicks: Bool = false) {
-        isShowing ? hide() : show(monitorsOutsideClicks: monitorsOutsideClicks)
+        performClick(show: { self.show(monitorsOutsideClicks: monitorsOutsideClicks) }, hide: { self.hide() })
+    }
+
+    func performClick(show: () -> Void, hide: () -> Void) {
+        let modal = NSApp.modalWindow ?? attachedSheet
+        let order: OnlyControlWindowOrder = isShowing && modal == nil
+            ? OnlyControlWindowOrder.current(windowNumber: windowNumber, childWindowNumbers: descendantWindowNumbers) : .unknown
+        let action = modal != nil ? "modal" : (isShowing && order == .front ? "hide" : "show")
+        Logger.statusBar.info("OnlyControl click action=\(action, privacy: .public) showing=\(self.isShowing, privacy: .public) order=\(order.rawValue, privacy: .public) active=\(NSApp.isActive, privacy: .public) key=\(self.isKeyWindow, privacy: .public)")
+        Self.performClick(
+            isShowing: isShowing, order: order, hasModal: modal != nil,
+            show: show, hide: hide,
+            focusModal: {
+                NSApp.activate()
+                modal?.makeKeyAndOrderFront(nil)
+                modal?.orderFrontRegardless()
+            }
+        )
+    }
+
+    private var descendantWindowNumbers: Set<Int> {
+        func descendants(of window: NSWindow) -> Set<Int> {
+            (window.childWindows ?? []).reduce(into: Set<Int>()) { numbers, child in
+                numbers.insert(child.windowNumber)
+                numbers.formUnion(descendants(of: child))
+            }
+        }
+        return descendants(of: self)
+    }
+
+    static func performClick(
+        isShowing: Bool, order: OnlyControlWindowOrder, hasModal: Bool,
+        show: () -> Void, hide: () -> Void, focusModal: () -> Void
+    ) {
+        if hasModal {
+            focusModal()
+        } else if isShowing && order == .front {
+            hide()
+        } else {
+            show()
+        }
+    }
+
+    private func reveal() {
+        Self.reveal(activate: { NSApp.activate() }, makeKeyAndOrderFront: { self.makeKeyAndOrderFront(nil) },
+                    orderFrontRegardless: { self.orderFrontRegardless() })
+        Logger.statusBar.info("OnlyControl reveal requested orderFrontRegardless")
+    }
+
+    static func reveal(activate: () -> Void, makeKeyAndOrderFront: () -> Void, orderFrontRegardless: () -> Void) {
+        activate()
+        makeKeyAndOrderFront()
+        orderFrontRegardless()
     }
 
     private func setShowing(_ newValue: Bool) {
@@ -177,6 +239,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
 
     private func handleLocalMouseDown(_ event: NSEvent) {
         guard event.windowNumber != windowNumber,
+              event.windowNumber != statusBarWindowNumber,
               !outsideClickExclusionWindowNumbers.contains(event.windowNumber) else {
             return
         }
@@ -184,6 +247,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     private func dismissForOutsideClick() {
+        Logger.statusBar.info("OnlyControl own outside monitor prevented=\(self.preventsOutsideClickDismissal, privacy: .public)")
         guard !preventsOutsideClickDismissal else { return }
         hide()
     }
