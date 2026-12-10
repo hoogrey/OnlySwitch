@@ -22,9 +22,9 @@ OnlySwitch 将隐藏桌面图标、切换外观、防止 Mac 睡眠和隐藏刘�
 - 在菜单栏列表和 Only Control 中加入电台标签页，可播放和切换收藏电台，并调节音量。HLS 电台播放卡住时会自动尝试重连。
 - 在蓝牙就绪后才查询已配对的设备，避免阻塞应用启动。
 
-默认分支 `main` 跟随上游 OnlySwitch。上述应用改动位于 `fix/tailscale-recovery` 分支。
+默认分支 `main` 用于维护 OnlySwitch Local，并按需合入上游 OnlySwitch 的更新。
 
-[下载最新版 OnlySwitchLocal](https://github.com/hoogrey/OnlySwitch/releases/latest) · [对比此分支与上游的差异](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:fix/tailscale-recovery)
+[下载最新版 OnlySwitchLocal](https://github.com/hoogrey/OnlySwitch/releases/latest) · [对比此分支与上游的差异](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:main)
 
 <p align="center">
   <img alt="OnlySwitch 控件" src="doc/images/onlyswitch-controls.png" width="55%" />

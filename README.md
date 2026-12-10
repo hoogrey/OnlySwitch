@@ -22,9 +22,9 @@ OnlySwitch puts everyday macOS controls—such as hiding desktop icons, changing
 - Adds a Radio tab to the menu-bar list and Only Control to play and switch between favorite stations and adjust volume. Automatically retries stalled HLS streams.
 - Waits until Bluetooth is powered on before querying paired devices to avoid blocking app startup.
 
-The default `main` branch tracks upstream OnlySwitch. The fork’s app changes live on `fix/tailscale-recovery`.
+The default `main` branch maintains OnlySwitch Local. Upstream OnlySwitch updates are incorporated as needed.
 
-[Download the latest OnlySwitchLocal release](https://github.com/hoogrey/OnlySwitch/releases/latest) · [Compare the fork branch with upstream](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:fix/tailscale-recovery)
+[Download the latest OnlySwitchLocal release](https://github.com/hoogrey/OnlySwitch/releases/latest) · [Compare the fork branch with upstream](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:main)
 
 <p align="center">
   <img alt="OnlySwitch controls" src="doc/images/onlyswitch-controls.png" width="55%" />

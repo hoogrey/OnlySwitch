@@ -22,9 +22,9 @@ OnlySwitch bündelt alltägliche macOS-Funktionen in einer anpassbaren Menüleis
 - Ergänzt die Menüleistenliste und Only Control um einen Radio-Tab zum Abspielen und Wechseln von Favoritensendern sowie zum Einstellen der Lautstärke. Wenn ein HLS-Radiostream hängen bleibt, versucht die App automatisch, die Verbindung wiederherzustellen.
 - Fragt gekoppelte Geräte erst ab, wenn Bluetooth eingeschaltet ist, um Verzögerungen beim App-Start zu vermeiden.
 
-Der Standardbranch `main` folgt dem ursprünglichen OnlySwitch-Projekt. Die App-Änderungen des Forks liegen im Branch `fix/tailscale-recovery`.
+Der Standardbranch `main` enthält OnlySwitch Local. Aktualisierungen des ursprünglichen OnlySwitch-Projekts werden bei Bedarf übernommen.
 
-[Aktuelle OnlySwitchLocal-Version herunterladen](https://github.com/hoogrey/OnlySwitch/releases/latest) · [Fork-Branch mit dem Originalprojekt vergleichen](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:fix/tailscale-recovery)
+[Aktuelle OnlySwitchLocal-Version herunterladen](https://github.com/hoogrey/OnlySwitch/releases/latest) · [Fork-Branch mit dem Originalprojekt vergleichen](https://github.com/jacklandrin/OnlySwitch/compare/main...hoogrey:main)
 
 <p align="center">
   <img alt="Bedienelemente in OnlySwitch" src="doc/images/onlyswitch-controls.png" width="55%" />
