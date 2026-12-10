@@ -77,7 +77,7 @@ extension DesktopPetPlaybackClient {
                 _ = SpotifySwitch.shared.player?.play()
             case .radio:
                 guard Preferences.shared.radioEnable else { return }
-                RadioStationSwitch.shared.playerItem.isPlaying = true
+                RadioStationSwitch.shared.playerItem.playFromUser()
             }
         },
         pause: { source in
@@ -89,7 +89,7 @@ extension DesktopPetPlaybackClient {
                 guard isRunning(bundleID: spotifyBundleID) else { return }
                 _ = SpotifySwitch.shared.player?.pause()
             case .radio:
-                RadioStationSwitch.shared.playerItem.isPlaying = false
+                RadioStationSwitch.shared.playerItem.pauseFromUser()
             }
         },
         open: { source in

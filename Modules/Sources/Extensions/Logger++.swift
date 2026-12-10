@@ -11,6 +11,7 @@ public extension Logger {
     private static let subsystem = Bundle.main.bundleIdentifier ?? "jacklandrin.OnlySwitch"
 
     static let internalSwitch = Logger(subsystem: subsystem, category: "Internal Switch")
+    static let dockPreview = Logger(subsystem: subsystem, category: "Dock Preview")
     static let app = Logger(subsystem: subsystem, category: "App")
     static let statusBar = Logger(subsystem: subsystem, category: "StatusBar")
     static let ui = Logger(subsystem: subsystem, category: "UI")

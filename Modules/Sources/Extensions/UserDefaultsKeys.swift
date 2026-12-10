@@ -21,6 +21,7 @@ public extension UserDefaults {
         /// Newly added Settings pages the user has opened; their sidebar "New" badge stays hidden.
         public static let seenNewSettingsItems = "seenNewSettingsItemsKey"
         public static let dockPreviewEnabled = "dockPreviewEnabledKey"
+        public static let dockPreviewWidth = "dockPreviewWidthKey"
         //Evolution
         public static let evolutionIDs = "evolutionIDsKey"
         //PomodoroTimer
@@ -55,6 +56,7 @@ public extension UserDefaults {
         //Sort
         public static let orderWeight = "orderWeightKey"
         public static let onlyControlOrderWeight = "onlyControlOrderWeightKey"
+        public static let onlyControlLayout = "onlyControlLayoutKey"
         //Sound Mixer
         public static let soundMixerEnabled = "soundMixerEnabledKey"
         // System Monitor
@@ -68,6 +70,8 @@ public extension UserDefaults {
         public static let didInstallXcodeCleanerSwitch = "didInstallXcodeCleanerSwitchKey"
         // Screenshots
         public static let showScreenshotsTab = "showScreenshotsTabKey"
+        /// Whether the menu-bar host closes like other tabs (outside click, after copy/open/edit) on Screenshots & Record (issue #238).
+        public static let screenshotsAutoCloseWindow = "screenshotsAutoCloseWindowKey"
         /// Machine specific (system screenshot settings takeover); intentionally not exportable.
         public static let screenshotsCaptureEnabled = "screenshotsCaptureEnabledKey"
         /// Machine specific backup of `com.apple.screencapture` values; intentionally not exportable.
@@ -82,10 +86,12 @@ public extension UserDefaults {
         /// Bookmarks and the selected bookmark as JSON (`BrowserStoredState`).
         public static let browserState = "browserStateKey"
         public static let showBrowserTab = "showBrowserTabKey"
+        public static let showRadioTab = "showRadioTabKey"
         // Tabs
         /// Comma-separated `SectionBar.Section` ids for the optional popover/Only Control tabs.
         public static let tabOrder = "tabOrderKey"
         //BackNoises
+        public static let backNoisesEnable = "backNoisesEnable"
         public static let backNoisesTrack = "backNoisesTrackKey"
         public static let automaticallyStopPlayNoiseTime = "automaticallyStopPlayNoiseTimeKey"
         //Keep Awake
@@ -151,8 +157,6 @@ public extension UserDefaults {
         public static let checkUpdateOnLaunch = "checkUpdateOnLaunchKey"
         public static let hideMenuAfterRunning = "hideMenuAfterRunningKey"
         public static let canPlayEffectSound = "canPlayESKey"
-        public static let onlySwitchLaunchCampaignAcknowledgedDate = "onlySwitchLaunchCampaignAcknowledgedDateKey"
-        public static let onlyRemoteCampaignAcknowledgedVersion = "onlyRemoteCampaignAcknowledgedVersionKey"
 
         /// `UserDefaults.standard` keys included in a settings backup.
         /// Deliberately excludes: API keys and authenticator secrets (never leave the device),
@@ -162,16 +166,17 @@ public extension UserDefaults {
         public static let exportableKeys: [String] = [
             menubarIcon, appearanceColumnCount, showAds, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
+            dockPreviewWidth,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,
             isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable,
             SwitchState, reverseScrollDirectionEnabled,
             shortcutsDic,
-            orderWeight, onlyControlOrderWeight,
+            orderWeight, onlyControlOrderWeight, onlyControlLayout,
             soundMixerEnabled,
-            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, showSchedulesTab, showBrowserTab, browserState, tabOrder,
-            backNoisesTrack, automaticallyStopPlayNoiseTime,
+            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, screenshotsAutoCloseWindow, showSchedulesTab, showBrowserTab, showRadioTab, browserState, tabOrder,
+            backNoisesEnable, backNoisesTrack, automaticallyStopPlayNoiseTime,
             autoStopKeepAwakeMode, autoStopKeepAwakeTime, autoStopKeepAwakeStartDate, autoStopKeepAwakeEndDate, autoStopKeepAwakeOnSleep, KeepAwakeKey,
             autoDimScreenTime, dimScreenPercent, syncExternalBrightness,
             displayBrightnessEnabled, externalDisplayDDCEnabled, showBrightnessTab, smoothBrightnessTransitions, combinedBrightnessDimming, allowZeroSoftwareBrightness, controlWithBrightnessKeys,

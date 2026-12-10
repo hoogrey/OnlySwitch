@@ -69,13 +69,14 @@ class Streamer: Streaming, @unchecked Sendable {
     var isDisposed: Bool { disposalState.withLock { $0 } }
 
     /// Final teardown for helper track replacement; ordinary pause/stop remain reusable.
-    func dispose() {
+    @MainActor func dispose() {
         let first = disposalState.withLock { disposed in
             guard !disposed else { return false }
             disposed = true
             return true
         }
         guard first else { return }
+        audibleObservation = nil
         stop()
         timer?.invalidate()
         timer = nil
@@ -102,6 +103,18 @@ class Streamer: Streaming, @unchecked Sendable {
     
     /// A `Bool` indicating whether the file has been completely scheduled into the player node.
     var isFileSchedulingComplete = false
+    private var hasScheduledAudio = false
+    private var hasReadInput = false
+    private let completedInput = OSAllocatedUnfairLock(initialState: false)
+    @MainActor var audibleObservation: StreamerAudibleObservation?
+
+    func markInputComplete() {
+        completedInput.withLock { $0 = true }
+    }
+
+    func reportUnavailablePlayback() {
+        DispatchQueue.main.async { [weak self] in self?.audibleObservation?.report(.unavailable) }
+    }
 
     // MARK: - Lifecycle
     
@@ -144,7 +157,7 @@ class Streamer: Streaming, @unchecked Sendable {
                     return
                 }
 
-                self?.scheduleNextBuffer()
+                MainActor.assumeIsolated { self?.scheduleNextBuffer() }
             }
 
             
@@ -205,6 +218,8 @@ class Streamer: Streaming, @unchecked Sendable {
                 try engine.start()
             } catch {
                 os_log("Failed to start engine: %@", log: Streamer.logger, type: .error, error.localizedDescription)
+                reportUnavailablePlayback()
+                return
             }
         }
         
@@ -249,6 +264,9 @@ class Streamer: Streaming, @unchecked Sendable {
         volumeRampTargetValue = nil
         volumeRampRevision += 1
         reader?.parser.withPackets { $0.removeAll() }
+        hasScheduledAudio = false
+        hasReadInput = false
+        completedInput.withLock { $0 = false }
         // Update the state
         state = .stopped
     }
@@ -268,6 +286,8 @@ class Streamer: Streaming, @unchecked Sendable {
         }
         currentTimeOffset = time
         isFileSchedulingComplete = false
+        hasScheduledAudio = false
+        hasReadInput = false
         
         // We need to store whether or not the player node is currently playing to properly resume playback after
         let isPlaying = playerNode.isPlaying
@@ -321,31 +341,86 @@ class Streamer: Streaming, @unchecked Sendable {
 
     // MARK: - Scheduling Buffers
 
-    func scheduleNextBuffer() {
-        guard let reader = reader else {
-//            os_log("No reader yet...", log: Streamer.logger, type: .debug)
+    @MainActor func scheduleNextBuffer() {
+        let inputComplete = completedInput.withLock { $0 }
+        defer {
+            if state == .playing {
+                audibleObservation?.update(inputComplete: inputComplete, schedulingComplete: isFileSchedulingComplete)
+            }
+        }
+        guard !isFileSchedulingComplete else { return }
+        guard let reader else {
+            isFileSchedulingComplete = inputComplete
+            return
+        }
+        let sourceFormat = reader.parser.dataFormat?.streamDescription.pointee
+        let outputBufferDuration = Double(readBufferSize) / reader.readFormat.sampleRate
+        // Leave a short cushion for converter priming. Once sound is scheduled, let queued
+        // audio and new input carry playback without keeping the startup cushion unused.
+        let bufferDuration = hasScheduledAudio ? 2 * outputBufferDuration : 0.9
+        let ready = reader.parser.withPackets { packets in
+            // The converter may still own PCM after consuming the last input packet.
+            if inputComplete, hasReadInput { return true }
+            guard let index = Int(exactly: reader.currentPacket), packets.indices.contains(index) else { return false }
+            if inputComplete { return true }
+            return hasBufferedAudio(packets[index...], format: sourceFormat, duration: bufferDuration)
+        }
+        guard ready else {
+            if inputComplete { isFileSchedulingComplete = true }
             return
         }
 
-        guard !isFileSchedulingComplete else {
-            return
-        }
-
-        guard reader.parser.withPackets({ $0.count }) > 512 else {
-            return
-        }
-        
         do {
-            let nextScheduledBuffer = try reader.read(readBufferSize)
-
-            playerNode.scheduleBuffer(nextScheduledBuffer)
-            
-        } catch ReaderError.reachedEndOfFile {
-            os_log("Scheduler reached end of file", log: Streamer.logger, type: .debug)
-            isFileSchedulingComplete = true
+            hasReadInput = true
+            let nextBuffer = try reader.read(readBufferSize, inputIsComplete: inputComplete)
+            guard nextBuffer.frameLength > 0 else {
+                isFileSchedulingComplete = inputComplete
+                return
+            }
+            if let audibleObservation {
+                audibleObservation.schedule(nextBuffer, on: playerNode)
+            } else {
+                playerNode.scheduleBuffer(nextBuffer)
+            }
+            hasScheduledAudio = true
+        } catch ReaderError.reachedEndOfFile, ReaderError.notEnoughData {
+            // A live parser can report EOF when it has consumed all input received so far.
+            // Only a completed download makes that permanent.
+            isFileSchedulingComplete = inputComplete
+            hasScheduledAudio = false
+        } catch ReaderError.converterFailed(kAudioConverterErr_FormatNotSupported) {
+            audibleObservation?.report(.unavailable)
         } catch {
             os_log("Cannot schedule buffer: %@", log: Streamer.logger, type: .debug, error.localizedDescription)
+            if inputComplete { audibleObservation?.report(.unavailable) }
         }
+    }
+
+    private func hasBufferedAudio(
+        _ packets: ArraySlice<(Data, AudioStreamPacketDescription?)>,
+        format: AudioStreamBasicDescription?,
+        duration: TimeInterval
+    ) -> Bool {
+        // Codec metadata can omit packet lengths. Still require several unread packets
+        // before calling the converter rather than attempting a read on each new packet.
+        let enoughUnknownPackets = packets.count >= 32
+        guard let format, format.mSampleRate.isFinite, format.mSampleRate > 0 else {
+            return enoughUnknownPackets
+        }
+        let neededFrames = duration * format.mSampleRate
+        if format.mFramesPerPacket > 0 {
+            return Double(packets.count) * Double(format.mFramesPerPacket) >= neededFrames
+        }
+
+        var frames: Double = 0
+        for (_, description) in packets {
+            guard let count = description?.mVariableFramesInPacket, count > 0 else {
+                return enoughUnknownPackets
+            }
+            frames += Double(count)
+            if frames >= neededFrames { return true }
+        }
+        return false
     }
 
     // MARK: - Handling Time Updates

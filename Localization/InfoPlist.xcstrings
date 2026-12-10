@@ -32,10 +32,124 @@
       "comment" : "Privacy - AppleEvents Sending Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používá System Events k ovládání systému a čte stav přehrávání aplikace Hudba, aby jí Radio mohlo přenechat ovládání médií."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch verwendet System Events zur Systemsteuerung und liest den Wiedergabestatus von Musik, damit Radio die Mediensteuerung abgeben kann."
+          }
+        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Only Switch needs to control System Events"
+            "state" : "translated",
+            "value" : "Only Switch uses System Events for system controls and reads Music playback status so Radio can yield media controls."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa System Events para controlar el sistema y consulta el estado de reproducción de Música para que Radio ceda los controles multimedia."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagamit ang Only Switch ng System Events para sa mga kontrol ng system at binabasa ang playback status ng Music upang maibigay ng Radio ang mga media control."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch utilise System Events pour les commandes système et lit l’état de lecture de Musique pour que Radio lui cède les commandes multimédias."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch koristi System Events za upravljanje sustavom i čita stanje reprodukcije aplikacije Glazba kako bi Radio prepustio medijske kontrole."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa System Events per i controlli di sistema e legge lo stato di riproduzione di Musica affinché Radio ceda i controlli multimediali."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switchはシステム操作にSystem Eventsを使用し、Radioがメディア操作を譲れるようにミュージックの再生状態を読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch는 시스템 제어에 System Events를 사용하고, Radio가 미디어 제어를 양보할 수 있도록 음악 앱의 재생 상태를 읽습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch gebruikt System Events voor systeembediening en leest de afspeelstatus van Muziek zodat Radio de mediabediening kan afstaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch używa System Events do sterowania systemem i odczytuje stan odtwarzania aplikacji Muzyka, aby Radio mogło przekazać sterowanie multimediami."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Only Switch usa System Events para controles do sistema e lê o estado de reprodução do Música para que o Radio ceda os controles de mídia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch использует System Events для управления системой и считывает состояние воспроизведения Музыки, чтобы Radio могло уступить управление мультимедиа."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používa System Events na ovládanie systému a číta stav prehrávania aplikácie Hudba, aby jej Radio mohlo prenechať ovládanie médií."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch wuxuu u adeegsadaa System Events xakamaynta nidaamka wuxuuna akhriyaa xaaladda ciyaarista Music si Radio uu ugu wareejiyo xakamaynta warbaahinta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch, sistem denetimleri için System Events’i kullanır ve Radio’nun medya denetimlerini devretmesi için Müzik’in çalma durumunu okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch використовує System Events для керування системою та зчитує стан відтворення Музики, щоб Radio могло поступитися керуванням медіа."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 使用 System Events 控制系统，并读取“音乐”的播放状态，让电台适时让出媒体控制权。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 使用 System Events 控制系統，並讀取「音樂」的播放狀態，讓電台適時讓出媒體控制權。"
           }
         }
       }

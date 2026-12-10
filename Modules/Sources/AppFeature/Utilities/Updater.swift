@@ -6,15 +6,16 @@
 //
 
 import AppKit
+import Dependencies
 import Extensions
 import OSLog
 import Sparkle
 
-/// A newer build published in the Sparkle appcast.
+/// An update found by Sparkle or the Local release checker.
 struct AvailableUpdate: Equatable, Sendable {
-    /// The appcast `sparkle:version`, which is the app's build number (`CFBundleVersion`).
+    /// Sparkle build number, or the normalized Local release version.
     let build: String
-    /// The appcast `sparkle:shortVersionString`, e.g. "3.6.0".
+    /// User-facing release version, e.g. "3.6.0".
     let displayVersion: String
 
     var displayText: String {
@@ -30,14 +31,20 @@ enum UpdateProbeResult: Equatable, Sendable {
     case failed
 }
 
-/// Wraps Sparkle. Sparkle compares the appcast `sparkle:version` with the bundle's
-/// `CFBundleVersion`, so updates are detected by build number rather than marketing version.
+/// Routes official builds through Sparkle and Local builds through GitHub Releases.
+/// Sparkle compares build numbers; Local compares numeric marketing versions.
 @MainActor
 final class Updater {
-    static let shared = Updater()
+    static let shared = Updater(configuration: .current)
 
     private let delegate = UpdaterDelegate()
-    private let updaterController: SPUStandardUpdaterController
+    private let localCheck: (@Sendable () async -> UpdateProbeResult)?
+    private let localPresenter: (@MainActor (UpdateProbeResult) -> Void)?
+    private var localAlertVisible = false
+    private(set) var localManualCheckInProgress = false
+    private var localManualGeneration = 0
+    private var localTask: Task<UpdateProbeResult, Never>?
+    private let updaterController: SPUStandardUpdaterController?
     private var probeContinuations: [CheckedContinuation<UpdateProbeResult, Never>] = []
     private var probeTimeoutTask: Task<Void, Never>?
     private var showWindowAfterProbe = false
@@ -45,7 +52,16 @@ final class Updater {
     /// Safety net in case Sparkle never reports the end of a probe.
     private static let probeTimeout: Duration = .seconds(60)
 
-    private init() {
+    init(configuration: AppBuildConfiguration, localCheck: (@Sendable () async -> UpdateProbeResult)? = nil,
+         localPresenter: (@MainActor (UpdateProbeResult) -> Void)? = nil) {
+        self.localPresenter = localPresenter
+        @Dependency(\.localReleaseClient) var client
+        let releaseClient = client
+        self.localCheck = configuration.isLocal ? (localCheck ?? { await releaseClient.check() }) : nil
+        guard !configuration.isLocal else {
+            updaterController = nil
+            return
+        }
         updaterController = SPUStandardUpdaterController(
             startingUpdater: true,
             updaterDelegate: delegate,
@@ -56,7 +72,7 @@ final class Updater {
         }
     }
 
-    /// Shows Sparkle's update window in front of other apps.
+    /// Starts an interactive update check.
     nonisolated static func checkForUpdates() {
         Task { @MainActor in
             shared.showUpdateWindow()
@@ -64,6 +80,13 @@ final class Updater {
     }
 
     func showUpdateWindow() {
+        if localCheck != nil {
+            Task {
+                _ = await checkAndPresentLocal()
+            }
+            return
+        }
+        guard let updaterController else { return }
         // Sparkle ignores `checkForUpdates` while a probe session runs; show it once the probe ends.
         guard probeContinuations.isEmpty else {
             showWindowAfterProbe = true
@@ -73,9 +96,17 @@ final class Updater {
         updaterController.checkForUpdates(nil)
     }
 
-    /// Silently checks the appcast without showing any UI. Skipped builds are not reported.
+    /// Silently checks for updates. Sparkle does not report skipped builds.
     func probeForUpdate() async -> UpdateProbeResult {
-        let updater = updaterController.updater
+        if let localCheck {
+            if let localTask { return await localTask.value }
+            let task = Task { await localCheck() }
+            localTask = task
+            let result = await task.value
+            localTask = nil
+            return result
+        }
+        guard let updater = updaterController?.updater else { return .failed }
         if probeContinuations.isEmpty {
             // Sparkle silently ignores the request when the updater failed to start or is busy.
             guard updater.canCheckForUpdates else {
@@ -93,6 +124,68 @@ final class Updater {
                 self?.finishProbe(with: .failed)
             }
         }
+    }
+
+    func probeForAutomaticUpdate() async -> UpdateProbeResult {
+        guard localCheck != nil else { return await probeForUpdate() }
+        guard !localManualCheckInProgress else { return .busy }
+        let generation = localManualGeneration
+        let result = await probeForUpdate()
+        guard !localManualCheckInProgress, generation == localManualGeneration else { return .busy }
+        return result
+    }
+
+    @discardableResult
+    func checkAndPresentLocal() async -> UpdateProbeResult? {
+        guard localCheck != nil, !localManualCheckInProgress, !localAlertVisible else { return nil }
+        localManualCheckInProgress = true
+        localManualGeneration &+= 1
+        defer { localManualCheckInProgress = false }
+        let result = await probeForUpdate()
+        guard !Task.isCancelled else { return nil }
+        presentLocalResult(result)
+        return result
+    }
+
+    func presentLocalResult(_ result: UpdateProbeResult) {
+        guard !localAlertVisible else { return }
+        localAlertVisible = true
+        defer { localAlertVisible = false }
+        if let localPresenter {
+            localPresenter(result)
+            return
+        }
+        let alert = NSAlert()
+        switch result {
+        case let .available(update):
+            alert.messageText = "Local Update Available".localized()
+            alert.informativeText = "Local Update Available Message".localizeWithFormat(arguments: update.displayVersion)
+            alert.addButton(withTitle: "Open Release Page".localized())
+            alert.addButton(withTitle: "Cancel".localized())
+            NSApp.activate(ignoringOtherApps: true)
+            if alert.runModal() == .alertFirstButtonReturn {
+                NSWorkspace.shared.open(LocalReleaseClient.releasePage)
+            }
+        case .upToDate:
+            alert.messageText = "You’re up to date!".localized()
+            alert.addButton(withTitle: "OK".localized())
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        case .failed, .busy:
+            alert.messageText = "Update Check Failed".localized()
+            alert.informativeText = "Local Update Check Failed Message".localized()
+            alert.addButton(withTitle: "OK".localized())
+            NSApp.activate(ignoringOtherApps: true)
+            alert.runModal()
+        }
+    }
+
+    func presentAutomaticUpdate(_ update: AvailableUpdate) {
+        if localCheck != nil {
+            guard !localManualCheckInProgress else { return }
+            presentLocalResult(.available(update))
+        }
+        else { showUpdateWindow() }
     }
 
     private func finishProbe(with result: UpdateProbeResult) {

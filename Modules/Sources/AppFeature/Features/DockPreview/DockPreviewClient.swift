@@ -1,7 +1,9 @@
+import OSLog
 import ApplicationServices
 import AppKit
 import CoreGraphics
 import Dependencies
+import Extensions
 import ScreenCaptureKit
 
 struct DockPreviewClient: Sendable {
@@ -59,6 +61,8 @@ extension DependencyValues {
 private final class DockPreviewRuntime {
     static let shared = DockPreviewRuntime()
 
+    private var diagnostics = DockPreviewDiagnostics()
+    private var windowsRequestGeneration: UInt64 = 0
     private var observationTask: Task<Void, Never>?
     private var activationTargets: [CGWindowID: AXUIElement] = [:]
     /// Windows from the latest listing, reused by captures to skip a second
@@ -71,10 +75,9 @@ private final class DockPreviewRuntime {
     private init() {}
 
     func authorizationStatus() -> DockPreviewAuthorization {
-        .init(
-            accessibility: AXIsProcessTrusted(),
-            screenRecording: CGPreflightScreenCaptureAccess()
-        )
+        let status = DockPreviewAuthorization(accessibility: AXIsProcessTrusted(), screenRecording: CGPreflightScreenCaptureAccess())
+        diagnostics.authorization(status)
+        return status
     }
 
     func requestAuthorization() -> DockPreviewAuthorization {
@@ -88,6 +91,7 @@ private final class DockPreviewRuntime {
     func hoverEvents() -> AsyncStream<DockHoverEvent?> {
         observationTask?.cancel()
         lastHover = nil
+        diagnostics.reset()
 
         return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let task = Task { @MainActor [weak self] in
@@ -101,6 +105,7 @@ private final class DockPreviewRuntime {
                         event,
                         isDirectHit: directHit != nil
                     ) {
+                        self?.diagnostics.hover(event)
                         continuation.yield(event)
                     }
                     do {
@@ -118,46 +123,58 @@ private final class DockPreviewRuntime {
     }
 
     func windows(pid: pid_t) async throws -> [DockPreviewWindow] {
+        windowsRequestGeneration &+= 1
+        let generation = windowsRequestGeneration
+        let target = DockPreviewDiagnostics.target(NSRunningApplication(processIdentifier: pid)?.bundleIdentifier)
+        // Include windows on other Spaces, where running apps may still have previews.
         let content = try await SCShareableContent.excludingDesktopWindows(
             true,
-            onScreenWindowsOnly: true
+            onScreenWindowsOnly: false
         )
-        let candidates = content.windows.filter { window in
-            window.owningApplication?.processID == pid &&
-                window.windowLayer == 0 &&
-                window.frame.width > 1 &&
-                window.frame.height > 1 &&
-                !(window.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        try Task.checkCancellation()
+        guard generation == windowsRequestGeneration else { return [] }
+        let owned = content.windows.filter { $0.owningApplication?.processID == pid }
+        let layered = owned.filter { $0.windowLayer == 0 }
+        let sized = layered.filter { $0.frame.width > 1 && $0.frame.height > 1 }
+        let titled = sized.filter {
+            !($0.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
-        .prefix(12)
-
-        let axWindows = accessibilityWindows(pid: pid)
-        // A slow result for a previous Dock item must not invalidate the
-        // activation handles of the preview currently shown to the user.
-        if activationTargets.count > 128 {
-            activationTargets.removeAll(keepingCapacity: true)
+        let axWindows = DockPreviewAccessibilityReader.read(pid: pid)
+        let serverFrames = DockPreviewWindowServer.nonTransparentFrames(pid: pid)
+        let sources = sized.map {
+            DockPreviewWindowCandidate(frame: $0.frame, title: $0.title ?? "", isWindowServerOpaque: DockPreviewWindowServer.corroborates($0.frame, serverFrame: serverFrames[$0.windowID]), isOnScreen: $0.isOnScreen)
         }
-        if shareableWindows.count > 128 {
-            shareableWindows.removeAll(keepingCapacity: true)
+        let axCandidates = axWindows.map {
+            DockPreviewWindowCandidate(frame: $0.frame, title: $0.title, isWindowServerOpaque: true)
         }
-        for window in candidates {
+        let appName = NSRunningApplication(processIdentifier: pid)?.localizedName ?? ""
+        let matches = DockPreviewWindowSelection.select(
+            sources: sources, accessibility: axCandidates, fallbackTitle: appName
+        )
+        let summary = DockPreviewWindowSelection.summary(
+            sources: sources, accessibility: axCandidates, selected: matches.filter { $0.accessibility != nil }.count
+        )
+        Logger.dockPreview.info("window matching \(summary, privacy: .public)")
+        diagnostics.windows(
+            pid: pid, target: target, total: content.windows.count, owned: owned.count,
+            layered: layered.count, sized: sized.count, titled: titled.count,
+            eligible: matches.count, axCount: axWindows.count,
+            matched: matches.filter { $0.accessibility != nil }.count,
+            axRaw: -1, axMissing: 0, axOther: 0, axFrames: 0
+        )
+        if !sized.isEmpty && matches.isEmpty { throw DockPreviewFailure.windowListing }
+        if activationTargets.count > 128 { activationTargets.removeAll(keepingCapacity: true) }
+        if shareableWindows.count > 128 { shareableWindows.removeAll(keepingCapacity: true) }
+        for window in sized { activationTargets.removeValue(forKey: window.windowID) }
+        return matches.map { match in
+            let window = sized[match.source]
             shareableWindows[window.windowID] = window
-        }
-
-        return candidates.map { window in
-            let title = window.title?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let matches = axWindows.filter {
-                $0.title == title && framesMatch($0.frame, window.frame)
-            }
-            if matches.count == 1 {
-                activationTargets[window.windowID] = matches[0].element
+            if let index = match.accessibility {
+                activationTargets[window.windowID] = axWindows[index].element
             }
             return DockPreviewWindow(
-                id: window.windowID,
-                title: title,
-                pid: pid,
-                frame: window.frame,
-                isActivatable: matches.count == 1
+                id: window.windowID, title: match.title, pid: pid,
+                frame: window.frame, isActivatable: match.accessibility != nil
             )
         }
     }
@@ -168,9 +185,10 @@ private final class DockPreviewRuntime {
            cached.owningApplication?.processID == window.pid {
             source = cached
         } else {
+            // Match the listing so cache misses can find windows on other Spaces.
             let content = try await SCShareableContent.excludingDesktopWindows(
                 true,
-                onScreenWindowsOnly: true
+                onScreenWindowsOnly: false
             )
             guard let fresh = content.windows.first(where: {
                 $0.windowID == window.id && $0.owningApplication?.processID == window.pid
@@ -182,15 +200,19 @@ private final class DockPreviewRuntime {
 
         let filter = SCContentFilter(desktopIndependentWindow: source)
         let configuration = SCStreamConfiguration()
-        let scale = min(1, min(320 / max(source.frame.width, 1), 200 / max(source.frame.height, 1)))
-        configuration.width = max(1, Int(source.frame.width * scale))
-        configuration.height = max(1, Int(source.frame.height * scale))
+        let size = DockPreviewLayout(width: Preferences.shared.dockPreviewWidth).captureSize(for: source.frame.size)
+        configuration.width = Int(size.width)
+        configuration.height = Int(size.height)
         configuration.showsCursor = false
-        configuration.ignoreShadowsSingleWindow = false
+        configuration.ignoreShadowsSingleWindow = true
         let image = try await SCScreenshotManager.captureImage(
             contentFilter: filter,
             configuration: configuration
         )
+        let content = DockPreviewImageInspection.classify(image)
+        let classification = content?.rawValue ?? "unavailable"
+        Logger.dockPreview.info("capture pid=\(window.pid, privacy: .private) width=\(image.width) height=\(image.height) content=\(classification, privacy: .public)")
+        if content == .allTransparent { throw DockPreviewFailure.capture }
         let representation = NSBitmapImageRep(cgImage: image)
         guard let data = representation.representation(using: .png, properties: [:]) else {
             throw DockPreviewFailure.capture
@@ -214,6 +236,7 @@ private final class DockPreviewRuntime {
     }
 
     func stop() async {
+        windowsRequestGeneration &+= 1
         observationTask?.cancel()
         observationTask = nil
         lastHover = nil
@@ -257,37 +280,57 @@ private final class DockPreviewRuntime {
     }
 
     private func dockHover(at point: CGPoint?) -> DockHoverEvent? {
-        guard let point,
-              Self.isNearDockEdge(NSEvent.mouseLocation),
-              let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first
-        else { return nil }
-
+        guard let point, Self.isNearDockEdge(NSEvent.mouseLocation) else {
+            diagnostics.stage("away")
+            return nil
+        }
+        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else {
+            diagnostics.stage("dockMissing")
+            return nil
+        }
         let dockElement = AXUIElementCreateApplication(dock.processIdentifier)
         var rawElement: AXUIElement?
-        guard AXUIElementCopyElementAtPosition(
-            dockElement,
-            Float(point.x),
-            Float(point.y),
-            &rawElement
-        ) == .success,
-        let hitElement = rawElement,
-        let element = dockItem(containing: hitElement),
-        axString(element, kAXSubroleAttribute as CFString) == (kAXApplicationDockItemSubrole as String),
-        let url = axURL(element, kAXURLAttribute as CFString)
-        else { return nil }
+        let hit = AXUIElementCopyElementAtPosition(
+            dockElement, Float(point.x), Float(point.y), &rawElement
+        )
+        guard hit == .success, let hitElement = rawElement else {
+            diagnostics.stage("hitError:\(hit.rawValue)")
+            return nil
+        }
+        guard let element = dockItem(containing: hitElement) else {
+            diagnostics.stage("itemMissing")
+            return nil
+        }
+        guard axString(element, kAXSubroleAttribute as CFString) == (kAXApplicationDockItemSubrole as String) else {
+            diagnostics.stage("notApplication")
+            return nil
+        }
+        guard let url = axURL(element, kAXURLAttribute as CFString) else {
+            diagnostics.stage("urlMissing")
+            return nil
+        }
 
         let normalizedURL = url.standardizedFileURL.resolvingSymlinksInPath()
         guard let application = NSWorkspace.shared.runningApplications.first(where: {
             $0.bundleURL?.standardizedFileURL.resolvingSymlinksInPath() == normalizedURL
-        }),
-        let itemFrame = axRect(element)
-        else { return nil }
+        }) else {
+            diagnostics.stage("applicationMissing")
+            return nil
+        }
+        guard let itemFrame = axRect(element) else {
+            diagnostics.stage("frameMissing")
+            return nil
+        }
 
         let mouseLocation = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: {
             NSMouseInRect(mouseLocation, $0.frame, false)
-        }) else { return nil }
+        }) else {
+            diagnostics.stage("screenMissing")
+            return nil
+        }
 
+        diagnostics.stage("matched:\(DockPreviewDiagnostics.target(application.bundleIdentifier))")
         return .init(
             pid: application.processIdentifier,
             appName: application.localizedName ?? url.deletingPathExtension().lastPathComponent,
@@ -307,25 +350,6 @@ private final class DockPreviewRuntime {
             return pointer.y - frame.minY <= margin ||
                 pointer.x - frame.minX <= margin ||
                 frame.maxX - pointer.x <= margin
-        }
-    }
-
-    private func accessibilityWindows(pid: pid_t) -> [AccessibilityWindow] {
-        let application = AXUIElementCreateApplication(pid)
-        var rawValue: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(
-            application,
-            kAXWindowsAttribute as CFString,
-            &rawValue
-        ) == .success,
-        let elements = rawValue as? [AXUIElement]
-        else { return [] }
-
-        return elements.compactMap { element in
-            guard let title = axString(element, kAXTitleAttribute as CFString),
-                  let frame = axRect(element)
-            else { return nil }
-            return .init(element: element, title: title, frame: frame)
         }
     }
 
@@ -395,14 +419,6 @@ private final class DockPreviewRuntime {
         return CGRect(origin: position, size: size)
     }
 
-    private func framesMatch(_ lhs: CGRect, _ rhs: CGRect) -> Bool {
-        let tolerance: CGFloat = 4
-        return abs(lhs.minX - rhs.minX) <= tolerance &&
-            abs(lhs.minY - rhs.minY) <= tolerance &&
-            abs(lhs.width - rhs.width) <= tolerance &&
-            abs(lhs.height - rhs.height) <= tolerance
-    }
-
     private func appKitRect(fromAccessibilityRect rect: CGRect) -> CGRect {
         guard let primaryHeight = NSScreen.screens.first?.frame.maxY else { return rect }
         return CGRect(
@@ -413,60 +429,3 @@ private final class DockPreviewRuntime {
         )
     }
 }
-
-@MainActor
-private enum DockPreviewMediaRuntime {
-    /// Hovering must never launch a player or ask for Automation permission;
-    /// without permission, the switches' cached notification state is used.
-    static func isPlaying(_ player: DockPreviewMediaPlayer) -> Bool {
-        guard let application = runningApplication(player) else { return false }
-        let target = NSAppleEventDescriptor(processIdentifier: application.processIdentifier)
-        let canAutomate = AEDeterminePermissionToAutomateTarget(
-            target.aeDesc, typeWildCard, typeWildCard, false
-        ) == noErr
-        switch player {
-        case .appleMusic:
-            guard let musicPlayer = AppleMusicSwitch.shared.player else { return false }
-            return (canAutomate ? musicPlayer.playbackState : AppleMusicSwitch.shared.state).isActiveState
-        case .spotify:
-            guard let spotifyPlayer = SpotifySwitch.shared.player else { return false }
-            return (canAutomate ? spotifyPlayer.playbackState : SpotifySwitch.shared.state).isActiveState
-        }
-    }
-
-    /// Commands must never launch a player that quit while the preview was open.
-    static func send(_ command: DockPreviewMediaCommand, to player: DockPreviewMediaPlayer) {
-        guard runningApplication(player) != nil else { return }
-        switch player {
-        case .appleMusic:
-            guard let music = AppleMusicSwitch.shared.player?.applemusicApp else { return }
-            switch command {
-            case .previousTrack: music.previousTrack?()
-            case .playPause: music.playpause?()
-            case .nextTrack: music.nextTrack?()
-            }
-        case .spotify:
-            guard let spotify = SpotifySwitch.shared.player?.spotifyApp else { return }
-            switch command {
-            case .previousTrack: spotify.previousTrack?()
-            case .playPause: spotify.playpause?()
-            case .nextTrack: spotify.nextTrack?()
-            }
-        }
-    }
-
-    private static func runningApplication(_ player: DockPreviewMediaPlayer) -> NSRunningApplication? {
-        let bundleIdentifier = switch player {
-        case .appleMusic: "com.apple.Music"
-        case .spotify: "com.spotify.client"
-        }
-        return NSRunningApplication.runningApplications(withBundleIdentifier: bundleIdentifier).first
-    }
-}
-
-private struct AccessibilityWindow {
-    var element: AXUIElement
-    var title: String
-    var frame: CGRect
-}
-

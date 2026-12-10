@@ -1,4 +1,5 @@
 import Foundation
+import RadioBrowser
 
 /// A bounded, newline-delimited protocol carried only over this app's child-process pipes.
 struct PlaybackHelperCommand: Codable, Sendable {
@@ -12,12 +13,23 @@ struct PlaybackHelperCommand: Codable, Sendable {
     var playbackID: UUID?
 }
 
+struct RadioPlaybackTiming: Codable, Equatable, Sendable {
+    var elapsed: Double?
+    var duration: Double?
+    var isPlaying: Bool
+}
+
 struct PlaybackHelperEvent: Codable, Sendable {
+    var programArtwork: Data?
+    var artworkProgram: String?
+    var timing: RadioPlaybackTiming?
     var trackInfo: String?
     var spectra: [[Float]]?
     var isBuffering: Bool?
     var isReady: Bool?
     var hasFailed: Bool?
+    var radioPhase: RadioPlaybackPhase?
+    var radioEnded: Bool?
     var playbackID: UUID?
 }
 

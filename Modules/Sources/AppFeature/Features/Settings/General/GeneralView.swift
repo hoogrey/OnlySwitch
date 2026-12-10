@@ -6,6 +6,7 @@
 //
 
 import Defines
+import Extensions
 import SwiftUI
 import LaunchAtLogin
 import AlertToast
@@ -16,6 +17,7 @@ import WidgetKit
 struct GeneralView: View, EmailProvider {
     @ObservedObject var langManager = LanguageManager.sharedManager
     @StateObject var generalVM = GeneralVM()
+    @ObservedObject private var dockPreviewLayout = DockPreviewLayoutSettings.shared
     @State var hoverItem = ""
     var body: some View {
         Form {
@@ -26,6 +28,20 @@ struct GeneralView: View, EmailProvider {
                 }
 
                 Toggle("Show Desktop Pet".localized(), isOn: $generalVM.showDesktopPet)
+
+                HStack {
+                    Text("Dock Preview Size".localized())
+                    Slider(
+                        value: Binding(get: { dockPreviewLayout.width }, set: { dockPreviewLayout.setWidth($0) }),
+                        in: DockPreviewLayout.widthRange,
+                        step: 10
+                    )
+                    .accessibilityLabel(Text("Dock Preview Size".localized()))
+                    .accessibilityValue(Text("\(Int(dockPreviewLayout.width))"))
+                    Text("\(Int(dockPreviewLayout.width))")
+                        .monospacedDigit()
+                        .accessibilityHidden(true)
+                }
                 
                 Picker("Language:".localized(), selection: Binding(
                     get: { langManager.currentLang },
@@ -112,9 +128,9 @@ struct GeneralView: View, EmailProvider {
                     Button("Check For Update...".localized()) {
                         generalVM.checkUpdate()
                     }
-                    
+
                     Spacer()
-                    
+
                     if !generalVM.newestVersion.isEmpty {
                         if generalVM.isTheNewestVersion {
                             Text("You’re up to date!".localized())
@@ -124,18 +140,18 @@ struct GeneralView: View, EmailProvider {
                                 .foregroundColor(.red)
                         }
                     }
-                    
+
                     ProgressView()
                         .progressViewStyle(.circular)
                         .controlSize(.small)
                         .isHidden(!generalVM.showProgress, remove: true)
                 }
-                
+
                 Toggle("Check Updates on Launch".localized(), isOn: $generalVM.checkIfUpdateOnlaunch)
             } header: {
                 Text("Updates".localized())
             }
-            
+
             // MARK: - Cache Section
             Section {
                 VStack(alignment: .leading, spacing: 8) {

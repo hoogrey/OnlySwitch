@@ -20,10 +20,6 @@ final class PlayerManager: @unchecked Sendable {
         
         self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
         
-        if Preferences.shared.radioEnable {
-            self.player.setupRemoteCommandCenter()
-        }
-        
         NotificationCenter.default.addObserver(forName: .soundWaveToggle, object: nil, queue: .main, using: { [self] _ in
             
             let currentPlayerItem = self.player.currentPlayerItem
@@ -34,9 +30,25 @@ final class PlayerManager: @unchecked Sendable {
             self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
             self.player.currentPlayerItem = currentPlayerItem
             
-            if Preferences.shared.radioEnable {
-                self.player.setupRemoteCommandCenter()
+            MainActor.assumeIsolated {
+                (self.player as? HostedAudioPlayer)?.synchronizeMediaSession()
             }
         })
+    }
+
+    @MainActor
+    func applyAvailabilityChange(for type: PlayerType, enabled: Bool) {
+        if !enabled {
+            let item: CommonPlayerItem
+            switch type {
+            case .Radio:
+                item = RadioStationSwitch.shared.playerItem
+            case .BackNoises:
+                item = BackNoisesTrackManager.shared.currentBackNoisesItem
+            }
+            // A noise download can have playback intent before it becomes the current item.
+            if item.isPlaying || player.currentPlayerItem === item { item.isPlaying = false }
+        }
+        (player as? HostedAudioPlayer)?.synchronizeMediaSession()
     }
 }

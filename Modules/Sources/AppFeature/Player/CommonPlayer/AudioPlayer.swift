@@ -76,6 +76,7 @@ extension AudioPlayer {
             return .success
         }
         
+        commandCenter.togglePlayPauseCommand.isEnabled = true
         commandCenter.togglePlayPauseCommand.addTarget{ event in
             guard let item = self.currentPlayerItem else {return .commandFailed}
             item.isPlaying = !item.isPlaying
@@ -123,14 +124,19 @@ extension AudioPlayer {
         MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyAlbumTitle] = info
     }
     
-    func clearCommandCenter() {
+    func clearNowPlaying() {
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         MPNowPlayingInfoCenter.default().playbackState = .unknown
+    }
+
+    func clearCommandCenter() {
+        clearNowPlaying()
         let commandCenter = MPRemoteCommandCenter.shared()
         commandCenter.nextTrackCommand.isEnabled = false
         commandCenter.previousTrackCommand.isEnabled = false
         commandCenter.playCommand.isEnabled = false
         commandCenter.pauseCommand.isEnabled = false
+        commandCenter.togglePlayPauseCommand.isEnabled = false
         commandCenter.nextTrackCommand.removeTarget(nil)
         commandCenter.previousTrackCommand.removeTarget(nil)
         commandCenter.pauseCommand.removeTarget(nil)

@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import Dependencies
+import Extensions
 import ImageIO
 
 /// Every file-system, pasteboard, workspace and system-settings effect of the Screenshots & Record tab. Files are
@@ -22,7 +23,7 @@ public struct ScreenshotsClient: Sendable {
     public var enableCapture: @Sendable () async throws -> Void
     public var disableCapture: @Sendable () async throws -> Void
     public var copyToPasteboard: @MainActor @Sendable (URL) -> Bool
-    public var openInDefaultApp: @MainActor @Sendable (URL) -> Void
+    public var openInDefaultApp: @MainActor @Sendable (URL) -> Bool
     public var revealFolder: @MainActor @Sendable () -> Void
     /// Moves captures from apps whose save location cannot be redirected (Xcode's Device Hub) into the library
     /// folder. Runs until cancelled; the feature runs it only while collection is on.
@@ -42,7 +43,7 @@ public struct ScreenshotsClient: Sendable {
         enableCapture: @escaping @Sendable () async throws -> Void,
         disableCapture: @escaping @Sendable () async throws -> Void,
         copyToPasteboard: @escaping @MainActor @Sendable (URL) -> Bool,
-        openInDefaultApp: @escaping @MainActor @Sendable (URL) -> Void,
+        openInDefaultApp: @escaping @MainActor @Sendable (URL) -> Bool,
         revealFolder: @escaping @MainActor @Sendable () -> Void,
         collectExternalCaptures: @escaping @Sendable () async -> Void = {}
     ) {
@@ -57,7 +58,11 @@ extension ScreenshotsClient: DependencyKey {
     public static let liveValue: Self = {
         let home = FileManager.default.homeDirectoryForCurrentUser.resolvingSymlinksInPath()
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? home.appendingPathComponent("Library/Application Support", isDirectory: true)
-        return live(folder: home.appendingPathComponent("Pictures/OnlySwitch Screenshots", isDirectory: true), manifestURL: support.appendingPathComponent("OnlySwitch/Screenshots/library.json"))
+        let directoryName = AppBuildConfiguration.current.isLocal ? "OnlySwitchLocal" : "OnlySwitch"
+        return live(
+            folder: home.appendingPathComponent("Pictures/\(directoryName) Screenshots", isDirectory: true),
+            manifestURL: support.appendingPathComponent("\(directoryName)/Screenshots/library.json")
+        )
     }()
 
     static func live(folder: URL, manifestURL: URL) -> Self {
@@ -144,7 +149,7 @@ extension ScreenshotsClient: DependencyKey {
         enableCapture: { reportIssue("Unimplemented: ScreenshotsClient.enableCapture") },
         disableCapture: { reportIssue("Unimplemented: ScreenshotsClient.disableCapture") },
         copyToPasteboard: { _ in reportIssue("Unimplemented: ScreenshotsClient.copyToPasteboard"); return false },
-        openInDefaultApp: { _ in reportIssue("Unimplemented: ScreenshotsClient.openInDefaultApp") },
+        openInDefaultApp: { _ in reportIssue("Unimplemented: ScreenshotsClient.openInDefaultApp"); return false },
         revealFolder: { reportIssue("Unimplemented: ScreenshotsClient.revealFolder") },
         collectExternalCaptures: { reportIssue("Unimplemented: ScreenshotsClient.collectExternalCaptures") }
     )
@@ -159,18 +164,22 @@ public struct ScreenshotPresentationClient: Sendable {
     public var flyIn: @MainActor @Sendable (_ url: URL, _ target: CGRect) async -> Void
     public var openEditor: @MainActor @Sendable (_ itemID: UUID) -> Void
     public var reduceMotion: @MainActor @Sendable () -> Bool
+    /// Close the menu-bar list host (popover or OnlyControl), as other tabs do after an action.
+    public var hideHost: @MainActor @Sendable () -> Void
 
     public init(
         revealScreenshotsSection: @escaping @MainActor @Sendable () -> Bool,
         flyIn: @escaping @MainActor @Sendable (_ url: URL, _ target: CGRect) async -> Void,
         openEditor: @escaping @MainActor @Sendable (_ itemID: UUID) -> Void,
-        reduceMotion: @escaping @MainActor @Sendable () -> Bool
+        reduceMotion: @escaping @MainActor @Sendable () -> Bool,
+        hideHost: @escaping @MainActor @Sendable () -> Void
     ) {
         self.revealScreenshotsSection = revealScreenshotsSection; self.flyIn = flyIn; self.openEditor = openEditor; self.reduceMotion = reduceMotion
+        self.hideHost = hideHost
     }
 
-    /// Never reveals, never animates, never opens a window.
-    public static let noop = Self(revealScreenshotsSection: { false }, flyIn: { _, _ in }, openEditor: { _ in }, reduceMotion: { false })
+    /// Never reveals, never animates, never opens or closes a window.
+    public static let noop = Self(revealScreenshotsSection: { false }, flyIn: { _, _ in }, openEditor: { _ in }, reduceMotion: { false }, hideHost: {})
 }
 
 extension ScreenshotPresentationClient: DependencyKey {
@@ -179,7 +188,8 @@ extension ScreenshotPresentationClient: DependencyKey {
         revealScreenshotsSection: { reportIssue("Unimplemented: ScreenshotPresentationClient.revealScreenshotsSection"); return false },
         flyIn: { _, _ in reportIssue("Unimplemented: ScreenshotPresentationClient.flyIn") },
         openEditor: { _ in reportIssue("Unimplemented: ScreenshotPresentationClient.openEditor") },
-        reduceMotion: { reportIssue("Unimplemented: ScreenshotPresentationClient.reduceMotion"); return false }
+        reduceMotion: { reportIssue("Unimplemented: ScreenshotPresentationClient.reduceMotion"); return false },
+        hideHost: { reportIssue("Unimplemented: ScreenshotPresentationClient.hideHost") }
     )
 }
 

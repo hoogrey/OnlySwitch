@@ -4,6 +4,7 @@
 //
 
 import AppKit
+import Combine
 import CoreData
 import Extensions
 import RadioBrowser
@@ -21,12 +22,23 @@ extension RadioLibraryClient {
         togglePlayback: { RadioLibraryAdapter.shared.togglePlayback() },
         preview: { RadioLibraryAdapter.shared.preview($0) },
         stopPreview: { RadioLibraryAdapter.shared.stopPreview() },
-        playbackStatus: { RadioLibraryAdapter.shared.status(of: RadioStationSwitch.shared.playerItem.model) },
+        retryPlayback: { RadioLibraryAdapter.shared.retryPlayback(sessionID: $0) },
+        playbackStatus: { RadioLibraryAdapter.shared.playbackStatus() },
         playbackUpdates: {
-            AsyncStream { continuation in
+            AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
                 let task = Task { @MainActor in
-                    for await item in RadioStationSwitch.shared.playerItem.$model.values {
-                        continuation.yield(RadioLibraryAdapter.shared.status(of: item))
+                    let player = RadioStationSwitch.shared.playerItem
+                    let updates = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+                    let observation = player.$model.map { _ in () }
+                        .merge(with: NotificationCenter.default.publisher(for: .ownPlaybackStateChanged).map { _ in () })
+                        .sink { @Sendable _ in updates.continuation.yield(()) }
+                    defer { observation.cancel() }
+                    var lastStatus: RadioPlaybackStatus?
+                    for await _ in updates.stream {
+                        let status = RadioLibraryAdapter.shared.playbackStatus()
+                        guard status != lastStatus else { continue }
+                        lastStatus = status
+                        continuation.yield(status)
                     }
                     continuation.finish()
                 }
@@ -54,8 +66,19 @@ final class RadioLibraryAdapter {
     private var context: NSManagedObjectContext { PersistenceController.shared.container.viewContext }
     private var player: RadioPlayerItemViewModel { RadioStationSwitch.shared.playerItem }
 
-    func status(of item: RadioPlayerItem?) -> RadioPlaybackStatus {
-        RadioPlaybackStatus(currentID: item?.id, isPlaying: item?.isPlaying ?? false, previewingStationID: previewingStationID)
+    func playbackStatus() -> RadioPlaybackStatus {
+        guard let item = player.model else { return RadioPlaybackStatus() }
+        let hosted = PlayerManager.shared.player as? HostedAudioPlayer
+        let session = hosted?.radioSession.flatMap { $0.matches(item) ? $0 : nil }
+        return RadioPlaybackStatus(
+            currentID: item.id,
+            isPlaying: item.isPlaying,
+            previewingStationID: previewingStationID,
+            title: item.title,
+            streamInfo: item.isPlaying ? item.streamInfo : "",
+            phase: session?.phase ?? .idle,
+            sessionID: session?.id
+        )
     }
 
     // MARK: Favorites
@@ -63,7 +86,7 @@ final class RadioLibraryAdapter {
     func favorites() throws -> [RadioFavorite] {
         try PersistenceController.shared.requireStore()
         var seen = Set<UUID>()
-        return RadioStations.fetchResult.compactMap { station in
+        return try context.fetch(RadioStations.defaultFetchRequest).compactMap { station in
             guard let id = station.id, let title = station.title, let url = station.url, seen.insert(id).inserted else { return nil }
             return RadioFavorite(
                 id: id,
@@ -102,7 +125,8 @@ final class RadioLibraryAdapter {
         try save()
         guard previewingStationID == nil, player.id == id else { return }
         let wasPlaying = player.isPlaying
-        if urlChanged, wasPlaying { player.isPlaying = false }
+        if urlChanged { player.isPlaying = false }
+        player.model.artworkURL = radio.favicon.flatMap(URL.init(string:))
         player.title = station.name
         player.streamUrl = station.streamURL
         if urlChanged, wasPlaying { player.isPlaying = true }
@@ -126,33 +150,48 @@ final class RadioLibraryAdapter {
     // MARK: Playback
 
     func play(_ id: UUID) {
-        guard let station = RadioStations.fetchRequest(by: id).first else { return }
+        guard Preferences.shared.radioEnable,
+              let station = RadioStations.fetchRequest(by: id).first(where: { $0.title != nil && $0.url != nil })
+        else { return }
         previewingStationID = nil
         restoreStationID = nil
         RadioStationSwitch.shared.setPlayerItem(station: station)
         Preferences.shared.radioStationID = id.uuidString
-        player.isPlaying = true
+        player.playFromUser()
         refreshSwitch()
     }
 
     func togglePlayback() {
-        player.isPlaying.toggle()
+        guard Preferences.shared.radioEnable else { return }
+        if player.isPlaying { player.pauseFromUser() }
+        else { player.playFromUser() }
+        refreshSwitch()
+    }
+
+    func retryPlayback(sessionID: UUID) {
+        guard Preferences.shared.radioEnable else { return }
+        let status = playbackStatus()
+        guard status.sessionID == sessionID, status.phase.canRetry else { return }
+        // Restart the selected favorite or audition in place, keeping the audition's restore target.
+        player.playFromUser()
         refreshSwitch()
     }
 
     func preview(_ station: RadioBrowserStation) {
+        guard Preferences.shared.radioEnable else { return }
         if previewingStationID == nil {
             restoreStationID = player.id
             restoreWasPlaying = player.isPlaying
         }
         previewingStationID = station.id
-        if player.isPlaying { player.isPlaying = false }
+        player.isPlaying = false
+        player.model.artworkURL = station.favicon
         player.title = station.name
         player.streamUrl = station.streamURL.absoluteString
         player.streamInfo = ""
         // A transient identity: next/previous and edits never match it to a saved station.
         player.id = UUID()
-        player.isPlaying = true
+        player.playFromUser()
         refreshSwitch()
     }
 
@@ -163,7 +202,7 @@ final class RadioLibraryAdapter {
         let restored = restoreStationID.flatMap { RadioStations.fetchRequest(by: $0).first } ?? RadioStations.fetchResult.first
         if let restored {
             RadioStationSwitch.shared.setPlayerItem(station: restored)
-            if restoreWasPlaying { player.isPlaying = true }
+            if restoreWasPlaying && Preferences.shared.radioEnable { player.isPlaying = true }
         }
         restoreStationID = nil
         refreshSwitch()

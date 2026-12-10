@@ -1,8 +1,11 @@
 import AppKit
 import AVFoundation
 import Foundation
+import Extensions
+import OSLog
 import Darwin
 import MediaPlayer
+import RadioBrowser
 import Switches
 
 /// Legacy AudioPlayer callers are main-thread UI code. Playback itself lives in a child
@@ -18,6 +21,16 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
     private(set) var helperGeneration: UUID?
     private var isVisible = false
     private var playbackID: UUID?
+    private(set) var radioSession: RadioPlaybackSession?
+    private var mediaSession = PlayerMediaSession()
+    private var musicPolicy = RadioMusicControlPolicy()
+    private var musicMonitor: Task<Void, Never>?
+    private var radioAudioActive = false
+    private var pendingRadioUserIntent = false
+    private var radioPresentation = RadioNowPlayingPresenter()
+    private var playbackHooks: HostedPlaybackHooks?
+    private var mediaSessionHooks: MediaSessionHooks?
+    private let radioNotifications = RadioNotificationCoordinator()
     nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
     var helperProcessIdentifier: pid_t? {
@@ -29,8 +42,14 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
 
     /// MediaPlayer may invoke handlers off the main thread. Only user intent crosses that boundary.
     func configureRemoteCommands() {
-        setupNowPlaying()
-        MPNowPlayingInfoCenter.default().playbackState = .paused
+        guard let item = availableRemotePlayerItem else { return }
+        if item.type == .Radio {
+            radioPresentation.resume()
+            MPNowPlayingInfoCenter.default().playbackState = item.isPlaying ? .playing : .paused
+        } else {
+            setupNowPlaying()
+            MPNowPlayingInfoCenter.default().playbackState = .paused
+        }
         let center = MPRemoteCommandCenter.shared()
         center.playCommand.isEnabled = true
         center.playCommand.addTarget { [weak self] _ in
@@ -42,9 +61,10 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             Task { @MainActor [weak self] in self?.setRemotePlaying(false) }
             return .success
         }
+        center.togglePlayPauseCommand.isEnabled = true
         center.togglePlayPauseCommand.addTarget { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, let item = self.currentPlayerItem else { return }
+                guard let self, let item = self.availableRemotePlayerItem else { return }
                 self.setRemotePlaying(!item.isPlaying)
             }
             return .success
@@ -61,17 +81,122 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         }
     }
 
-    private func setRemotePlaying(_ playing: Bool) {
-        guard let item = currentPlayerItem else { return }
-        item.isPlaying = playing
-        MPNowPlayingInfoCenter.default().playbackState = playing ? .playing : .paused
+    func synchronizeMediaSession() {
+        let target = PlayerMediaSession.target(
+            itemType: currentPlayerItem?.type,
+            backgroundEnabled: backgroundMediaSessionEnabled,
+            radioEnabled: mediaSessionHooks?.isRadioEnabled() ?? PlayerAvailabilityPreferences().isEnabled(.Radio),
+            radioActive: radioAudioActive,
+            radioControlsAllowed: musicPolicy.allowsRadioControls
+        )
+        guard let change = mediaSession.transition(to: target) else { return }
+        if change.previous != nil {
+            if change.previous == .radio {
+                Logger.player.info("Radio yielded system media controls")
+                radioPresentation.suspend()
+            }
+            if let mediaSessionHooks { mediaSessionHooks.clear() } else { clearCommandCenter() }
+        }
+        if change.current != nil {
+            if change.current == .radio { Logger.player.info("Radio acquired system media controls") }
+            if let mediaSessionHooks { mediaSessionHooks.configure() } else { configureRemoteCommands() }
+        }
+    }
+
+    func noteRadioUserIntent() {
+        pendingRadioUserIntent = true
+    }
+
+    private func startMusicMonitor(explicit: Bool) {
+        musicMonitor?.cancel()
+        let generation = musicPolicy.startRadio(explicit: explicit)
+        synchronizeMediaSession()
+        if let startMonitor = playbackHooks?.startMusicMonitor {
+            startMonitor { [weak self] observation in
+                self?.musicPolicy.observe(observation, generation: generation)
+                self?.synchronizeMediaSession()
+            }
+            return
+        }
+        musicMonitor = Task { @MainActor [weak self] in
+            var allowPrompt = explicit
+            var lastResult: MusicPlaybackProbeResult?
+            var hasObservedPID = false
+            var lastPID: pid_t?
+            while !Task.isCancelled {
+                let pid = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music")
+                    .first?.processIdentifier
+                let result: MusicPlaybackProbeResult
+                if let pid {
+                    let prompt = allowPrompt
+                    result = await Task.detached(priority: .utility) {
+                        MusicPlaybackProbe.read(processID: pid, allowPrompt: prompt)
+                    }.value
+                } else {
+                    result = .init(observation: .stopped, errorCode: nil)
+                }
+                if pid != nil { allowPrompt = false }
+                guard !Task.isCancelled, self?.radioAudioActive == true else { return }
+                // If Music changed processes during the query, discard the stale reply.
+                let currentPID = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music")
+                    .first?.processIdentifier
+                let currentResult = currentPID == pid ? result : .init(observation: .unknown, errorCode: nil)
+                if currentResult != lastResult {
+                    Logger.player.info("Music playback state: \(String(describing: currentResult.observation), privacy: .public); error code: \(currentResult.errorCode.map(String.init) ?? "none", privacy: .public)")
+                    lastResult = currentResult
+                }
+                if hasObservedPID && currentPID != lastPID {
+                    self?.musicPolicy.observe(.unknown, generation: generation)
+                }
+                hasObservedPID = true
+                lastPID = currentPID
+                self?.musicPolicy.observe(currentResult.observation, generation: generation)
+                self?.synchronizeMediaSession()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func endRadioMediaSession() {
+        radioAudioActive = false
+        musicPolicy.stopRadio()
+        musicMonitor?.cancel()
+        musicMonitor = nil
+        radioPresentation.invalidate()
+        synchronizeMediaSession()
+    }
+
+    private var backgroundMediaSessionEnabled: Bool {
+        mediaSessionHooks?.isEnabled() ?? PlayerAvailabilityPreferences().isEnabled(.BackNoises)
+    }
+
+    private var availableRemotePlayerItem: CommonPlayerItem? {
+        guard let item = currentPlayerItem else { return nil }
+        switch (item.type, mediaSession.current) {
+        case (.BackNoises, .background) where backgroundMediaSessionEnabled: return item
+        case (.Radio, .radio) where radioAudioActive && musicPolicy.allowsRadioControls: return item
+        default: return nil
+        }
+    }
+
+    func setRemotePlaying(_ playing: Bool) {
+        guard let item = availableRemotePlayerItem else { return }
+        if !playing, let radio = item as? RadioPlayerItemViewModel {
+            radio.pauseFromUser()
+        } else {
+            item.isPlaying = playing
+        }
+        if mediaSessionHooks == nil, availableRemotePlayerItem === item {
+            MPNowPlayingInfoCenter.default().playbackState = playing ? .playing : .paused
+        }
         NotificationCenter.default.post(name: .refreshSingleSwitchStatus,
                                         object: item.type == .Radio ? SwitchType.radioStation : .backNoises)
     }
 
-    private func changeRemoteTrack(next: Bool) {
-        guard let item = currentPlayerItem else { return }
+    func changeRemoteTrack(next: Bool) {
+        guard let item = availableRemotePlayerItem else { return }
         if next { item.nextTrack() } else { item.previousTrack() }
+        if item.type == .Radio { return }
         MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyTitle] = item.title
         MPNowPlayingInfoCenter.default().nowPlayingInfo?[MPMediaItemPropertyAlbumTitle] = nil
     }
@@ -102,26 +227,62 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         })
     }
 
+    convenience init(mediaSessionHooks: MediaSessionHooks, playbackHooks: HostedPlaybackHooks? = nil,
+                     presenter: RadioNowPlayingPresenter? = nil) {
+        self.init()
+        self.mediaSessionHooks = mediaSessionHooks
+        self.playbackHooks = playbackHooks
+        if let presenter { radioPresentation = presenter }
+    }
+
     func play(stream item: CommonPlayerItem) {
-        guard let url = item.url, url.absoluteString.utf8.count <= 8_192,
-              ["http", "https", "file"].contains(url.scheme?.lowercased() ?? "") else {
-            item.isPlaying = false
-            return
+        let radio = item as? RadioPlayerItemViewModel
+        let explicitRadioStart = item.type == .Radio && pendingRadioUserIntent
+        let continuingRadio = item.type == .Radio && currentPlayerItem === item
+            && radioAudioActive && (musicMonitor != nil || playbackHooks != nil) && !explicitRadioStart
+        pendingRadioUserIntent = false
+        let url = item.url
+        let validURL = url.flatMap { url in
+            url.absoluteString.utf8.count <= 8_192
+                && ["http", "https", "file"].contains(url.scheme?.lowercased() ?? "") ? url : nil
         }
+        if radio == nil, validURL == nil { item.isPlaying = false; return }
         if let previous = currentPlayerItem, previous !== item {
             previous.isPlaying = false
             previous.trackInfo = ""
         }
+        if item.type != .Radio { endRadioMediaSession() }
         currentPlayerItem = item
-        guard startHelper() else { bufferring = false; item.isPlaying = false; return }
+        synchronizeMediaSession()
         let playbackID = UUID()
         self.playbackID = playbackID
+        radioSession = radio.map {
+            .init(id: playbackID, stationID: $0.id, streamURL: $0.streamUrl, phase: .connecting)
+        }
+        guard let url = validURL, playbackHooks?.startHelper() ?? startHelper() else {
+            if radio != nil { endRadioPlayback(at: .failed) } else { item.isPlaying = false }
+            return
+        }
+        if let radio {
+            radioNotifications.playbackStarted(
+                identity: .init(id: radio.id, streamURL: radio.streamUrl),
+                title: radio.title, enabled: Preferences.shared.allNotificationChangingStation
+            )
+        }
         bufferring = item.type == .Radio
         send(.init(action: .play, url: url.absoluteString, isNoise: item.type == .BackNoises,
                    volume: Preferences.shared.volume, usesWaveform: Preferences.shared.soundWaveEffectDisplay,
                    playbackID: playbackID))
         send(.init(action: .visible, isVisible: isVisible))
-        setupNowPlaying()
+        if item.type == .Radio {
+            radioPresentation.start(id: playbackID, station: item.title,
+                                    icon: (item as? RadioPlayerItemViewModel)?.model.artworkURL,
+                                    publishing: continuingRadio && mediaSession.current == .radio, playing: true)
+            radioAudioActive = true
+            if !continuingRadio { startMusicMonitor(explicit: explicitRadioStart) }
+        } else if availableRemotePlayerItem != nil {
+            setupNowPlaying()
+        }
         NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
         if let generation = helperGeneration {
             for delay in [0.3, 1.0, 2.0] {
@@ -134,17 +295,57 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         }
     }
 
+    func updatePausedRadioStation(_ item: RadioPlayerItemViewModel) {
+        guard currentPlayerItem === item, radioAudioActive, !item.isPlaying else { return }
+        radioPresentation.start(id: UUID(), station: item.title, icon: item.model.artworkURL,
+                                publishing: mediaSession.current == .radio, playing: false)
+    }
+
     func pause() {
+        markRadioPaused()
+        guard currentPlayerItem?.type == .Radio, radioAudioActive else {
+            halt(.pause)
+            return
+        }
+        // Reject any late ready/timing events from the paused playback generation.
+        playbackID = nil
         send(.init(action: .pause))
         bufferring = false
-        pauseCommandCenter()
+        radioPresentation.setPlaying(false)
+        if mediaSession.current == .radio {
+            if let mediaSessionHooks { mediaSessionHooks.pause() }
+            else { pauseCommandCenter() }
+        }
         NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
     }
 
     func stop() {
-        send(.init(action: .stop))
+        markRadioPaused()
+        halt(.stop)
+    }
+
+    private func markRadioPaused() {
+        guard let radio = currentPlayerItem as? RadioPlayerItemViewModel,
+              radioSession?.matches(radio.model) == true else { return }
+        radioSession?.phase = .paused
+    }
+
+    private func endRadioPlayback(at phase: RadioPlaybackPhase) {
+        radioSession?.phase = phase
+        (currentPlayerItem as? RadioPlayerItemViewModel)?.clearPlaybackIntent()
+        halt(.stop)
+        NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.radioStation)
+    }
+
+    private func halt(_ action: PlaybackHelperCommand.Action) {
+        playbackID = nil
+        endRadioMediaSession()
+        send(.init(action: action))
         bufferring = false
-        pauseCommandCenter()
+        if availableRemotePlayerItem != nil {
+            if let mediaSessionHooks { mediaSessionHooks.pause() }
+            else { pauseCommandCenter() }
+        }
         NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
     }
 
@@ -170,10 +371,23 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
                 self.commandInput = nil
                 self.process = nil
                 self.helperGeneration = nil
-                self.bufferring = false
-                if let active = PlayerManager.shared.player as? HostedAudioPlayer, active === self {
-                    self.currentPlayerItem?.isPlaying = false
+                if let active = PlayerManager.shared.player as? HostedAudioPlayer, active === self,
+                   self.playbackID != nil, self.currentPlayerItem?.isPlaying == true {
+                    if self.currentPlayerItem?.type == .Radio {
+                        let phase: RadioPlaybackPhase
+                        switch self.radioSession?.phase {
+                        case .reconnecting, .waitingToRetry, .recoveryFailed: phase = .recoveryFailed
+                        case .playing, .recovered, .interrupted: phase = .interrupted
+                        default: phase = .failed
+                        }
+                        self.endRadioPlayback(at: phase)
+                    } else {
+                        self.currentPlayerItem?.isPlaying = false
+                    }
                 }
+                self.playbackID = nil
+                self.endRadioMediaSession()
+                self.bufferring = false
                 NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
             }
         }
@@ -194,23 +408,30 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             guard let event = try? JSONDecoder().decode(PlaybackHelperEvent.self, from: data) else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.helperGeneration == generation else { return }
-                guard event.playbackID == nil || event.playbackID == self.playbackID else { return }
+                guard let eventID = event.playbackID else {
+                    if event.isReady == true {
+                        NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
+                    }
+                    return
+                }
+                guard eventID == self.playbackID else { return }
+                self.radioPresentation.receive(event)
+                let phaseChanged = self.radioSession?.receive(event) == true
                 if let info = event.trackInfo {
                     self.currentPlayerItem?.trackInfo = info
-                    self.updateStreamInfo(info: info)
                 }
                 if let spectra = event.spectra {
                     NotificationCenter.default.post(name: .spectra, object: spectra)
                 }
-                if let buffering = event.isBuffering {
-                    let changed = self.bufferring != buffering
-                    self.bufferring = buffering
-                    if changed { NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil) }
-                }
-                if event.isReady == true {
+                let bufferingChanged = event.isBuffering.map { $0 != self.bufferring } ?? false
+                if let buffering = event.isBuffering { self.bufferring = buffering }
+                if let phase = event.radioPhase, event.hasFailed == true || event.radioEnded == true {
+                    self.endRadioPlayback(at: phase)
+                } else if event.hasFailed == true {
+                    self.currentPlayerItem?.isPlaying = false
+                } else if phaseChanged || bufferingChanged || event.isReady == true {
                     NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
                 }
-                if event.hasFailed == true { self.currentPlayerItem?.isPlaying = false }
             }
         }, onEnd: { [weak self] in
             DispatchQueue.main.async { [weak self] in
@@ -223,11 +444,13 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
     }
 
     private func send(_ command: PlaybackHelperCommand) {
-        commandInput?.send(command)
+        if let playbackHooks { playbackHooks.send(command) }
+        else { commandInput?.send(command) }
     }
 
     deinit {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        musicMonitor?.cancel()
         commandInput?.close()
         if process?.isRunning == true { process?.terminate() }
     }
@@ -267,4 +490,3 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         }
     }
 }
-

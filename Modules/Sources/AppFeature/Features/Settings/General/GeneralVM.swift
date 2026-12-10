@@ -185,28 +185,41 @@ class GeneralVM: ObservableObject {
         guard !model.showProgress else { return }
         model.showProgress = true
         Task {
-            let result = await Updater.shared.probeForUpdate()
+            let isLocal = AppBuildConfiguration.current.isLocal
+            let result: UpdateProbeResult
+            if isLocal {
+                guard let localResult = await Updater.shared.checkAndPresentLocal() else {
+                    model.showProgress = false
+                    return
+                }
+                result = localResult
+            } else {
+                result = await Updater.shared.probeForUpdate()
+            }
             model.showProgress = false
+            guard !Task.isCancelled else { return }
             switch result {
             case let .available(update):
-                model.newestVersion = update.displayText
+                model.newestVersion = isLocal ? update.displayVersion : update.displayText
                 model.isTheNewestVersion = false
             case .upToDate:
                 model.newestVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
                 model.isTheNewestVersion = true
             case .busy, .failed:
-                break
+                model.newestVersion = ""
             }
             // A user-initiated Sparkle check also offers builds the user skipped earlier
             // and reports errors, which the silent probe does not.
-            Updater.shared.showUpdateWindow()
+            if !isLocal {
+                Updater.shared.showUpdateWindow()
+            }
         }
     }
 }
 
 extension GeneralVM {
     private static var sharedDefaults: UserDefaults? {
-        UserDefaults(suiteName: "\(Bundle.appIdentifier)OnlySwitch.shared")
+        AppBuildConfiguration.current.sharedDefaults(appIdentifierPrefix: Bundle.appIdentifier)
     }
 
     func exportSettings() {
@@ -258,6 +271,7 @@ extension GeneralVM {
 
     private func restore(_ backup: SettingsBackup, includeEvolution: Bool) throws {
         SettingsBackup.replace(backup.preferences, in: .standard, isAllowed: SettingsBackup.isExportablePreference)
+        PlayerAvailabilityPreferences().migrateLegacyAvailability()
         if let sharedDefaults = Self.sharedDefaults {
             SettingsBackup.replace(backup.sharedPreferences, in: sharedDefaults, isAllowed: SettingsBackup.isSharedPreference)
         }

@@ -8,6 +8,11 @@ struct DockPreviewView: View {
     static let mediaControlsHeight: CGFloat = 40
 
     let store: StoreOf<DockPreviewFeature>
+    @ObservedObject private var layoutSettings = DockPreviewLayoutSettings.shared
+
+    init(store: StoreOf<DockPreviewFeature>) {
+        self.store = store
+    }
 
     var body: some View {
         WithPerceptionTracking {
@@ -27,19 +32,20 @@ struct DockPreviewView: View {
                                     } label: {
                                         VStack(alignment: .leading, spacing: 8) {
                                             thumbnail(for: window)
-                                                .frame(width: 180, height: 112)
+                                                .frame(width: layout.thumbnailSize.width, height: layout.thumbnailSize.height)
                                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                             Text(window.title)
                                                 .font(.caption)
                                                 .lineLimit(1)
                                                 .frame(maxWidth: .infinity, alignment: .leading)
                                         }
-                                        .frame(width: 180)
+                                        .frame(width: layout.thumbnailSize.width)
                                         .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
                                     .disabled(!window.isActivatable)
                                     .accessibilityLabel("\(preview.appName), \(window.title)")
+                                    .accessibilityValue(window.isThumbnailUnavailable ? Text("Window preview unavailable".localized()) : Text(""))
                                 }
                             }
                             .padding(12)
@@ -79,6 +85,8 @@ struct DockPreviewView: View {
             }
         }
     }
+
+    private var layout: DockPreviewLayout { DockPreviewLayout(width: layoutSettings.width) }
 
     private func mediaControls(for preview: DockPreviewFeature.State.Preview) -> some View {
         HStack(spacing: 20) {
@@ -126,11 +134,19 @@ struct DockPreviewView: View {
         } else {
             ZStack {
                 Rectangle().fill(.quaternary)
-                Image(systemName: "macwindow")
-                    .font(.title)
-                    .foregroundStyle(.secondary)
+                if window.isThumbnailUnavailable {
+                    Text("Window preview unavailable".localized())
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(8)
+                } else {
+                    Image(systemName: "macwindow")
+                        .font(.title)
+                        .foregroundStyle(.secondary)
+                }
             }
-            .accessibilityLabel(Text("Window preview unavailable".localized()))
+            .accessibilityHidden(true)
         }
     }
 }

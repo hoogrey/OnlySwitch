@@ -345,7 +345,7 @@ OnlySwitch uses `classOfDevice` value `2360344` to identify AirPods Pro. Other A
 
 ### Radio Player
 
-Radio Player supports M3U and AAC streams. If it crashes, include the crash log and stream URL in your report. Disabling the sound-wave effect in Radio settings uses the more stable AVPlayer path. Disabling Radio hides its switch and unregisters it from Now Playing, though macOS may introduce a short delay. Radio lists can be exported and imported.
+Radio Player supports M3U and AAC streams. If it crashes, include the crash log and stream URL in your report. Disabling the sound-wave effect in Radio settings uses the more stable AVPlayer path. Radio yields macOS Now Playing and media keys while Apple Music is playing. When Music is paused, explicitly starting or resuming Radio can take the controls; after Music plays again, Radio yields until explicitly started or resumed again, or Music stops or quits. This uses Music Automation permission; when permission is unavailable Radio keeps playing with controls in OnlySwitch and yields system controls. Manual pause retains the Radio session when Music is not playing, allowing the media play key to resume Radio. Previous and next select a station without starting audio while paused. Changes can take a moment to take effect. Radio lists can be exported and imported.
 
 ### Widget language after updating
 

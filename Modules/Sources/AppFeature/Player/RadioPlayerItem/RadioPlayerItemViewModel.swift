@@ -34,6 +34,25 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
         }
     }
     
+    /// The hosted player already stopped its backend and published the observed result.
+    func clearPlaybackIntent() {
+        model.isPlaying = false
+        model.streamInfo = ""
+    }
+
+    @MainActor
+    func pauseFromUser() {
+        model.isPlaying = false
+        if PlayerManager.shared.player.currentPlayerItem === self { PlayerManager.shared.player.pause() }
+    }
+
+    /// A user-initiated start can reclaim media controls from paused Music.
+    @MainActor
+    func playFromUser() {
+        (PlayerManager.shared.player as? HostedAudioPlayer)?.noteRadioUserIntent()
+        isPlaying = true
+    }
+
     var title:String {
         get {
             model.title
@@ -210,7 +229,6 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
         let radios = RadioStations.fetchResult
         let currentIndex = radios.indices.filter{ radios[$0].id! == self.id }.first
         guard let currentIndex = currentIndex else {return}
-        PlayerManager.shared.player.stop()
         
         let newIndex:Int!
         switch action {
@@ -226,6 +244,12 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
         NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.radioStation)
         if self.isPlaying {
             PlayerManager.shared.player.play(stream: self)
+        } else {
+            // Player callbacks and station changes are dispatched on the main thread.
+            nonisolated(unsafe) let item = self
+            MainActor.assumeIsolated {
+                (PlayerManager.shared.player as? HostedAudioPlayer)?.updatePausedRadioStation(item)
+            }
         }
         
     }

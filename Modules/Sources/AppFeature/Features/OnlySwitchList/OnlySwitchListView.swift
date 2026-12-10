@@ -61,6 +61,8 @@ struct OnlySwitchListView: View {
     @AppStorage(UserDefaults.Key.displayBrightnessEnabled) private var displayBrightnessEnabled = true
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
+    @AppStorage(UserDefaults.Key.showRadioTab) private var showRadioTab = true
+    @AppStorage(UserDefaults.Key.radioEnable) private var radioEnabledData = Data()
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
 
     let columns = [
@@ -149,6 +151,9 @@ struct OnlySwitchListView: View {
                             .padding(.vertical, 6)
                             .environment(\.locale, Locale(identifier: languageManager.currentLang))
                             .id(languageManager.currentLang)
+                        case .radio:
+                            RadioControlsTabView(store: SettingsVM.shared.radioStationsStore)
+                                .id(languageManager.currentLang)
                         case .browser:
                             BrowserPanelView(store: SettingsVM.shared.browserStore, compact: true) {
                                 SettingsVM.shared.selection = .Browser
@@ -213,8 +218,8 @@ struct OnlySwitchListView: View {
         }
         .onChange(of: selectedSection) { section in
             onSectionSelectionChanged(section)
-            onOutsideClickRetentionChanged(!section.allowsOutsideClickDismissal)
         }
+        .onChange(of: retainsOutsideClicks) { onOutsideClickRetentionChanged($0) }
         .onPreferenceChange(PanelContentHeightKey.self) { measuredContentHeight = $0.isFinite && $0 >= 0 ? $0 : nil }
         .onPreferenceChange(PanelChromeHeightKey.self) { measuredChromeHeight = $0 + 15 }
         .background(PanelScreenHeightReader { maximumPanelHeight = $0 })
@@ -236,8 +241,14 @@ struct OnlySwitchListView: View {
             consumeScreenshotSectionReveal()
             presentedPanelHeight = adaptivePanelHeight
             onSectionSelectionChanged(selectedSection)
-            onOutsideClickRetentionChanged(!selectedSection.allowsOutsideClickDismissal)
+            onOutsideClickRetentionChanged(retainsOutsideClicks)
         }
+    }
+
+    private var retainsOutsideClicks: Bool {
+        !selectedSection.allowsOutsideClickDismissal(
+            screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
+        )
     }
 
     private func consumeScreenshotSectionReveal() {
@@ -301,6 +312,7 @@ struct OnlySwitchListView: View {
             brightness: showBrightnessTab && displayBrightnessEnabled,
             schedules: showSchedulesTab,
             browser: showBrowserTab,
+            radio: showRadioTab && ((try? JSONDecoder().decode(Bool.self, from: radioEnabledData)) ?? true),
             order: SectionBar.manageableOrder(from: tabOrder)
         )
     }

@@ -18,6 +18,12 @@ let defaultRadioStations = [
     ["title":"Box UK", "url":"http://51.75.170.46:6191/stream"]
 ]
 
+/// Scheduled operations share the remote router, but do not express a new
+/// user request to take system media controls from a paused Music app.
+enum RadioOperationContext {
+    @TaskLocal static var isScheduled = false
+}
+
 final class RadioStationSwitch:SwitchProvider, @unchecked Sendable {
     static let shared = RadioStationSwitch()
     var type: SwitchType = .radioStation
@@ -42,28 +48,37 @@ final class RadioStationSwitch:SwitchProvider, @unchecked Sendable {
     }
     
     func setPlayerItem(station:RadioStations) {
-        if self.playerItem.isPlaying {
+        let playerManager = PlayerManager.shared
+        if self.playerItem.isPlaying || playerManager.player.currentPlayerItem === playerItem {
             self.playerItem.isPlaying = false
         }
         
+        self.playerItem.model.artworkURL = station.favicon.flatMap(URL.init(string:))
         self.playerItem.title = station.title!
         self.playerItem.streamUrl = station.url!
         self.playerItem.id = station.id!
         self.playerItem.streamInfo = ""
-        //refresh player item
-        PlayerManager.shared.player.currentPlayerItem = self.playerItem
-//        PlayerManager.shared.player.play(stream: self.playerItem)
-//        PlayerManager.shared.player.stop()
+        // Keep playing or paused noise attached until a radio station actually starts.
+        if playerManager.player.currentPlayerItem?.type != .BackNoises {
+            playerManager.player.currentPlayerItem = playerItem
+        }
     }
 
     @MainActor
     func operateSwitch(isOn: Bool) async throws {
         guard Preferences.shared.radioEnable else {return}
         if isOn {
-            self.playerItem.isPlaying = true
+            if RadioOperationContext.isScheduled {
+                self.playerItem.isPlaying = true
+            } else {
+                self.playerItem.playFromUser()
+            }
         } else {
-            self.playerItem.isPlaying = false
-            self.playerItem.streamInfo = ""
+            if RadioOperationContext.isScheduled {
+                self.playerItem.isPlaying = false
+            } else {
+                self.playerItem.pauseFromUser()
+            }
         }
     }
 
