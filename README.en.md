@@ -52,7 +52,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-Release packages support **macOS 14 or later** on Apple silicon and Intel.
+Current release: **3.9.1 (Build 334)**. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.

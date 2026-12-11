@@ -52,7 +52,7 @@ Local 版也包含来自上游的常用功能，具体可在应用设置中选�
 
 ## 安装和更新
 
-发布包支持 **macOS 14 或更高版本**，包含 Apple silicon 和 Intel 架构。
+当前版本：**3.9.1（Build 334）**。发布包支持 **macOS 14 或更高版本**，包含 Apple silicon 和 Intel 架构。
 
 1. 打开 [Local 最新发布页](https://github.com/hoogrey/OnlySwitch/releases/latest)，在 Assets 中下载 DMG 或 ZIP；同页提供 `SHA256SUMS.txt`。
 2. 将 **Only Switch Local.app** 拖入「应用程序」，然后启动。它可以与官方版并存。
