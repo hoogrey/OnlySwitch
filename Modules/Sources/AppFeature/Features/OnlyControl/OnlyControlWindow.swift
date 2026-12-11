@@ -40,6 +40,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     private var globalMouseMonitor: Any?
     private var localMouseMonitor: Any?
     private var hideTask: Task<Void, Never>?
+    private var activationOrdering = OnlyControlActivationOrdering()
 
     override var canBecomeKey: Bool {
         true
@@ -63,7 +64,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         contentView = view
 
         isMovable = true
-        collectionBehavior = [.participatesInCycle, .canJoinAllSpaces, .canJoinAllApplications, .fullScreenAuxiliary]
+        collectionBehavior = [.participatesInCycle, .moveToActiveSpace, .canJoinAllApplications, .fullScreenAuxiliary]
         level = .normal
         ignoresMouseEvents = false
         hasShadow = true
@@ -72,6 +73,8 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         isMovableByWindowBackground = true
         isOpaque = false
         delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive),
+                                               name: NSApplication.didBecomeActiveNotification, object: NSApp)
 
         makeKeyAndOrderFront(nil)
         center()
@@ -86,8 +89,8 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
             return
         }
         restoreFrame()
-        reveal()
         setShowing(true)
+        reveal()
         if monitorsOutsideClicks {
             startOutsideClickMonitoring()
         } else {
@@ -97,6 +100,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     func hide(completion: (() -> Void)? = nil) {
+        activationOrdering.cancel()
         Logger.statusBar.info("OnlyControl hide requested showing=\(self.isShowing, privacy: .public)")
         guard isShowing else {
             completion?()
@@ -129,12 +133,14 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         let modal = NSApp.modalWindow ?? attachedSheet
         let order: OnlyControlWindowOrder = isShowing && modal == nil
             ? OnlyControlWindowOrder.current(windowNumber: windowNumber, childWindowNumbers: descendantWindowNumbers) : .unknown
-        let action = modal != nil ? "modal" : (isShowing && order == .front ? "hide" : "show")
-        Logger.statusBar.info("OnlyControl click action=\(action, privacy: .public) showing=\(self.isShowing, privacy: .public) order=\(order.rawValue, privacy: .public) active=\(NSApp.isActive, privacy: .public) key=\(self.isKeyWindow, privacy: .public)")
+        let onActiveSpace = isOnActiveSpace
+        let action = modal != nil ? "modal" : (isShowing && onActiveSpace && order == .front ? "hide" : "show")
+        Logger.statusBar.info("OnlyControl click action=\(action, privacy: .public) showing=\(self.isShowing, privacy: .public) order=\(order.rawValue, privacy: .public) onActiveSpace=\(onActiveSpace, privacy: .public) visible=\(self.isVisible, privacy: .public) active=\(NSApp.isActive, privacy: .public) key=\(self.isKeyWindow, privacy: .public)")
         Self.performClick(
-            isShowing: isShowing, order: order, hasModal: modal != nil,
+            isShowing: isShowing, onActiveSpace: onActiveSpace, order: order, hasModal: modal != nil,
             show: show, hide: hide,
             focusModal: {
+                self.activationOrdering.cancel()
                 NSApp.activate()
                 modal?.makeKeyAndOrderFront(nil)
                 modal?.orderFrontRegardless()
@@ -153,12 +159,12 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     static func performClick(
-        isShowing: Bool, order: OnlyControlWindowOrder, hasModal: Bool,
+        isShowing: Bool, onActiveSpace: Bool, order: OnlyControlWindowOrder, hasModal: Bool,
         show: () -> Void, hide: () -> Void, focusModal: () -> Void
     ) {
         if hasModal {
             focusModal()
-        } else if isShowing && order == .front {
+        } else if isShowing && onActiveSpace && order == .front {
             hide()
         } else {
             show()
@@ -166,9 +172,18 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
 
     private func reveal() {
+        // Activation is asynchronous. Reapply ordering when it completes, unless a hide or modal supersedes it.
+        activationOrdering.begin(isActive: NSApp.isActive)
         Self.reveal(activate: { NSApp.activate() }, makeKeyAndOrderFront: { self.makeKeyAndOrderFront(nil) },
                     orderFrontRegardless: { self.orderFrontRegardless() })
         Logger.statusBar.info("OnlyControl reveal requested orderFrontRegardless")
+    }
+
+    @objc private func applicationDidBecomeActive() {
+        guard activationOrdering.consume(isShowing: isShowing,
+                                         hasModal: NSApp.modalWindow != nil || attachedSheet != nil) else { return }
+        makeKeyAndOrderFront(nil)
+        orderFrontRegardless()
     }
 
     static func reveal(activate: () -> Void, makeKeyAndOrderFront: () -> Void, orderFrontRegardless: () -> Void) {
@@ -254,6 +269,20 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         true
+    }
+}
+
+/// Tracks the one ordering request that may be completed when the app becomes active.
+struct OnlyControlActivationOrdering {
+    private var pending = false
+
+    mutating func begin(isActive: Bool) { pending = !isActive }
+    mutating func cancel() { pending = false }
+
+    mutating func consume(isShowing: Bool, hasModal: Bool) -> Bool {
+        let shouldOrder = pending && isShowing && !hasModal
+        pending = false
+        return shouldOrder
     }
 }
 

@@ -25,7 +25,7 @@ struct OnlyControlWindowLevelTests {
             }
         }
         func action() {
-            OnlyControlWindow.performClick(isShowing: showing, order: .front, hasModal: false,
+            OnlyControlWindow.performClick(isShowing: showing, onActiveSpace: true, order: .front, hasModal: false,
                 show: { effects.append("show"); showing = true },
                 hide: { effects.append("hide"); showing = false }, focusModal: { effects.append("modal") })
         }
@@ -93,7 +93,7 @@ struct OnlyControlWindowLevelTests {
 
         var effects: [String] = []
         func click(_ showing: Bool, _ order: OnlyControlWindowOrder, modal: Bool = false) {
-            OnlyControlWindow.performClick(isShowing: showing, order: order, hasModal: modal,
+            OnlyControlWindow.performClick(isShowing: showing, onActiveSpace: true, order: order, hasModal: modal,
                 show: { effects.append("show") }, hide: { effects.append("hide") },
                 focusModal: { effects.append("modal") })
         }
@@ -111,6 +111,42 @@ struct OnlyControlWindowLevelTests {
         #expect(effects == ["activate", "key", "front"])
     }
 
+    @Test @MainActor func clickOnAnotherSpaceRecallsEvenWhenWindowOrderIsFront() {
+        var effects: [String] = []
+        func click(onActiveSpace: Bool, modal: Bool = false) {
+            OnlyControlWindow.performClick(isShowing: true, onActiveSpace: onActiveSpace, order: .front, hasModal: modal,
+                show: { effects.append("show") }, hide: { effects.append("hide") },
+                focusModal: { effects.append("modal") })
+        }
+        click(onActiveSpace: false)
+        click(onActiveSpace: true)
+        click(onActiveSpace: false, modal: true)
+        #expect(effects == ["show", "hide", "modal"])
+    }
+
+    @Test func pendingActivationOrderingIsOneShotAndCancelledByHideOrModal() {
+        var ordering = OnlyControlActivationOrdering()
+        ordering.begin(isActive: false)
+        let first = ordering.consume(isShowing: true, hasModal: false)
+        #expect(first)
+        let repeated = ordering.consume(isShowing: true, hasModal: false)
+        #expect(repeated == false)
+        ordering.begin(isActive: false)
+        ordering.cancel()
+        let cancelled = ordering.consume(isShowing: true, hasModal: false)
+        #expect(cancelled == false)
+        ordering.begin(isActive: false)
+        let hidden = ordering.consume(isShowing: false, hasModal: false)
+        #expect(hidden == false)
+        ordering.begin(isActive: false)
+        let modal = ordering.consume(isShowing: true, hasModal: true)
+        #expect(modal == false)
+        ordering.begin(isActive: false)
+        ordering.begin(isActive: true)
+        let superseded = ordering.consume(isShowing: true, hasModal: false)
+        #expect(superseded == false)
+    }
+
     @Test @MainActor func recallDoesNotRepeatShowLifecycle() {
         var showing = false
         var effects: [String] = []
@@ -122,7 +158,7 @@ struct OnlyControlWindowLevelTests {
         }
         func hide() { effects.append("hide"); showing = false }
         func click(_ order: OnlyControlWindowOrder) {
-            OnlyControlWindow.performClick(isShowing: showing, order: order, hasModal: false,
+            OnlyControlWindow.performClick(isShowing: showing, onActiveSpace: true, order: order, hasModal: false,
                 show: show, hide: hide, focusModal: { effects.append("modal") })
         }
         click(.missing)
@@ -135,7 +171,8 @@ struct OnlyControlWindowLevelTests {
     @Test @MainActor func controlWindowJoinsFullScreenSpacesAndAcceptsKeyboardFocus() {
         let window = OnlyControlWindow.shared
 
-        #expect(window.collectionBehavior.contains(.canJoinAllSpaces))
+        #expect(window.collectionBehavior.contains(.moveToActiveSpace))
+        #expect(window.collectionBehavior.contains(.canJoinAllSpaces) == false)
         #expect(window.collectionBehavior.contains(.canJoinAllApplications))
         #expect(window.collectionBehavior.contains(.fullScreenAuxiliary))
         #expect(window.collectionBehavior.contains(.fullScreenPrimary) == false)
