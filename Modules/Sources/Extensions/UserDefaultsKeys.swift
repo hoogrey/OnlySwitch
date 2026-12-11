@@ -13,6 +13,7 @@ public extension UserDefaults {
         public static let menubarIcon = "menubarIconKey"
         public static let appearanceColumnCount = "appearanceColumnCountKey"
         public static let showAds = "showAdsKey"
+        public static let hideTopNotch = "hideTopNotchKey"
         public static let showDesktopPet = "showDesktopPetKey"
         public static let desktopPetClickAction = "desktopPetClickActionKey"
         public static let desktopPetHungerEnabled = "desktopPetHungerEnabledKey"
@@ -164,7 +165,7 @@ public extension UserDefaults {
         /// user-facing setting (hasRunRadio, radioStation, window session state, caches,
         /// version-check bookkeeping, live volume mirrors).
         public static let exportableKeys: [String] = [
-            menubarIcon, appearanceColumnCount, showAds, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
+            menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
             dockPreviewWidth,
             evolutionIDs,

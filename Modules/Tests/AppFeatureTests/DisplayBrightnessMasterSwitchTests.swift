@@ -31,20 +31,27 @@ struct DisplayBrightnessMasterSwitchTests {
     @Test func settingsToggleWritesKeyAndPostsOneChangePerFlip() {
         defer { restore() }
         let posts = TestMutex(0)
-        let observer = NotificationCenter.default.addObserver(
+        let settingsPosts = TestMutex(0)
+        let center = NotificationCenter()
+        let observer = center.addObserver(
             forName: .displayBrightnessEnabledDidChange, object: nil, queue: nil
         ) { _ in posts.withLock { $0 += 1 } }
-        defer { NotificationCenter.default.removeObserver(observer) }
-        let viewModel = DimScreenSettingVM()
-
+        let settingsObserver = center.addObserver(forName: .changeSettings, object: nil, queue: nil) { _ in
+            settingsPosts.withLock { $0 += 1 }
+        }
+        defer { center.removeObserver(observer); center.removeObserver(settingsObserver) }
+        let viewModel = DimScreenSettingVM(notificationCenter: center)
         viewModel.isDisplayBrightnessEnabled = false
         #expect(UserDefaults.standard.object(forKey: key) as? Bool == false)
         #expect(posts.withLock { $0 } == 1)
+        #expect(settingsPosts.withLock { $0 } == 1)
         viewModel.isDisplayBrightnessEnabled = false
         #expect(posts.withLock { $0 } == 1)
+        #expect(settingsPosts.withLock { $0 } == 1)
         viewModel.isDisplayBrightnessEnabled = true
         #expect(UserDefaults.isDisplayBrightnessEnabled())
         #expect(posts.withLock { $0 } == 2)
+        #expect(settingsPosts.withLock { $0 } == 2)
     }
 
     @Test func serviceScansNothingAndRejectsWritesWhenOff() async {

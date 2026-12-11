@@ -764,14 +764,14 @@ struct HideMenubarIconsSwitchTransitionTests {
     }
 }
 
-@Test("README retains macOS 27 distribution and permission caveats")
+@Test("English README retains macOS 27 API and permission caveats")
 func hideMenuBarIconsREADMEExplainsMacOS27Limitations() throws {
     let repositoryURL = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
         .deletingLastPathComponent()
-    let readme = try String(contentsOf: repositoryURL.appending(path: "README.md"), encoding: .utf8)
+    let readme = try String(contentsOf: repositoryURL.appending(path: "README.en.md"), encoding: .utf8)
 
     #expect(readme.contains("macOS 27"))
     #expect(readme.contains("Accessibility"))

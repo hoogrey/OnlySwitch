@@ -20,20 +20,7 @@ final class PlayerManager: @unchecked Sendable {
         
         self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
         
-        NotificationCenter.default.addObserver(forName: .soundWaveToggle, object: nil, queue: .main, using: { [self] _ in
-            
-            let currentPlayerItem = self.player.currentPlayerItem
-            
-            self.player.currentPlayerItem?.isPlaying = false
-            self.player.clearCommandCenter()
-            
-            self.player = MainActor.assumeIsolated { HostedAudioPlayer() }
-            self.player.currentPlayerItem = currentPlayerItem
-            
-            MainActor.assumeIsolated {
-                (self.player as? HostedAudioPlayer)?.synchronizeMediaSession()
-            }
-        })
+
     }
 
     @MainActor

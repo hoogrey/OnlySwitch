@@ -44,6 +44,7 @@ struct OnlySwitchListView: View {
     @ObservedObject private var languageManager = LanguageManager.sharedManager
     @FocusState var focusedBar: Focusable?
     @State var selectedSection: SectionBar.Section = .controls
+    @State private var isPopoverVisible = true
     @State private var measuredContentHeight: CGFloat?
     @State private var measuredChromeHeight: CGFloat = 144
     @State private var maximumPanelHeight = NSScreen.main?.visibleFrame.height ?? CGFloat(700)
@@ -81,12 +82,8 @@ struct OnlySwitchListView: View {
         ZStack {
             VStack(spacing: 0) {
                 Spacer()
-                BluredSoundWave(width: listWidth, height: soundWaveHeight)
-                    .rotation3DEffect(.degrees(180), axis: (x: 1, y: 0, z: 0))
-                    .isHidden(
-                        selectedSection != .controls || !switchVM.soundWaveEffectDisplay || !playerItem.isPlaying,
-                        remove: true
-                    )
+                RadioVisualizerHost(isHostVisible: isPopoverVisible && selectedSection == .controls)
+                    .frame(width: listWidth, height: soundWaveHeight)
             }
             VStack(spacing: 0) {
                 VStack(spacing: 0) {
@@ -192,7 +189,11 @@ struct OnlySwitchListView: View {
                 .background(GeometryReader { proxy in Color.clear.preference(key: PanelChromeHeightKey.self, value: proxy.size.height) })
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .hidePopover, object: nil)) { _ in
+            isPopoverVisible = false
+        }
         .onReceive(NotificationCenter.default.publisher(for: .showPopover, object: nil)) { _ in
+            isPopoverVisible = true
             Task {
                 await switchVM.refreshData()
             }

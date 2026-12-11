@@ -64,10 +64,9 @@ struct OnlyControlView: View {
 
                 VStack {
                     Spacer()
-                    BluredSoundWave(width: 800, height: 200)
-                        .rotation3DEffect(.degrees(180), axis: (x: 1, y: 0, z: 0))
+                    RadioVisualizerHost(isHostVisible: store.isWindowVisible)
+                        .frame(width: 800, height: 200)
                         .opacity(0.9)
-                        .isHidden(!store.soundWaveEffectDisplay || !playerItem.isPlaying, remove: true)
                 }
 
                 VStack(spacing: 0) {

@@ -20,7 +20,11 @@ final class RadioStreamMetadataReader {
             if item.commonKey == .commonKeyTitle || item.identifier == .icyMetadataStreamTitle ||
                 item.identifier == .id3MetadataTitleDescription {
                 // Values delivered in a timed group are already available on the delegate queue.
-                newTitle = item.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines)
+                if let raw = item.stringValue?.trimmingCharacters(in: .whitespacesAndNewlines) {
+                    // An explicitly empty title clears the previous program. Ignore other
+                    // unusable metadata rather than overwriting a valid current title.
+                    newTitle = raw.isEmpty ? "" : StreamMetadataNormalizer.clean(raw)
+                }
             } else if item.commonKey == .commonKeyArtwork || item.identifier == .id3MetadataAttachedPicture {
                 rawArtwork = item.dataValue ?? (item.value as? NSDictionary)?["data"] as? Data
             }

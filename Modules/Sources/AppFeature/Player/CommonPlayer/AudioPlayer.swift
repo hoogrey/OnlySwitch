@@ -12,7 +12,6 @@ import Extensions
 
 protocol AudioPlayer {
     var currentPlayerItem: CommonPlayerItem? {get set}
-    var analyzer: RealtimeAnalyzer {get set}
     
     var bufferring: Bool {get set}
     func play(stream item: CommonPlayerItem)

@@ -14,24 +14,25 @@ import Switches
 final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
     nonisolated static let helperArgument = "--onlyswitch-audio-helper"
     weak var currentPlayerItem: CommonPlayerItem?
-    var analyzer = RealtimeAnalyzer(fftSize: bufferSize)
     var bufferring = false
     private var process: Process?
     private var commandInput: PlaybackHelperCommandWriter?
     private(set) var helperGeneration: UUID?
     private var isVisible = false
-    private var playbackID: UUID?
-    private(set) var radioSession: RadioPlaybackSession?
+    lazy var radioReconnect = makeRadioReconnect()
+    var playbackID: UUID?
+    var radioSession: RadioPlaybackSession?
     private var mediaSession = PlayerMediaSession()
     private var musicPolicy = RadioMusicControlPolicy()
     private var musicMonitor: Task<Void, Never>?
     private var radioAudioActive = false
     private var pendingRadioUserIntent = false
-    private var radioPresentation = RadioNowPlayingPresenter()
+    var radioPresentation = RadioNowPlayingPresenter()
     private var playbackHooks: HostedPlaybackHooks?
     private var mediaSessionHooks: MediaSessionHooks?
     private let radioNotifications = RadioNotificationCoordinator()
     nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var wakeObserver: NSObjectProtocol?
 
     var helperProcessIdentifier: pid_t? {
         guard let process, process.isRunning else { return nil }
@@ -207,24 +208,30 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
 
     override init() {
         super.init()
-        isVisible = NSApplication.shared.isActive
+        isVisible = RadioSpectrumHub.shared.hasDemand
         let center = NotificationCenter.default
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, let id = self.playbackID, self.currentPlayerItem?.type == .Radio,
+                      self.currentPlayerItem?.isPlaying == true else { return }
+                self.radioReconnect.systemDidWake(id: id)
+            }
+        }
         observers.append(center.addObserver(forName: .volumeChange, object: nil, queue: .main) { [weak self] note in
             guard let volume = note.userInfo?["newValue"] as? Float else { return }
             DispatchQueue.main.async { [weak self] in self?.send(.init(action: .volume, volume: volume)) }
         })
-        observers.append(center.addObserver(forName: .showPopover, object: nil, queue: .main) { [weak self] _ in
-            DispatchQueue.main.async { [weak self] in
-                self?.isVisible = true
-                self?.send(.init(action: .visible, isVisible: true))
-            }
-        })
-        observers.append(center.addObserver(forName: .hidePopover, object: nil, queue: .main) { [weak self] _ in
-            DispatchQueue.main.async { [weak self] in
-                self?.isVisible = false
-                self?.send(.init(action: .visible, isVisible: false))
-            }
-        })
+    }
+
+    func synchronizeRadioPresentation() {
+        if mediaSession.current == .radio { radioPresentation.resume() }
+    }
+
+    func setSpectrumDemand(_ enabled: Bool) {
+        isVisible = enabled
+        send(.init(action: .visible, isVisible: enabled))
     }
 
     convenience init(mediaSessionHooks: MediaSessionHooks, playbackHooks: HostedPlaybackHooks? = nil,
@@ -255,7 +262,9 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         currentPlayerItem = item
         synchronizeMediaSession()
         let playbackID = UUID()
+        radioReconnect.cancel()
         self.playbackID = playbackID
+        if radio != nil { radioReconnect.start(playbackID) }
         radioSession = radio.map {
             .init(id: playbackID, stationID: $0.id, streamURL: $0.streamUrl, phase: .connecting)
         }
@@ -308,6 +317,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             return
         }
         // Reject any late ready/timing events from the paused playback generation.
+        radioReconnect.cancel()
         playbackID = nil
         send(.init(action: .pause))
         bufferring = false
@@ -330,7 +340,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         radioSession?.phase = .paused
     }
 
-    private func endRadioPlayback(at phase: RadioPlaybackPhase) {
+    func endRadioPlayback(at phase: RadioPlaybackPhase) {
         radioSession?.phase = phase
         (currentPlayerItem as? RadioPlayerItemViewModel)?.clearPlaybackIntent()
         halt(.stop)
@@ -338,6 +348,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
     }
 
     private func halt(_ action: PlaybackHelperCommand.Action) {
+        radioReconnect.cancel()
         playbackID = nil
         endRadioMediaSession()
         send(.init(action: action))
@@ -349,7 +360,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
     }
 
-    private func startHelper() -> Bool {
+    func startHelper() -> Bool {
         if process?.isRunning == true { return true }
         guard let executable = Bundle.main.executableURL else { return false }
         let child = Process()
@@ -371,6 +382,12 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
                 self.commandInput = nil
                 self.process = nil
                 self.helperGeneration = nil
+                if let active = PlayerManager.shared.player as? HostedAudioPlayer, active === self,
+                   let id = self.playbackID, self.currentPlayerItem?.isPlaying == true,
+                   self.currentPlayerItem?.type == .Radio {
+                    self.radioReconnect.helperTerminated(id: id)
+                    return
+                }
                 if let active = PlayerManager.shared.player as? HostedAudioPlayer, active === self,
                    self.playbackID != nil, self.currentPlayerItem?.isPlaying == true {
                     if self.currentPlayerItem?.type == .Radio {
@@ -416,18 +433,17 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
                 }
                 guard eventID == self.playbackID else { return }
                 self.radioPresentation.receive(event)
-                let phaseChanged = self.radioSession?.receive(event) == true
+                if let phase = event.phase, self.currentPlayerItem?.type == .Radio {
+                    self.radioReconnect.receive(phase, id: eventID)
+                }
+                let phaseChanged = self.updateRadioSession(from: event)
                 if let info = event.trackInfo {
                     self.currentPlayerItem?.trackInfo = info
                 }
-                if let spectra = event.spectra {
-                    NotificationCenter.default.post(name: .spectra, object: spectra)
-                }
+                if let spectrum = event.spectrum { RadioSpectrumHub.shared.publish(spectrum) }
                 let bufferingChanged = event.isBuffering.map { $0 != self.bufferring } ?? false
                 if let buffering = event.isBuffering { self.bufferring = buffering }
-                if let phase = event.radioPhase, event.hasFailed == true || event.radioEnded == true {
-                    self.endRadioPlayback(at: phase)
-                } else if event.hasFailed == true {
+                if event.hasFailed == true, self.currentPlayerItem?.type != .Radio {
                     self.currentPlayerItem?.isPlaying = false
                 } else if phaseChanged || bufferingChanged || event.isReady == true {
                     NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
@@ -443,50 +459,17 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         return true
     }
 
-    private func send(_ command: PlaybackHelperCommand) {
+    func send(_ command: PlaybackHelperCommand) {
         if let playbackHooks { playbackHooks.send(command) }
         else { commandInput?.send(command) }
     }
 
     deinit {
         for observer in observers { NotificationCenter.default.removeObserver(observer) }
+        if let wakeObserver { NSWorkspace.shared.notificationCenter.removeObserver(wakeObserver) }
         musicMonitor?.cancel()
         commandInput?.close()
         if process?.isRunning == true { process?.terminate() }
     }
 
-    /// Must run before SwiftUI/AppDelegate initialization in the helper process.
-    static func runHelper() -> Never {
-        let protocolFD = dup(STDOUT_FILENO)
-        guard protocolFD >= 0, dup2(STDERR_FILENO, STDOUT_FILENO) >= 0 else { exit(EXIT_FAILURE) }
-        let helper = PlaybackHelperEngine(output: FileHandle(fileDescriptor: protocolFD, closeOnDealloc: true))
-        helper.announceReady()
-        readLines(FileHandle.standardInput, onLine: { data in
-            guard let command = try? JSONDecoder().decode(PlaybackHelperCommand.self, from: data) else { return }
-            DispatchQueue.main.async { helper.perform(command) }
-        }, onEnd: {
-            DispatchQueue.main.async { helper.shutdown() }
-        })
-        RunLoop.main.run()
-        exit(EXIT_SUCCESS)
-    }
-
-    nonisolated private static func readLines(_ handle: FileHandle,
-                                              onLine: @escaping @Sendable (Data) -> Void,
-                                              onEnd: @escaping @Sendable () -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            var framer = PlaybackHelperLineFramer()
-            var storage = [UInt8](repeating: 0, count: 16_384)
-            defer { try? handle.close(); onEnd() }
-            do {
-                while true {
-                    let count = Darwin.read(handle.fileDescriptor, &storage, storage.count)
-                    if count < 0, errno == EINTR { continue }
-                    guard count > 0 else { return }
-                    let bytes = Data(storage.prefix(count))
-                    for line in try framer.append(bytes) { onLine(line) }
-                }
-            } catch { return }
-        }
-    }
 }

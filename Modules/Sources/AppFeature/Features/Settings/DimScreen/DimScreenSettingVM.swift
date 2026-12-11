@@ -11,6 +11,7 @@ import Foundation
 
 @MainActor
 class DimScreenSettingVM: ObservableObject {
+    private let notificationCenter: NotificationCenter
     var durationSet = [0, 1, 5, 10, 15, 30, 45, 60]
     private var preferencesPublisher = PreferencesObserver.shared
     @Published private var preferences = PreferencesObserver.shared.preferences
@@ -30,9 +31,9 @@ class DimScreenSettingVM: ObservableObject {
         didSet {
             guard isDisplayBrightnessEnabled != oldValue else { return }
             UserDefaults.standard.set(isDisplayBrightnessEnabled, forKey: UserDefaults.Key.displayBrightnessEnabled)
-            NotificationCenter.default.post(name: .displayBrightnessEnabledDidChange, object: nil)
+            notificationCenter.post(name: .displayBrightnessEnabledDidChange, object: nil)
             // Rebuilds switch rows (Dim Screen `isVisible()`) and the Settings → Tabs list.
-            NotificationCenter.default.post(name: .changeSettings, object: nil)
+            notificationCenter.post(name: .changeSettings, object: nil)
         }
     }
 
@@ -41,11 +42,12 @@ class DimScreenSettingVM: ObservableObject {
         didSet {
             guard isExternalDisplayDDCEnabled != oldValue else { return }
             UserDefaults.standard.set(isExternalDisplayDDCEnabled, forKey: UserDefaults.Key.externalDisplayDDCEnabled)
-            NotificationCenter.default.post(name: .externalDisplayDDCEnabledDidChange, object: nil)
+            notificationCenter.post(name: .externalDisplayDDCEnabledDidChange, object: nil)
         }
     }
 
-    init() {
+    init(notificationCenter: NotificationCenter = .default) {
+        self.notificationCenter = notificationCenter
         sliderValue = PreferencesObserver.shared.preferences.dimScreenPercent
     }
 
