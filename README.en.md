@@ -31,6 +31,8 @@ Play and switch favorite stations and adjust volume from the Radio tab in the me
 
 The Features & Permissions page reports system-provided Accessibility and Screen Recording status for Screen Test & Clean and Dock Preview, with links to System Settings. It cannot grant access or guarantee that a feature works in every situation. Bluetooth device queries wait for Bluetooth readiness to reduce startup blocking.
 
+Version 3.9.2 fixes software dimming briefly dropping out during Space or full-screen transitions (#240) and restores the × when the pointer returns to the top-left corner during cleaning. On the first launch after an update, Local checks permissions without requesting access. Select the dismissible notice in the panel to review affected features and open System Settings to grant access again.
+
 On macOS 27 or later, menu-bar icon hiding uses the native system mechanism and requests Accessibility permission on the first collapse. This integration relies on a private API and may stop working after a macOS update. If access is denied or the integration is not available, the menu bar remains unchanged. While active, macOS also hides Now Playing and some other system icons; OnlySwitch cannot exempt them individually.
 
 ![OnlySwitch Local Features and Permissions page, Chinese interface](doc/images/local/permissions.png)
@@ -52,13 +54,13 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-Current release: **3.9.1 (Build 334)**. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+Current release: **3.9.2 (Build 336)**. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
 3. Click its menu-bar icon, choose switches and tabs in settings, and grant permissions as needed for the features you use.
 
-The app checks this fork's stable releases and can open the release page for manual download and installation. Quit Local before replacing it in Applications. Release builds are ad-hoc signed and are not notarized by Apple; macOS may ask for some permissions again after an update.
+The app checks this fork's stable releases and can open the release page for manual download and installation. Quit Local before replacing it in Applications. Starting with 3.9.2, releases use a fixed self-signed certificate without Apple notarization. The first upgrade from an older build may require granting permissions again. Subsequent releases use the same signing identity, but macOS decides whether to retain permissions. You do not need to install a certificate.
 
 ![OnlySwitch Local About page, Chinese interface](doc/images/local/about.png)
 
@@ -75,10 +77,10 @@ To transfer supported settings, export them from **Settings → General → Back
 On an Apple silicon Mac, install the Xcode version required by the project and Python 3.9 or later, then run from the repository root:
 
 ```sh
-Scripts/build-local-onlyswitch.sh
+Scripts/build-local-onlyswitch.sh --ad-hoc
 ```
 
-The script produces an ad-hoc signed `build/local/Only Switch Local.app`. The local script targets Apple silicon by default; release packages include both architectures. See the [build guide](doc/local-build.md) for requirements and packaging.
+This produces an ad-hoc development copy at `build/local/Only Switch Local.app`. Maintainers omit `--ad-hoc` to sign with the pinned release identity. See the [build guide](doc/local-build.md).
 
 ## Project and license
 

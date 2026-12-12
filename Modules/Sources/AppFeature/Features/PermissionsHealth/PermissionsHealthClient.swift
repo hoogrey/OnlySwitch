@@ -2,6 +2,7 @@ import AppKit
 import ApplicationServices
 import CoreGraphics
 import Dependencies
+import Extensions
 
 enum PermissionObservation: Equatable, Sendable {
     case reportedAvailable, needsChecking
@@ -26,12 +27,17 @@ enum PermissionSettingsDestination: Equatable, Sendable {
 }
 
 struct PermissionsHealthClient: Sendable {
+    var showReview: @MainActor @Sendable () -> Void = {}
     var inspect: @MainActor @Sendable () -> PermissionsHealthSnapshot
     var openSettings: @MainActor @Sendable (PermissionSettingsDestination) -> Bool
 }
 
 extension PermissionsHealthClient: DependencyKey {
     static let liveValue = Self(
+        showReview: {
+            SettingsVM.shared.selection = .PermissionsHealth
+            SettingsWindow.shared.show()
+        },
         inspect: {
             PermissionsHealthSnapshot(
                 accessibility: .init(reportedAvailable: AXIsProcessTrusted()),
@@ -50,5 +56,21 @@ extension DependencyValues {
     var permissionsHealth: PermissionsHealthClient {
         get { self[PermissionsHealthClient.self] }
         set { self[PermissionsHealthClient.self] = newValue }
+    }
+}
+
+extension PermissionsHealthSnapshot {
+    var reviewSummary: String {
+        let features = ["Screen Test".localized(), "Dock Preview".localized()].joined(separator: " · ")
+        if accessibility == .needsChecking {
+            let missing = screenRecording == .needsChecking
+                ? ["Accessibility".localized(), "Screen Recording".localized()]
+                : ["Accessibility".localized()]
+            return features + "\n" + "Permission needs checking".localized() + " · " + missing.joined(separator: " · ")
+        }
+        if screenRecording == .needsChecking {
+            return "Dock Preview".localized() + " · " + "Screen Recording".localized() + "\n" + "Permission needs checking".localized()
+        }
+        return features + "\n" + "Permission status explanation".localized()
     }
 }

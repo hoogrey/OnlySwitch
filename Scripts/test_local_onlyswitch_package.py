@@ -1,8 +1,11 @@
+import hashlib
 import importlib.util
 import plistlib
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -102,6 +105,72 @@ class PrepareBundleTests(unittest.TestCase):
         self.assertEqual(list(self.destination.iterdir()), [sentinel])
         self.assertEqual(sentinel.read_bytes(), b"existing")
 
+
+class SigningTests(unittest.TestCase):
+    def test_pinned_signing_uses_same_identity_and_verifies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            staging = Path(directory)
+            app = staging / "Only Switch Local.app"
+            leaf = b"certificate fixture"
+            with patch.object(package, "PINNED_CERT_SHA256", hashlib.sha256(leaf).hexdigest()), \
+                 patch.object(package.subprocess, "run") as run:
+                def command(args, **kwargs):
+                    if f"--extract-certificates={staging / 'leaf'}" in args:
+                        (staging / "leaf0").write_bytes(leaf)
+                    return subprocess.CompletedProcess(args, 0, stdout=b"")
+                run.side_effect = command
+                package.sign_bundle(app, staging)
+                commands = [list(c.args[0]) for c in run.call_args_list]
+                signed = [c for c in commands if "--sign" in c]
+                self.assertEqual(len(signed), 6)
+                self.assertTrue(all(c[c.index("--sign") + 1] == package.PINNED_CERT_SHA1 for c in signed))
+                self.assertFalse(any("--requirements" in c for c in signed))
+                self.assertTrue(any("--deep" in c and "--strict" in c for c in commands))
+                expected = f'-R=identifier "local.OnlySwitch" and certificate leaf = H"{package.PINNED_CERT_SHA1}"'
+                self.assertTrue(any(expected in c for c in commands))
+
+    def test_unexpected_certificate_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            staging = Path(directory)
+            with patch.object(package.subprocess, "run") as run:
+                def command(args, **kwargs):
+                    if f"--extract-certificates={staging / 'leaf'}" in args:
+                        (staging / "leaf0").write_bytes(b"unexpected")
+                    return subprocess.CompletedProcess(args, 0, stdout=b"")
+                run.side_effect = command
+                with self.assertRaisesRegex(ValueError, "certificate"):
+                    package.sign_bundle(staging / "fixture.app", staging)
+
+    def test_ad_hoc_is_explicit_and_has_no_certificate_requirement(self):
+        with tempfile.TemporaryDirectory() as directory:
+            staging = Path(directory)
+            with patch.object(package.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=b"")) as run:
+                package.sign_bundle(staging / "fixture.app", staging, ad_hoc=True)
+                commands = [list(c.args[0]) for c in run.call_args_list]
+                self.assertTrue(all(c[c.index("--sign") + 1] == "-" for c in commands if "--sign" in c))
+                self.assertFalse(any(any(str(arg).startswith("-R") for arg in c) or "--requirements" in c for c in commands))
+
+    def test_failed_signature_never_publishes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.app"
+            source.mkdir()
+            output = root / "result.app"
+            argv = ["package", "--source", str(source), "--output", str(output)]
+            with patch.object(sys, "argv", argv), \
+                 patch.object(package, "prepare_bundle", side_effect=lambda src, dst: dst.mkdir()), \
+                 patch.object(package, "sign_bundle", side_effect=ValueError("certificate mismatch")), \
+                 patch.object(package, "publish_bundle") as publish:
+                with self.assertRaises(SystemExit):
+                    package.main()
+                publish.assert_not_called()
+                self.assertFalse(output.exists())
+
+    def test_signing_failure_propagates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(package.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "codesign")):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    package.sign_bundle(Path(directory) / "fixture.app", Path(directory))
 
 if __name__ == "__main__":
     unittest.main()

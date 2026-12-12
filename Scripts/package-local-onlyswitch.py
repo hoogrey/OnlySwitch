@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Prepare and ad-hoc sign a standalone Only Switch app on macOS."""
+"""Prepare and sign a standalone Only Switch app on macOS."""
 
 from __future__ import annotations
 
 import argparse
 import ctypes
 import errno
+import hashlib
 import os
 import plistlib
 import shutil
@@ -13,6 +14,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+
+# Public certificate fingerprints. Never replace these automatically: a new
+# identity changes the designated requirement and may invalidate permissions.
+PINNED_CERT_SHA1 = "4176AD1C910113025CC5BA487946393C1AE62A13"
+PINNED_CERT_SHA256 = "D2623BCA9C2717E873F12021A9D32075E8D288DCCDB7A18A31DBBA4FB541AB2B"
 
 APP_NAME = "Only Switch Local.app"
 LOCAL_NAMES = {
@@ -103,14 +109,16 @@ def prepare_bundle(source: Path, destination: Path) -> None:
         raise
 
 
-def sign(path: Path, entitlements: Path | None = None) -> None:
-    command = ["/usr/bin/codesign", "--force", "--sign", "-", "--timestamp=none"]
+def sign(path: Path, identity: str, entitlements: Path | None = None) -> None:
+    command = ["/usr/bin/codesign", "--force", "--sign", identity, "--timestamp=none"]
     if entitlements is not None:
         command.extend(["--entitlements", entitlements])
     subprocess.run([*command, path], check=True)
 
 
-def sign_bundle(app: Path, staging: Path) -> None:
+def sign_bundle(app: Path, staging: Path, ad_hoc: bool = False) -> None:
+    identity = "-" if ad_hoc else PINNED_CERT_SHA1
+    requirement = f'identifier "{LOCAL_ID}" and certificate leaf = H"{PINNED_CERT_SHA1}"'
     # Match the nested code layout in sign-sparkle-for-distribution.sh.
     framework = app / "Contents/Frameworks/Sparkle.framework"
     version = framework / "Versions/Current"
@@ -127,16 +135,24 @@ def sign_bundle(app: Path, staging: Path) -> None:
             downloader_entitlements = staging / "downloader-entitlements.plist"
             downloader_entitlements.write_bytes(plistlib.dumps(retained))
 
-    sign(version / "XPCServices/Installer.xpc")
-    sign(downloader, downloader_entitlements)
-    sign(version / "Autoupdate")
-    sign(version / "Updater.app")
-    sign(framework)
+    sign(version / "XPCServices/Installer.xpc", identity)
+    sign(downloader, identity, downloader_entitlements)
+    sign(version / "Autoupdate", identity)
+    sign(version / "Updater.app", identity)
+    sign(framework, identity)
 
     app_entitlements = staging / "local-entitlements.plist"
     app_entitlements.write_bytes(plistlib.dumps(LOCAL_ENTITLEMENTS))
-    sign(app, app_entitlements)
+    sign(app, identity, app_entitlements)
     subprocess.run(["/usr/bin/codesign", "--verify", "--deep", "--strict", app], check=True)
+    if not ad_hoc:
+        # Inspect the actual leaf certificate, not the certificate name in the keychain.
+        prefix = staging / "leaf"
+        subprocess.run(["/usr/bin/codesign", "-d", f"--extract-certificates={prefix}", app], check=True)
+        cert = (staging / "leaf0").read_bytes()
+        if hashlib.sha256(cert).hexdigest().lower() != PINNED_CERT_SHA256.lower():
+            raise ValueError("Signed app certificate does not match the pinned certificate")
+        subprocess.run(["/usr/bin/codesign", "--verify", f"-R={requirement}", app], check=True)
 
 
 def publish_bundle(source: Path, destination: Path) -> None:
@@ -155,6 +171,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path, help="OnlySwitch.app built from this checkout")
     parser.add_argument("--output", required=True, type=Path, help="Path for the new .app bundle")
+    parser.add_argument("--ad-hoc", action="store_true", help="Use an ad-hoc signature for a development build")
     args = parser.parse_args()
     try:
         source = args.source.resolve(strict=True)
@@ -173,7 +190,7 @@ def main() -> None:
             staging = Path(directory)
             app = staging / APP_NAME
             prepare_bundle(source, app)
-            sign_bundle(app, staging)
+            sign_bundle(app, staging, ad_hoc=args.ad_hoc)
             publish_bundle(app, output)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")

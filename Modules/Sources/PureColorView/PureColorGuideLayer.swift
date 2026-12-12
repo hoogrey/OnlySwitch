@@ -15,12 +15,12 @@ struct PureColorGuideLayer: View {
             .environmentObject(vm)
             .frame(width: 700, height: 700)
             .opacity(vm.tipAlpha)
+            .background(Color.clear)
+            .contentShape(Rectangle())
             .onHover(perform: updateHover)
     }
 
     private func updateHover(_ hover: Bool) {
-        withAnimation {
-            vm.isHovering = hover
-        }
+        vm.setHover(.guide, active: hover)
     }
 }

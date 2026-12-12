@@ -168,6 +168,7 @@ let package = Package(
         .testTarget(
             name: "AppFeatureTests",
             dependencies: [
+                "PureColorView",
                 "AppFeature", "Aphrodite", "AudioVisualizer", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
                 "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore",
                 "RemoteCore", "RemoteTransport", "Screenshots", "SoundMixerEQ", "Switches", "SystemMonitor",

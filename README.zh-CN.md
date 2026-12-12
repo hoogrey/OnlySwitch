@@ -31,6 +31,8 @@ Only Control 的控制页面支持添加、移除、排列和调整模块大小�
 
 「功能与权限」页面显示屏幕清洁和程序坞预览相关的辅助功能、屏幕录制权限状态，并提供系统设置入口。页面读取的是系统报告的状态，无法代替授权，也不能保证功能在所有情况下可用。蓝牙设备查询会等待蓝牙就绪，以减少启动时的阻塞。
 
+3.9.2 修复了软件调暗在切换桌面或全屏时短暂失效的问题（#240），也修复了屏幕清洁时将指针移回左上角后 × 无法重新显示的问题。更新后首次启动时，Local 会自动检查权限，并在面板里显示可关闭的提示。点击提示可查看受影响的功能并前往系统设置重新授权。检查不会申请权限。
+
 隐藏菜单栏图标在 macOS 27 及以上使用系统原生机制，首次折叠需要辅助功能权限。该集成依赖私有 API，可能因系统更新失效；未授权或不可用时，菜单栏保持不变。启用期间，macOS 也会隐藏“正在播放”等部分系统图标，OnlySwitch 无法单独豁免。
 
 ![OnlySwitch Local 功能与权限页面](doc/images/local/permissions.png)
@@ -52,13 +54,13 @@ Local 版也包含来自上游的常用功能，具体可在应用设置中选�
 
 ## 安装和更新
 
-当前版本：**3.9.1（Build 334）**。发布包支持 **macOS 14 或更高版本**，包含 Apple silicon 和 Intel 架构。
+当前版本：**3.9.2（Build 336）**。发布包支持 **macOS 14 或更高版本**，包含 Apple silicon 和 Intel 架构。
 
 1. 打开 [Local 最新发布页](https://github.com/hoogrey/OnlySwitch/releases/latest)，在 Assets 中下载 DMG 或 ZIP；同页提供 `SHA256SUMS.txt`。
 2. 将 **Only Switch Local.app** 拖入「应用程序」，然后启动。它可以与官方版并存。
 3. 点击菜单栏图标打开面板，在设置中选择开关和标签页，并按需要授予功能所需权限。
 
-应用内检查的是本仓库的稳定版发布；发现更新后可打开发布页，下载并手动安装。更新时先退出应用，再替换「应用程序」中的 Local 版。发布包使用 ad-hoc 签名，未经过 Apple 公证；更新后 macOS 可能要求重新授予部分权限。
+应用内检查的是本仓库的稳定版发布；发现更新后可打开发布页，下载并手动安装。更新时先退出应用，再替换「应用程序」中的 Local 版。从 3.9.2 起，发布包使用固定的自签名证书，未经过 Apple 公证。首次从旧版升级时可能需要重新授权。后续版本沿用同一签名身份，权限是否保留仍由 macOS 决定。无需安装证书。
 
 ![OnlySwitch Local 关于页面](doc/images/local/about.png)
 
@@ -75,10 +77,10 @@ Local 版使用独立的 `local.OnlySwitch` 应用标识、`onlyswitch-local` UR
 在 Apple silicon Mac 上安装项目所需版本的 Xcode 和 Python 3.9 或以上版本，然后在仓库根目录运行：
 
 ```sh
-Scripts/build-local-onlyswitch.sh
+Scripts/build-local-onlyswitch.sh --ad-hoc
 ```
 
-脚本生成并 ad-hoc 签名 `build/local/Only Switch Local.app`。本地脚本默认面向 Apple silicon；发布包包含两种架构。构建要求和打包方式见[本地构建说明](doc/local-build.md)。
+此命令生成临时签名的自用版 `build/local/Only Switch Local.app`。维护者打包时省略 `--ad-hoc`，脚本会校验固定的发布证书。详见[本地构建说明](doc/local-build.md)。
 
 ## 项目与许可
 

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Extensions
 
 struct PureColorCloseButton: View {
     @ObservedObject var vm: PureColorVM
@@ -16,16 +17,17 @@ struct PureColorCloseButton: View {
                 .font(.largeTitle)
                 .foregroundColor(vm.currentColor == .white ? .black : .white)
                 .opacity(vm.tipAlpha)
+                .padding(20)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.plain)
+        .contentShape(Rectangle())
+        .accessibilityLabel("Cancel".localized())
         .shadow(radius: 3)
         .onHover(perform: updateHover)
-        .padding(20)
     }
 
     private func updateHover(_ hover: Bool) {
-        withAnimation {
-            vm.isHovering = hover
-        }
+        vm.setHover(.close, active: hover)
     }
 }

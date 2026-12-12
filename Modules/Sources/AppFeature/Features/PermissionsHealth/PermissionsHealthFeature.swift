@@ -5,9 +5,11 @@ struct PermissionsHealthFeature {
     @ObservableState
     struct State: Equatable {
         var snapshot: PermissionsHealthSnapshot?
+        var showUpdateReview = false
         var openingFailure = false
     }
     enum Action: Equatable {
+        case updated, dismissReview, reviewPermissions
         case refresh
         case snapshotLoaded(PermissionsHealthSnapshot)
         case openSettings(PermissionSettingsDestination)
@@ -17,6 +19,15 @@ struct PermissionsHealthFeature {
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
+            case .dismissReview:
+                state.showUpdateReview = false
+                return .none
+            case .reviewPermissions:
+                state.showUpdateReview = false
+                return .run { _ in await client.showReview() }
+            case .updated:
+                state.showUpdateReview = true
+                fallthrough
             case .refresh:
                 return .run { send in await send(.snapshotLoaded(client.inspect())) }
             case let .snapshotLoaded(snapshot):

@@ -5,18 +5,34 @@ import AppKit
 final class DisplayShadeController {
     private var panels: [CGDirectDisplayID: NSPanel] = [:]
     private var factors: [CGDirectDisplayID: Double] = [:]
+    private let screenFrame: (CGDirectDisplayID) -> NSRect?
+    private let present: (NSPanel) -> Void
+
+    init(
+        screenFrame: @escaping (CGDirectDisplayID) -> NSRect? = { id in
+            NSScreen.screens.first(where: { $0.displayID == id })?.frame
+        },
+        present: @escaping (NSPanel) -> Void = { $0.orderFrontRegardless() }
+    ) {
+        self.screenFrame = screenFrame
+        self.present = present
+    }
 
     func factor(for id: CGDirectDisplayID) -> Double { factors[id] ?? 1 }
 
     func apply(_ factor: Double, to id: CGDirectDisplayID) -> Bool {
-        guard factor.isFinite, let screen = NSScreen.screens.first(where: { $0.displayID == id }) else { return false }
+        guard factor.isFinite, let frame = screenFrame(id) else { return false }
         guard factor < 0.999 else { remove(id); return true }
         let panel: NSPanel
         if let existing = panels[id] { panel = existing } else {
-            panel = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
+            panel = NSPanel(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: true)
             panel.isOpaque = false
-            panel.backgroundColor = .black
+            panel.backgroundColor = .clear
+            let content = NSView(frame: NSRect(origin: .zero, size: frame.size))
+            content.wantsLayer = true
+            content.layer?.backgroundColor = NSColor.black.cgColor
+            panel.contentView = content
             panel.hasShadow = false
             panel.ignoresMouseEvents = true
             panel.hidesOnDeactivate = false
@@ -29,10 +45,12 @@ final class DisplayShadeController {
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             panels[id] = panel
         }
-        factors[id] = max(0, min(1, factor))
-        panel.setFrame(screen.frame, display: true)
-        panel.alphaValue = 1 - max(0, min(1, factor))
-        panel.orderFrontRegardless()
+        let clampedFactor = max(0, min(1, factor))
+        factors[id] = clampedFactor
+        // Keep window alpha at 1 so macOS retains the shade during Spaces transitions.
+        panel.contentView?.alphaValue = 1 - clampedFactor
+        panel.setFrame(frame, display: true)
+        present(panel)
         return true
     }
 

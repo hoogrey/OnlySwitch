@@ -98,6 +98,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         RadioStationSwitch.shared.setDefaultRadioStations()
         Bundle.setLanguage(lang: LanguageManager.sharedManager.currentLang)
 
+        if AppEntry.didUpdate {
+            SettingsVM.shared.permissionsHealthStore.send(.updated)
+        }
         registerShortcut()
 
         // Mirror built-in display brightness to external monitors (issue #206) –

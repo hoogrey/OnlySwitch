@@ -90,6 +90,7 @@ struct OnlySwitchListView: View {
                     if SwitchListAppearance(rawValue: switchVM.currentAppearance) == .dual {
                         bottomBar.opacity(0.7).padding(.top, 20)
                     }
+                    PermissionUpdateNotice(store: SettingsVM.shared.permissionsHealthStore)
                     if SectionBar.shouldShowBar(for: sections) {
                         SystemMonitorSectionBar(
                             sections: sections,

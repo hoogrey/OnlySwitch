@@ -17,13 +17,13 @@ struct PureColorKeyboardLockLabel: View {
             .font(.system(size: 30))
             .foregroundColor(vm.currentColor == .white ? .black : .white)
             .opacity(vm.tipAlpha)
+            .background(Color.clear)
+            .contentShape(Rectangle())
             .onHover(perform: updateHover)
             .padding(.bottom, 30)
     }
 
     private func updateHover(_ hover: Bool) {
-        withAnimation {
-            vm.isHovering = hover
-        }
+        vm.setHover(.keyboard, active: hover)
     }
 }

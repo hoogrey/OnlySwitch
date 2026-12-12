@@ -8,36 +8,26 @@
 import SwiftUI
 
 public struct PureColorView: View {
-    @ObservedObject var vm = PureColorVM()
+    @StateObject private var vm: PureColorVM
+    private let onDismiss: @MainActor () -> Void
 
-    public init(exitScreenTestMode: @escaping @MainActor () -> Void = {}) {
-        vm = PureColorVM(exitScreenTestMode: exitScreenTestMode)
+    public init(onDismiss: @escaping @MainActor () -> Void = {}, exitScreenTestMode: @escaping @MainActor () -> Void = {}) {
+        self.onDismiss = onDismiss
+        _vm = StateObject(wrappedValue: PureColorVM(exitScreenTestMode: exitScreenTestMode))
     }
 
     public var body: some View {
         ZStack {
-            PureColorOverlay(vm: vm)
             PureColorGuideLayer(vm: vm)
+            PureColorOverlay(vm: vm)
         }
             .background(vm.currentColor)
-            .onAppear(perform: appear)
-            .onDisappear(perform: disappear)
-            .ignoresSafeArea()
-    }
-
-    private func appear() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
-            withAnimation {
-                if !vm.isHovering {
-                    vm.tipAlpha = 0.0
-                }
+            .task {
+                do { try await Task.sleep(for: .seconds(4)) } catch { return }
+                vm.hideIfIdle()
             }
-        }
-        vm.forbiddenKeyboard()
-    }
-
-    private func disappear() {
-        vm.recoverKeyboard()
+            .onDisappear(perform: onDismiss)
+            .ignoresSafeArea()
     }
 }
 

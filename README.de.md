@@ -31,6 +31,8 @@ Im Radio-Tab der Menüleistenliste oder von Only Control lassen sich favorisiert
 
 Die Seite „Funktionen und Berechtigungen“ zeigt den vom System gemeldeten Status für Bedienungshilfen und Bildschirmaufnahme bei Bildschirmtest und -reinigung sowie Dock Preview und verlinkt zu den Systemeinstellungen. Sie kann Berechtigungen nicht erteilen und die Funktion nicht in jedem Fall garantieren. Bluetooth-Geräte werden erst abgefragt, wenn Bluetooth bereit ist, um Blockierungen beim Start zu reduzieren.
 
+In 3.9.2 bleibt die Software-Abdunklung beim Wechsel zwischen Spaces und beim Wechsel in den Vollbildmodus erhalten (#240). Bei der Bildschirmreinigung erscheint das × wieder, sobald der Zeiger in die linke obere Ecke zurückkehrt. Beim ersten Start nach einem Update prüft Local die Berechtigungen, ohne Zugriff anzufordern. Der ausblendbare Hinweis im Bedienfeld führt zu den betroffenen Funktionen und zur erneuten Freigabe in den Systemeinstellungen.
+
 Ab macOS 27 nutzt das Ausblenden von Menüleistensymbolen den nativen Systemmechanismus und benötigt beim ersten Einklappen die Berechtigung für Bedienungshilfen. Die Integration verwendet eine private API und kann nach einem macOS-Update ausfallen. Ohne Berechtigung oder bei nicht verfügbarer Integration bleibt die Menüleiste unverändert. Währenddessen blendet macOS auch „Jetzt läuft“ und einige andere Systemsymbole aus; OnlySwitch kann sie nicht einzeln ausnehmen.
 
 ![Funktionen und Berechtigungen in OnlySwitch Local, chinesische Oberfläche](doc/images/local/permissions.png)
@@ -52,13 +54,13 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Aktuelle Version: **3.9.1 (Build 334)**. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Aktuelle Version: **3.9.2 (Build 336)**. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
 3. Klicke auf das Menüleistensymbol, wähle Schalter und Tabs in den Einstellungen und erteile Berechtigungen für die genutzten Funktionen bei Bedarf.
 
-Die App prüft stabile Veröffentlichungen dieses Forks und kann deren Seite zum manuellen Herunterladen und Installieren öffnen. Beende Local vor dem Ersetzen in „Programme“. Die Pakete sind ad hoc signiert und nicht von Apple notarisiert; nach einem Update kann macOS einige Berechtigungen erneut anfordern.
+Die App prüft stabile Veröffentlichungen dieses Forks und kann deren Seite zum manuellen Herunterladen und Installieren öffnen. Beende Local vor dem Ersetzen in „Programme“. Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-Notarisierung. Beim ersten Update von einer älteren Version müssen Berechtigungen eventuell erneut erteilt werden. Spätere Versionen behalten dieselbe Signaturidentität. Ob Berechtigungen erhalten bleiben, entscheidet macOS. Eine Zertifikatsinstallation ist nicht erforderlich.
 
 ![Über-Seite von OnlySwitch Local, chinesische Oberfläche](doc/images/local/about.png)
 
@@ -75,10 +77,10 @@ Unterstützte Einstellungen lassen sich in der offiziellen App unter **Einstellu
 Installiere auf einem Apple-silicon-Mac die vom Projekt benötigte Xcode-Version und Python 3.9 oder neuer. Führe dann im Repository-Hauptverzeichnis aus:
 
 ```sh
-Scripts/build-local-onlyswitch.sh
+Scripts/build-local-onlyswitch.sh --ad-hoc
 ```
 
-Das Skript erstellt die ad hoc signierte App `build/local/Only Switch Local.app`. Das lokale Skript baut standardmäßig für Apple silicon; die veröffentlichten Pakete enthalten beide Architekturen. Voraussetzungen und Paketierung stehen in der [Build-Anleitung](doc/local-build.md).
+Dieser Befehl erstellt eine ad hoc signierte Entwicklungsversion unter `build/local/Only Switch Local.app`. Für die Veröffentlichung wird `--ad-hoc` weggelassen. Das Skript prüft dann das festgelegte Signaturzertifikat. Details stehen in der [Build-Anleitung](doc/local-build.md).
 
 ## Projekt und Lizenz
 

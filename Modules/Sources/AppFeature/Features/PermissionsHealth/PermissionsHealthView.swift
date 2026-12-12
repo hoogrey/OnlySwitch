@@ -33,7 +33,10 @@ struct PermissionsHealthView: View {
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .top)
         }
-        .onAppear { store.send(.refresh) }
+        .onAppear {
+            store.send(.dismissReview)
+            store.send(.refresh)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.send(.refresh)
         }

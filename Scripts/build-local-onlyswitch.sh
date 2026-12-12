@@ -4,12 +4,18 @@ set -euo pipefail
 
 repo=${0:A:h:h}
 derived_data=${DERIVED_DATA:-$repo/build/DerivedData}
-output=${1:-$repo/build/local/Only Switch Local.app}
-
-if (( $# > 1 )) || [[ ${1:-} == --help || ${1:-} == -h ]]; then
-    print "Usage: $0 [output.app]"
-    exit $(( $# > 1 ? 64 : 0 ))
-fi
+output=
+ad_hoc=()
+for arg in "$@"; do
+    case "$arg" in
+        --ad-hoc) ad_hoc=(--ad-hoc) ;;
+        --help|-h) print "Usage: $0 [--ad-hoc] [output.app]"; exit 0 ;;
+        -*) print -u2 "Unknown option: $arg"; exit 64 ;;
+        *) if [[ -n "$output" ]]; then print -u2 "Only one output is allowed"; exit 64; fi
+           output=$arg ;;
+    esac
+done
+output=${output:-$repo/build/local/Only Switch Local.app}
 
 if [[ -e "$output" || -L "$output" ]]; then
     print -u2 "Output already exists: $output"
@@ -28,4 +34,4 @@ xcodebuild \
 
 exec python3 "$repo/Scripts/package-local-onlyswitch.py" \
     --source "$derived_data/Build/Products/Release/OnlySwitch.app" \
-    --output "$output"
+    --output "$output" "${ad_hoc[@]}"

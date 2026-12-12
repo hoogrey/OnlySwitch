@@ -75,3 +75,17 @@ struct ScreenCleaningPermissionTests {
         #expect(await control.currentStatus() == false)
     }
 }
+
+extension ScreenCleaningPermissionTests {
+    @Test func failedKeyboardLockDespitePositivePreflightOffersRecovery() async {
+        let effects = Effects()
+        effects.allowed = true
+        effects.startError = .accessibilityUnavailable
+        let control = ScreenTestSwitch(client: effects.client)
+        await #expect(throws: ScreenCleaningError.accessibilityUnavailable) {
+            try await control.operateSwitch(isOn: true)
+        }
+        #expect(effects.help == 1)
+        #expect(!effects.active)
+    }
+}

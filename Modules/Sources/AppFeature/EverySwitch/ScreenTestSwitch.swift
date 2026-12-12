@@ -40,7 +40,12 @@ final class ScreenTestSwitch: SwitchProvider, CurrentScreen, @unchecked Sendable
             client.showPermissionHelp()
             throw ScreenCleaningError.accessibilityUnavailable
         }
-        try client.start()
+        do {
+            try client.start()
+        } catch ScreenCleaningError.accessibilityUnavailable {
+            client.showPermissionHelp()
+            throw ScreenCleaningError.accessibilityUnavailable
+        }
     }
 
     func isVisible() -> Bool { true }
@@ -50,17 +55,27 @@ final class ScreenTestSwitch: SwitchProvider, CurrentScreen, @unchecked Sendable
 private final class ScreenCleaningRuntime: CurrentScreen {
     static let shared = ScreenCleaningRuntime()
     private var view: NSView?
+    private var keyboard: ScreenCleaningKeyboardLock?
 
     func start() throws {
+        guard view == nil else { return }
         guard let screen = getScreenWithMouse() else { throw ScreenCleaningError.screenUnavailable }
-        let view = NSHostingView(rootView: PureColorView {
+        let lock = ScreenCleaningKeyboardLock()
+        let view = NSHostingView(rootView: PureColorView(onDismiss: { lock.release() }) {
             Task { try? await ScreenTestSwitch.shared.operateSwitch(isOn: false) }
         })
         guard view.enterFullScreenMode(screen) else { throw ScreenCleaningError.screenUnavailable }
+        guard lock.acquire() else {
+            view.exitFullScreenMode()
+            throw ScreenCleaningError.accessibilityUnavailable
+        }
+        keyboard = lock
         self.view = view
     }
 
     func stop() {
+        keyboard?.release()
+        keyboard = nil
         view?.exitFullScreenMode()
         view = nil
     }
