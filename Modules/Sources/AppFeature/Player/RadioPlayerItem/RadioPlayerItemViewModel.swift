@@ -122,7 +122,6 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
     
     var type: PlayerType = .Radio
     
-    private var managedObjectContext:NSManagedObjectContext?
         
     init(isPlaying: Bool,
          title: String,
@@ -135,7 +134,6 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
         self.model.title = title
         self.model.streamUrl = streamUrl
         self.model.streamInfo = streamInfo
-        self.managedObjectContext = PersistenceController.shared.container.viewContext
     }
     
     func storeEditedData() {
@@ -194,10 +192,7 @@ class RadioPlayerItemViewModel:CommonPlayerItem, ObservableObject, Identifiable 
                 NotificationCenter.default.post(name: .illegalRadioInfoNotification, object: "url is invalid")
                 return
             }
-            guard let managedObjectContext = self.managedObjectContext else {
-                fatalError("No Managed Object Context Available")
-            }
-            let radio = RadioStations(context:managedObjectContext)
+            let radio = RadioStations(context: PersistenceController.shared.container.viewContext)
             radio.title = title
             radio.url = streamUrl
             radio.id = id

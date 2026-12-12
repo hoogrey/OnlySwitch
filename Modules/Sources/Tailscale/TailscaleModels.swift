@@ -80,8 +80,10 @@ public struct TailscaleSnapshot: Equatable, Sendable {
     public var connection: TailscaleConnection
     public var preferences: [TailscalePreference: Bool]
     public var preferencesAvailable: Bool
-    public init(accounts: [TailscaleAccount], connection: TailscaleConnection, preferences: [TailscalePreference: Bool] = [:], preferencesAvailable: Bool = false) {
-        self.accounts = accounts; self.connection = connection; self.preferences = preferences; self.preferencesAvailable = preferencesAvailable
+    public var devices: [TailscaleDevice]
+    public var devicesAvailable: Bool
+    public init(accounts: [TailscaleAccount], connection: TailscaleConnection, preferences: [TailscalePreference: Bool] = [:], preferencesAvailable: Bool = false, devices: [TailscaleDevice] = [], devicesAvailable: Bool = false) {
+        self.accounts = accounts; self.connection = connection; self.preferences = preferences; self.preferencesAvailable = preferencesAvailable; self.devices = devices; self.devicesAvailable = devicesAvailable
     }
 }
 
@@ -147,7 +149,10 @@ public enum TailscaleStrings {
         "Tailscale Logout Confirmation", "Tailscale Connected", "Tailscale Disconnected", "Tailscale Login Required",
         "Tailscale Approval Required", "Tailscale Connecting", "Tailscale Unavailable", "Tailscale Install Required",
         "Tailscale Client Unavailable", "Tailscale Invalid Response", "Tailscale Unsupported", "Tailscale Invalid Account",
-        "Tailscale Busy", "Tailscale Timed Out", "Tailscale Output Limit", "Tailscale Operation Failed"
+        "Tailscale Busy", "Tailscale Timed Out", "Tailscale Output Limit", "Tailscale Operation Failed",
+        "Tailscale Devices", "Tailscale No Devices", "Tailscale Online", "Tailscale Offline", "Tailscale Unknown",
+        "Tailscale Pin", "Tailscale Unpin", "Tailscale Copy IP", "Tailscale Check Connection", "Tailscale Direct",
+        "Tailscale Relayed", "Tailscale No Connection", "Tailscale Checking"
     ]
 }
 #endif

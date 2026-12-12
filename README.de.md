@@ -10,21 +10,32 @@ OnlySwitch Local ist ein macOS-Menüleistenprogramm auf Grundlage von [OnlySwitc
 
 ### Anpassbare Steuerung
 
-Auf der Seite Only Control lassen sich Module hinzufügen, entfernen, anordnen und in der Größe ändern; das Layout wird gespeichert. Schalter, Kurzbefehle, Lautstärke, Helligkeit, Medien und Systemstatus können zusammen angezeigt werden. Die Seite basiert auf dem Originalprojekt; Local ergänzt Anpassungen für unterschiedlich große Kacheln, CPU/GPU und mehrere Laufwerke sowie für die Fensterreihenfolge und Klicks auf das Menüleistensymbol.
+Auf der Steuerungsseite lassen sich Schalter, Kurzbefehle, Lautstärke, Helligkeit, Medien und Systemstatus kombinieren. Local ergänzt den ursprünglichen Editor um Verbesserungen bei unterschiedlich großen Kacheln, CPU/GPU und mehreren Laufwerken sowie beim Aufrufen des Fensters über Spaces hinweg und bei Klicks auf das Menüleistensymbol.
+
+Ab 3.10.0 öffnet ein Klick auf den Layoutnamen oben rechts das Menü zum Wechseln, Erstellen, Duplizieren, Umbenennen und Löschen von Layouts. Du kannst beispielsweise dein Alltagslayout duplizieren und der Kopie CPU- und Speicherkacheln für die Entwicklung hinzufügen. Jedes Layout speichert Reihenfolge, Größe und Sichtbarkeit der Kacheln separat. Die letzte Auswahl bleibt nach einem Neustart erhalten. Das letzte Layout lässt sich nicht löschen.
+
+Beim Upgrade wird das bisherige Layout zum Standardlayout. „Layout exportieren“ speichert das aktuelle Layout als JSON-Datei. „Layout importieren“ fügt ein eigenes Layout hinzu und nummeriert gleichnamige Layouts. Vorübergehend nicht verfügbare Module erscheinen wieder, sobald sie verfügbar sind. Die Einstellungssicherung enthält alle Layouts und die aktuelle Auswahl. Prüfe vor dem Teilen die Namen des Layouts und der Kurzbefehle sowie die App-Kennungen.
 
 ![Anpassbares Kontrollpanel von OnlySwitch Local](doc/images/local/controls.png)
 
-*Aufnahme aus Local 3.9.0 mit chinesischer Oberfläche. Die Tailscale-Adresse ist unkenntlich gemacht.*
+*Aufnahme aus Local 3.10.0 mit chinesischer Oberfläche. Die Tailscale-Adresse ist unkenntlich gemacht.*
 
 ### Radio und Audio
 
 Im Radio-Tab der Menüleistenliste oder von Only Control lassen sich favorisierte Sender abspielen und wechseln sowie die Lautstärke einstellen. Nach einer Unterbrechung oder dem Ende der Wiedergabe versucht die App automatisch eine erneute Verbindung. Ein optionaler Leuchteffekt am unteren Rand folgt dem tatsächlichen Audiospektrum. Local koordiniert die Wiedergabesitzungen von Radio und Apple Music; Radio und Hintergrundgeräusche lassen sich unabhängig voneinander aktivieren. Radio benötigt eine Netzwerkverbindung.
 
+Ab 3.9.3 lassen sich unter Einstellungen → Radio für jeden Favoriten Ersatz-URLs eintragen, eine pro Zeile in der gewünschten Reihenfolge. Scheitern die Verbindungsversuche, wechselt der Player zum nächsten Stream. Fehlt die Netzwerkverbindung, wartet er, bis sie wieder verfügbar ist. Sind alle Streams ausgefallen, lässt sich die Wiedergabe manuell erneut starten. Bisherige Favoriten und Sicherungen mit nur einer URL bleiben nutzbar.
+
+Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungsstatus, die gemessene mittlere Audiobitrate und das Audioformat an. Fehlende Werte erscheinen als „Nicht verfügbar“. Der Abschalttimer bietet 1, 5, 15, 30, 45, 60 oder 90 Minuten. Er zeigt die Restzeit an und lässt sich abbrechen. Beim Senderwechsel und beim Schließen des Bedienfelds läuft er weiter. Nach Ablauf stoppt nur das Radio. Apple Music und Hintergrundgeräusche bleiben unberührt.
+
 ![Radioseite von OnlySwitch Local, chinesische Oberfläche](doc/images/local/radio.png)
+
+*Radio vor dem Start in Local 3.9.0. Während der Wiedergabe zeigt 3.9.3 zusätzlich den aktiven Stream, die Audiodaten und das Menü für den Abschalttimer.*
 
 ### Tailscale und Dock Preview
 
-- **Tailscale:** Ruft den offiziellen Client beim Start aus der grafischen App im CLI-Modus auf. Die Tailscale-Adresse des verbundenen Macs lässt sich kopieren, ohne das VPN umzuschalten. Installiere und konfiguriere zuerst den offiziellen Tailscale-Client.
+- **Tailscale** nutzt den eingerichteten offiziellen Client auch beim Start aus der grafischen App im CLI-Modus. Der Verbindungsschalter und das Kopieren der lokalen IP bleiben verfügbar. Ab 3.10.0 zeigt „Einstellungen → Tailscale → Geräte“ die für das aktive Konto sichtbaren anderen Geräte und ihren Onlinestatus. Du kannst die Tailscale-IP kopieren oder Geräte oben anheften. Die Auswahl wird pro Konto auf diesem Mac gespeichert und ist von der Einstellungssicherung ausgeschlossen.
+- „Verbindung prüfen“ misst die Latenz und zeigt, ob die Antwort direkt oder über ein DERP-Relay kam. Bleibt eine Antwort aus, erscheint „Keine Verbindung“. Bei einem nicht erkannten Verbindungsweg erscheint „Unbekannt“. Anzeigen, Kopieren und Anheften schalten das VPN nicht um.
 - **Dock Preview:** Fahre mit dem Zeiger über eine Dock-App, um deren Fenster anzusehen und auszuwählen; die Vorschaubreite ist einstellbar. Local verbessert die Fensterzuordnung über Spaces hinweg und verwirft transparente Aufnahmen. Die Verfügbarkeit hängt von Berechtigungen und Fensterzustand ab.
 
 ### Berechtigungen und Start
@@ -54,7 +65,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Aktuelle Version: **3.9.2 (Build 336)**. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.10.0 (Build 338)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -64,7 +75,7 @@ Die App prüft stabile Veröffentlichungen dieses Forks und kann deren Seite zum
 
 ![Über-Seite von OnlySwitch Local, chinesische Oberfläche](doc/images/local/about.png)
 
-*Die Über-Seite der installierten Local-App mit App-Name und Build-Nummer.*
+*Die Über-Seite in Local 3.9.0 (Build 333). Dort stehen die installierte Version und die Build-Nummer.*
 
 ## Daten und Migration
 

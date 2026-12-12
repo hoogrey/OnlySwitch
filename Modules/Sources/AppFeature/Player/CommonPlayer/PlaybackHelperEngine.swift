@@ -19,6 +19,10 @@ final class PlaybackHelperEngine: NSObject, @preconcurrency AVPlayerItemMetadata
     var assetMetadataTask: Task<Void, Never>?
     var timeObserver: Any?
     var lastTiming: RadioPlaybackTiming?
+    var lastAudioInfo: RadioAudioInfo?
+    var audioInfoTrack: AVPlayerItemTrack?
+    var audioFormat: String?
+    var audioFormatTask: Task<Void, Never>?
     var stallTracker = StreamStallTracker()
     /// Incremented by every play/stop so work that resumes after an `await` can detect supersession.
     var streamGeneration = 0

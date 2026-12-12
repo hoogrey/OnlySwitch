@@ -7,11 +7,13 @@ public enum RadioStrings {
         "Radio Favorites", "Radio Browse", "Radio Search Favorites", "Radio Search Stations",
         "Radio Add Manually", "Radio Add Station", "Radio Edit Station", "Radio Station Name", "Radio Stream URL",
         "Radio Station Name Placeholder", "Radio Stream URL Placeholder", "Radio Stream URL Hint",
+        "Radio Backup URLs", "Radio Primary", "Radio Backup %lld", "Radio Bitrate %@", "Radio Format %@",
+        "Radio Sleep Timer", "Radio Cancel Timer", "Unavailable",
         "Radio Save", "Radio Cancel", "Radio Delete", "Radio Edit", "Radio Play", "Radio Stop", "Radio Copy URL",
         "Radio Delete Station Title %@", "Radio Delete Station Message",
         "Radio Import", "Radio Export", "Radio Import Export Help", "Radio More",
         "Radio Previous Station", "Radio Next Station",
-        "Radio Playback Idle", "Radio Playback Connecting", "Radio Playback Buffering",
+        "Radio Waiting For Network", "Radio Playback Idle", "Radio Playback Connecting", "Radio Playback Buffering",
         "Radio Playback Playing", "Radio Playback Paused", "Radio Playback Interrupted",
         "Radio Playback Waiting To Retry %lld %lld", "Radio Playback Reconnecting %lld %lld",
         "Radio Playback Recovered", "Radio Playback Failed", "Radio Playback Recovery Failed",
@@ -28,6 +30,12 @@ public enum RadioStrings {
 
     public static func text(_ key: String) -> String {
         key.localized()
+    }
+
+    public static func timerDuration(_ minutes: Int) -> String {
+        Duration.seconds(minutes * 60).formatted(
+            .units(allowed: [.minutes], width: .abbreviated).locale(Locale(identifier: Bundle.currentLanguage()))
+        )
     }
 
     static func deleteTitle(_ name: String) -> String {
@@ -69,6 +77,7 @@ public extension RadioPlaybackPhase {
         case .playing: RadioStrings.text("Radio Playback Playing")
         case .paused: RadioStrings.text("Radio Playback Paused")
         case .interrupted: RadioStrings.text("Radio Playback Interrupted")
+        case .waitingForNetwork: RadioStrings.text("Radio Waiting For Network")
         case let .waitingToRetry(attempt, total):
             "Radio Playback Waiting To Retry %lld %lld".localizeWithFormat(arguments: attempt, total)
         case let .reconnecting(attempt, total):
@@ -77,5 +86,23 @@ public extension RadioPlaybackPhase {
         case .failed: RadioStrings.text("Radio Playback Failed")
         case .recoveryFailed: RadioStrings.text("Radio Playback Recovery Failed")
         }
+    }
+}
+
+public extension RadioPlaybackStatus {
+    var connectionText: String {
+        guard sessionID != nil, phase != .idle else { return phase.text }
+        let route = routeIndex == 0 ? RadioStrings.text("Radio Primary")
+            : "Radio Backup %lld".localizeWithFormat(arguments: routeIndex)
+        return [route, phase.text].joined(separator: " · ")
+    }
+
+    var audioDetails: String {
+        let unavailable = RadioStrings.text("Unavailable")
+        let bitrate = bitrateKbps.map { "\($0) kbps" } ?? unavailable
+        return [
+            "Radio Bitrate %@".localizeWithFormat(arguments: bitrate),
+            "Radio Format %@".localizeWithFormat(arguments: audioFormat ?? unavailable)
+        ].joined(separator: " · ")
     }
 }

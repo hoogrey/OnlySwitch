@@ -14,6 +14,7 @@ public struct RadioStationEditorFeature {
         public var mode: Mode
         public var name: String
         public var streamURL: String
+        public var backupURLsText: String
         public var existing: [RadioFavorite]
         public var nameEdited = false
         public var attemptedSave = false
@@ -25,9 +26,11 @@ public struct RadioStationEditorFeature {
             case .add:
                 name = ""
                 streamURL = ""
+                backupURLsText = ""
             case let .edit(favorite):
                 name = favorite.name
                 streamURL = favorite.streamURL
+                backupURLsText = favorite.backupURLs.joined(separator: "\n")
             }
         }
 
@@ -35,8 +38,13 @@ public struct RadioStationEditorFeature {
             if case let .edit(favorite) = mode { favorite.id } else { nil }
         }
 
+        private var draft: RadioFavoriteDraft {
+            RadioFavoriteDraft(name: name, streamURL: streamURL,
+                               backupURLs: backupURLsText.components(separatedBy: .newlines))
+        }
+
         public var validation: Result<RadioFavoriteDraft.Valid, RadioFavoriteDraft.Issue> {
-            RadioFavoriteDraft(name: name, streamURL: streamURL).validate(existing: existing, editingID: editingID)
+            draft.validate(existing: existing, editingID: editingID)
         }
 
         public var canSave: Bool {
@@ -52,13 +60,20 @@ public struct RadioStationEditorFeature {
             case .emptyName:
                 return nameEdited ? issue : urlIssue
             case .invalidURL, .duplicateURL:
-                return streamURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : issue
+                return hasURLInput ? issue : nil
             }
         }
 
+        private var hasURLInput: Bool {
+            !streamURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                || !backupURLsText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+
         private var urlIssue: RadioFavoriteDraft.Issue? {
-            guard !streamURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            if case let .failure(issue) = RadioFavoriteDraft(name: "-", streamURL: streamURL).validate(existing: existing, editingID: editingID) {
+            guard hasURLInput else { return nil }
+            var candidate = draft
+            candidate.name = "-"
+            if case let .failure(issue) = candidate.validate(existing: existing, editingID: editingID) {
                 return issue
             }
             return nil

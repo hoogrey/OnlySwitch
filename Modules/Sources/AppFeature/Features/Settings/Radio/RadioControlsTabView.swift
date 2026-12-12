@@ -41,11 +41,7 @@ struct RadioControlsTabView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text(playback.phase.text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.updatesFrequently)
+            RadioPlaybackDetails(playback: playback) { store.send(.favorites(.timer($0))) }
 
             if playback.phase.canRetry, let sessionID = playback.sessionID {
                 Button(RadioStrings.text("Radio Retry"), systemImage: "arrow.clockwise") {

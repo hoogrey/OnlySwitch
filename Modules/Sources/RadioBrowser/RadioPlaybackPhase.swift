@@ -7,6 +7,7 @@ public enum RadioPlaybackPhase: Codable, Equatable, Sendable {
     case playing
     case paused
     case interrupted
+    case waitingForNetwork
     case waitingToRetry(attempt: Int, total: Int)
     case reconnecting(attempt: Int, total: Int)
     case recovered

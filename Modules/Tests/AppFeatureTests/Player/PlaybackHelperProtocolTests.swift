@@ -1,6 +1,7 @@
 import Testing
 import Foundation
 import AudioVisualizer
+import AudioToolbox
 @testable import AppFeature
 
 /// The exact event shape a v1 host decodes. Proves old hosts tolerate v2 helper output.
@@ -203,6 +204,37 @@ struct PlaybackHelperProtocolTests {
         #expect(legacy.isReady == true)
         #expect(legacy.playbackID == Self.playbackID)
         #expect(legacy.spectra == nil)
+    }
+
+    @Test func audioInfoRoundTripsAndLegacyEventsRemainCompatible() throws {
+        let info = RadioAudioInfo(bitrateKbps: 128, format: "AAC")
+        let event = PlaybackHelperEvent(audioInfo: info, trackInfo: "Artist - Song", playbackID: Self.playbackID)
+        let data = try encode(event)
+        let decoded = try JSONDecoder().decode(PlaybackHelperEvent.self, from: data)
+        #expect(decoded.audioInfo == info)
+        #expect(decoded.playbackID == Self.playbackID)
+        #expect(try JSONDecoder().decode(LegacyPlaybackHelperEventV1.self, from: data).trackInfo == "Artist - Song")
+        #expect(try decodeEvent(#"{"trackInfo":"old helper"}"#).audioInfo == nil)
+        let unknown = PlaybackHelperEvent(audioInfo: RadioAudioInfo())
+        #expect(try JSONDecoder().decode(PlaybackHelperEvent.self, from: encode(unknown)).audioInfo == RadioAudioInfo())
+    }
+
+    @Test func invalidAudioInfoDoesNotSuppressOtherEventFields() throws {
+        let event = try decodeEvent(#"{"audioInfo":"unexpected","trackInfo":"Song"}"#)
+        #expect(event.audioInfo == nil)
+        #expect(event.trackInfo == "Song")
+    }
+
+    @Test(arguments: [(128_000.0, 128), (127_600.0, 128), (0, nil), (-1, nil),
+                      (Double.infinity, nil), (Double.nan, nil), (Double.greatestFiniteMagnitude, nil)])
+    func audioBitrateRequiresValidReportedValue(value: Double, expected: Int?) {
+        #expect(RadioAudioInfo.bitrateKbps(averageAudioBitrate: value) == expected)
+    }
+
+    @Test func audioFormatUsesRecognizedActualSubtype() {
+        #expect(RadioAudioInfo.formatName(for: kAudioFormatMPEG4AAC) == "AAC")
+        #expect(RadioAudioInfo.formatName(for: kAudioFormatMPEGLayer3) == "MP3")
+        #expect(RadioAudioInfo.formatName(for: 0) == nil)
     }
 
     // MARK: - Size and encoding

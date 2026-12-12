@@ -15,6 +15,10 @@ extension OnlyControlReducer {
         case .editTapped:
             // The gallery lists the apps that play audio right now.
             return .merge(state.layout.isEditing ? .send(.refreshCatalog) : .none, modulesChanged(&state))
+        case .selectLayout, .createLayout, .duplicateLayout, .deleteLayout, .importLayout:
+            return .merge(.send(.refreshCatalog), modulesChanged(&state))
+        case .renameLayout, .importRequested, .exportRequested, .fileResult, .exportResult, .dismissFileError:
+            return .none
         case .doneTapped, .addTapped, .removeTapped, .resizeTapped, .resetTapped, .moveEnded, .catalogUpdated,
              .delegate(.editingChanged):
             return modulesChanged(&state)

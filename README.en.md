@@ -10,21 +10,32 @@ OnlySwitch Local is a macOS menu-bar utility based on [OnlySwitch](https://githu
 
 ### Customizable controls
 
-The Only Control page lets you add, remove, arrange and resize modules, and saves your layout. Bring switches, Shortcuts, volume, brightness, media and system status together. This page builds on upstream work; Local also adjusts mixed-size cards, CPU/GPU and multiple-disk displays, window ordering and menu-bar click behavior.
+Controls brings together switches, Shortcuts, volume, brightness, media and system status. Local builds on the upstream editor with improvements to mixed-size cards, CPU/GPU and multi-disk displays, window recall across Spaces and menu-bar clicks.
+
+In 3.10.0, click the layout name at the top right of Controls to switch, create, duplicate, rename or delete layouts. For example, duplicate your everyday layout and add CPU and memory cards to the copy for development. Each layout keeps its own card order, sizes and visibility. The last selection survives a restart, and the final layout cannot be deleted.
+
+Your existing layout becomes the default on upgrade. Export Layout saves the current layout as JSON. Import Layout adds a separate copy and numbers duplicate names. Unavailable modules reappear when available again. Settings backups include all layouts and the current selection. Before sharing a file, check the layout name, Shortcut names and app identifiers.
 
 ![OnlySwitch Local customizable control panel](doc/images/local/controls.png)
 
-*Captured from Local 3.9.0 with the Chinese interface. The Tailscale address is redacted.*
+*Captured from Local 3.10.0 with the Chinese interface. The Tailscale address is redacted.*
 
 ### Radio and audio
 
 Play and switch favorite stations and adjust volume from the Radio tab in the menu-bar list or Only Control. The app automatically attempts to reconnect after playback is interrupted or ends. An optional glow at the bottom follows the actual audio spectrum. Local coordinates Radio and Apple Music playback sessions and keeps Radio and background-noise enablement separate. Radio requires a network connection.
 
+In 3.9.3, edit a favorite in Settings → Radio and enter one backup stream URL per line, in playback order. When retries fail, the player moves to the next stream. It waits while the Mac is offline. If all streams fail, you can retry manually. Existing single-URL favorites and backups still work.
+
+During playback, the panel shows the active stream, connection status, measured average audio bitrate and audio format. Missing values appear as “Unavailable”. Choose Sleep timer for 1, 5, 15, 30, 45, 60 or 90 minutes. You can see the remaining time or cancel the timer. Switching stations or closing the panel keeps the countdown running. Expiry stops only Radio and leaves Apple Music and background sounds alone.
+
 ![OnlySwitch Local Radio page, Chinese interface](doc/images/local/radio.png)
+
+*Idle player in Local 3.9.0. During playback, 3.9.3 also shows the active stream, audio details and sleep timer menu.*
 
 ### Tailscale and Dock Preview
 
-- **Tailscale:** invokes the official client in CLI mode when launched from the graphical app. Copy the connected Mac's Tailscale address without toggling the VPN. Install and configure the official Tailscale client first.
+- **Tailscale** uses the configured official client in CLI mode, including when launched from the graphical app. The connection switch and local IP copy action remain available. In 3.10.0, Settings → Tailscale → Devices lists other devices visible to the active account and their online status. Copy a peer’s Tailscale IP or pin it to the top. Pins stay on this Mac, separate for each account and excluded from settings backups.
+- Select **Check Connection** to measure latency and see whether a reply came directly or via a DERP relay. No reply appears as “No connection”. An unrecognized path appears as “Unknown”. Viewing, copying and pinning never toggle the VPN.
 - **Dock Preview:** hover over a Dock app to view and select its windows, with an adjustable preview width. Local improves window matching across Spaces and rejects transparent captures. Availability depends on permissions and window state.
 
 ### Permissions and startup
@@ -54,7 +65,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-Current release: **3.9.2 (Build 336)**. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.10.0 (Build 338)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
@@ -64,7 +75,7 @@ The app checks this fork's stable releases and can open the release page for man
 
 ![OnlySwitch Local About page, Chinese interface](doc/images/local/about.png)
 
-*The About page of the installed Local app, showing its name and build number.*
+*About in Local 3.9.0 (Build 333). This page shows the installed version and build number.*
 
 ## Data and migration
 

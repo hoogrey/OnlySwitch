@@ -2,11 +2,16 @@
 import ComposableArchitecture
 import Foundation
 
+public enum TailscaleProbeResult: Equatable, Sendable { case connected(TailscaleProbe), noConnection, failed(TailscaleError) }
+
 @Reducer
 public struct TailscaleFeature {
     @ObservableState
     public struct State: Equatable {
         public var snapshot: TailscaleSnapshot?
+        public var pinnedDeviceIDs: Set<String> = []
+        public var probingDeviceID: String?
+        public var probeResults: [String: TailscaleProbeResult] = [:]
         public var selectedAccountID: String?
         public var error: TailscaleError?
         public var isLoading = false
@@ -16,6 +21,14 @@ public struct TailscaleFeature {
         public var logoutAccountID: String?
         public var isCancellingAuthorization = false
         public init() {}
+        public var sortedDevices: [TailscaleDevice] {
+            (snapshot?.devices ?? []).sorted { left, right in
+                let a = pinnedDeviceIDs.contains(left.id), b = pinnedDeviceIDs.contains(right.id)
+                guard a == b else { return a }
+                let comparison = left.name.localizedStandardCompare(right.name)
+                return comparison == .orderedSame ? left.id < right.id : comparison == .orderedAscending
+            }
+        }
         public var isBusy: Bool { isLoading || mutation != nil || isCancellingAuthorization }
         public var selectedAccount: TailscaleAccount? { snapshot?.accounts.first { $0.id == selectedAccountID } }
         public var canManageSelectedAccount: Bool { selectedAccount?.isActive == true && !isBusy }
@@ -23,6 +36,8 @@ public struct TailscaleFeature {
 
     public enum Action: Sendable {
         case appeared, disappeared, refresh
+        case togglePin(String), copyDeviceAddress(String), probeDevice(String)
+        case probeResponse(Int, String, String, Result<TailscaleProbe?, TailscaleError>)
         case selectAccount(String), connectChanged(Bool), addAccount, switchAccount
         case logout, confirmLogout, dismissLogout, renew, cancelLogin
         case preferenceChanged(TailscalePreference, Bool)
@@ -31,13 +46,47 @@ public struct TailscaleFeature {
         case operationCompleted(Int), operationFailed(Int, TailscaleError)
         case authorizationCancelled(Int)
     }
-    private enum CancelID { case refresh, mutation, authorizationCancellation }
+    private enum CancelID { case refresh, mutation, authorizationCancellation, probe }
     @Dependency(\.tailscaleClient) private var client
     public init() {}
 
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
+            case .togglePin(let id):
+                guard !state.isBusy, state.snapshot?.devicesAvailable == true, state.snapshot?.connection.status == .running,
+                      let account = state.snapshot?.accounts.first(where: \.isActive)?.id,
+                      state.snapshot?.devices.contains(where: { $0.id == id }) == true else { return .none }
+                if state.pinnedDeviceIDs.contains(id) { state.pinnedDeviceIDs.remove(id) }
+                else { state.pinnedDeviceIDs.insert(id) }
+                client.savePins(account, state.pinnedDeviceIDs)
+                return .none
+            case .copyDeviceAddress(let id):
+                guard !state.isBusy, state.snapshot?.devicesAvailable == true, state.snapshot?.connection.status == .running,
+                      let address = state.snapshot?.devices.first(where: { $0.id == id })?.ipAddress,
+                      TailscaleConnection.validatedIPAddress(address) != nil else { return .none }
+                return .run { [client] _ in await client.copyAddress(address) }
+            case .probeDevice(let id):
+                guard !state.isBusy, state.probingDeviceID == nil, state.snapshot?.devicesAvailable == true,
+                      state.snapshot?.connection.status == .running,
+                      state.snapshot?.devices.contains(where: { $0.id == id && $0.ipAddress != nil }) == true,
+                      let account = state.snapshot?.accounts.first(where: \.isActive)?.id else { return .none }
+                state.probingDeviceID = id; state.probeResults[id] = nil
+                let ticket = state.generation
+                return .run { [client] send in
+                    do { await send(.probeResponse(ticket, account, id, .success(try await client.probe(account, id)))) }
+                    catch is CancellationError { }
+                    catch { await send(.probeResponse(ticket, account, id, .failure(.sanitized(error)))) }
+                }.cancellable(id: CancelID.probe, cancelInFlight: true)
+            case .probeResponse(let ticket, let account, let id, let result):
+                guard ticket == state.generation, state.probingDeviceID == id,
+                      state.snapshot?.accounts.first(where: \.isActive)?.id == account else { return .none }
+                state.probingDeviceID = nil
+                switch result {
+                case .success(let value): state.probeResults[id] = value.map(TailscaleProbeResult.connected) ?? .noConnection
+                case .failure(let error): state.probeResults[id] = .failed(error)
+                }
+                return .none
             case .appeared:
                 guard state.mutation == nil, !state.isCancellingAuthorization else { return .none }
                 return refresh(&state)
@@ -46,14 +95,15 @@ public struct TailscaleFeature {
                 state.error = nil
                 return refresh(&state)
             case .disappeared:
+                state.probingDeviceID = nil; state.probeResults = [:]
                 state.isLoading = false; state.logoutConfirmation = false; state.logoutAccountID = nil
                 state.isCancellingAuthorization = false
                 if state.mutation?.isAuthorization == true {
                     state.generation += 1; state.mutation = nil
-                    return .merge(.cancel(id: CancelID.refresh), .cancel(id: CancelID.mutation), .cancel(id: CancelID.authorizationCancellation))
+                    return .merge(.cancel(id: CancelID.refresh), .cancel(id: CancelID.probe), .cancel(id: CancelID.mutation), .cancel(id: CancelID.authorizationCancellation))
                 }
                 if state.mutation == nil { state.generation += 1 }
-                return .merge(.cancel(id: CancelID.refresh), .cancel(id: CancelID.authorizationCancellation))
+                return .merge(.cancel(id: CancelID.refresh), .cancel(id: CancelID.probe), .cancel(id: CancelID.authorizationCancellation))
             case .selectAccount(let id):
                 guard !state.isBusy, !state.logoutConfirmation, state.snapshot?.accounts.contains(where: { $0.id == id }) == true else { return .none }
                 state.selectedAccountID = id
@@ -105,14 +155,20 @@ public struct TailscaleFeature {
                 state.isLoading = false
                 switch result {
                 case .success(let snapshot):
+                    let activeAccount = snapshot.accounts.first(where: \.isActive)?.id
                     state.snapshot = snapshot
+                    state.probeResults = [:]
+                    state.pinnedDeviceIDs = activeAccount.map { client.loadPins($0) } ?? []
                     if state.logoutAccountID != nil, state.logoutAccountID != snapshot.accounts.first(where: \.isActive)?.id {
                         state.logoutConfirmation = false; state.logoutAccountID = nil
                     }
                     if !snapshot.accounts.contains(where: { $0.id == state.selectedAccountID }) {
                         state.selectedAccountID = snapshot.accounts.first(where: \.isActive)?.id ?? snapshot.accounts.first?.id
                     }
-                case .failure(let error): state.error = error
+                case .failure(let error):
+                    state.error = error
+                    state.snapshot?.devicesAvailable = false
+                    state.snapshot?.devices = []
                 }
                 return .none
             case .operationCompleted(let ticket):
@@ -135,18 +191,18 @@ public struct TailscaleFeature {
     }
 
     private func refresh(_ state: inout State) -> Effect<Action> {
-        state.generation += 1; state.isLoading = true
+        state.generation += 1; state.isLoading = true; state.probingDeviceID = nil; state.probeResults = [:]
         let ticket = state.generation
-        return .run { [client] send in
+        return .merge(.cancel(id: CancelID.probe), .run { [client] send in
             do {
                 // A just-dismissed authorization may still be reaping its child.
                 await client.waitForIdle()
                 try Task.checkCancellation()
-                await send(.snapshotResponse(ticket, .success(try await client.snapshot())))
+                await send(.snapshotResponse(ticket, .success(try await client.settingsSnapshot())))
             }
             catch is CancellationError { }
             catch { await send(.snapshotResponse(ticket, .failure(.sanitized(error)))) }
-        }.cancellable(id: CancelID.refresh, cancelInFlight: true)
+        }.cancellable(id: CancelID.refresh, cancelInFlight: true))
     }
     private func perform(_ operation: TailscaleOperation, state: inout State) -> Effect<Action> {
         guard !state.isBusy, !state.logoutConfirmation else { return .none }
@@ -168,14 +224,15 @@ public struct TailscaleFeature {
         } else { scopedOperation = operation }
         state.generation += 1; state.mutation = scopedOperation; state.error = nil
         let ticket = state.generation
-        return .run { [client] send in
+        state.probingDeviceID = nil; state.probeResults = [:]
+        return .merge(.cancel(id: CancelID.probe), .run { [client] send in
             do {
                 try await client.perform(scopedOperation)
                 try Task.checkCancellation()
                 await send(.operationCompleted(ticket))
             } catch is CancellationError { }
             catch { await send(.operationFailed(ticket, .sanitized(error))) }
-        }.cancellable(id: CancelID.mutation)
+        }.cancellable(id: CancelID.mutation))
     }
 }
 #endif

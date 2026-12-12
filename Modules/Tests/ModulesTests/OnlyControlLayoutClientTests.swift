@@ -48,11 +48,11 @@ struct OnlyControlLayoutClientTests {
         #expect(defaults.data(forKey: UserDefaults.Key.onlyControlLayout) == payload)
     }
 
-    @Test func newerVersionIsUnreadableAndUntouched() throws {
+    @Test func newerVersionIsReadOnlyAndUntouched() throws {
         let defaults = try makeDefaults()
         let payload = Data(#"{"version":2,"entries":[],"removedIDs":[]}"#.utf8)
         defaults.set(payload, forKey: UserDefaults.Key.onlyControlLayout)
-        #expect(OnlyControlLayoutClient.userDefaults(defaults).load() == .unreadable)
+        #expect(OnlyControlLayoutClient.userDefaults(defaults).load() == .futureVersion)
         #expect(defaults.data(forKey: UserDefaults.Key.onlyControlLayout) == payload)
     }
 

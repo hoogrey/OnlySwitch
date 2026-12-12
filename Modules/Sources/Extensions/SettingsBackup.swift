@@ -22,10 +22,48 @@ public enum SettingsBackupError: LocalizedError, Equatable {
 public struct RadioStationBackup: Equatable, Sendable {
     public let title: String
     public let url: String
+    public let backupURLs: [String]
 
-    public init(title: String, url: String) {
+    public init(title: String, url: String, backupURLs: [String] = []) {
         self.title = title
         self.url = url
+        self.backupURLs = RadioBackupURLs.cleaned(backupURLs, primary: url)
+    }
+}
+
+/// Bounds and validates untrusted station backups before storage or playback.
+public enum RadioBackupURLs {
+    public static let maximumCount = 32
+    public static let maximumLength = 8192
+
+    public static func isValid(_ value: String) -> Bool {
+        guard !value.isEmpty, value.utf8.count <= maximumLength,
+              let components = URLComponents(string: value),
+              let scheme = components.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = components.host, !host.isEmpty,
+              let url = components.url, url.absoluteString.utf8.count <= maximumLength else { return false }
+        return true
+    }
+
+    public static func normalized(_ value: String) -> String {
+        guard var components = URLComponents(string: value) else { return value.lowercased() }
+        components.scheme = components.scheme?.lowercased()
+        components.host = components.host?.lowercased()
+        var result = components.string ?? value
+        while result.hasSuffix("/") { result.removeLast() }
+        return result
+    }
+
+    public static func cleaned(_ values: [String], primary: String) -> [String] {
+        var seen = Set([normalized(primary.trimmingCharacters(in: .whitespacesAndNewlines))])
+        var result: [String] = []
+        for raw in values {
+            let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard isValid(value), seen.insert(normalized(value)).inserted else { continue }
+            result.append(value)
+            if result.count == maximumCount { break }
+        }
+        return result
     }
 }
 
@@ -126,7 +164,7 @@ public struct SettingsBackup {
             "formatVersion": Self.formatVersion,
             "preferences": preferences,
             "sharedPreferences": sharedPreferences,
-            "radioStations": radioStations.map { ["title": $0.title, "url": $0.url] },
+            "radioStations": radioStations.map { ["title": $0.title, "url": $0.url, "backupURLs": $0.backupURLs] as [String: Any] },
             "evolution": evolutionRoot,
         ]
         return try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
@@ -143,9 +181,9 @@ public struct SettingsBackup {
             throw SettingsBackupError.unsupportedVersion(version)
         }
 
-        let stations = (root["radioStations"] as? [[String: String]] ?? []).compactMap { entry -> RadioStationBackup? in
-            guard let title = entry["title"], let url = entry["url"] else { return nil }
-            return RadioStationBackup(title: title, url: url)
+        let stations = (root["radioStations"] as? [[String: Any]] ?? []).compactMap { entry -> RadioStationBackup? in
+            guard let title = entry["title"] as? String, let url = entry["url"] as? String else { return nil }
+            return RadioStationBackup(title: title, url: url, backupURLs: entry["backupURLs"] as? [String] ?? [])
         }
         let evolutionRoot = root["evolution"] as? [String: Any] ?? [:]
 

@@ -8,6 +8,9 @@ struct RadioPlaybackSession: Equatable {
     let stationID: UUID
     let streamURL: String
     var phase: RadioPlaybackPhase
+    var routeIndex: Int = 0
+    var audioInfo: RadioAudioInfo?
+    var currentProgram = ""
 
     func matches(_ item: RadioPlayerItem) -> Bool {
         stationID == item.id && streamURL == item.streamUrl

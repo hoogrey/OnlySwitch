@@ -1,12 +1,47 @@
 import CoreData
 import Extensions
 import Foundation
-import OnlySwitchPersistence
+@testable import OnlySwitchPersistence
 import Testing
 @testable import AppFeature
 
 @MainActor
 struct PersistenceControllerTests {
+    @Test("Version 3 stations migrate with empty backup URLs and preserve their fields")
+    func versionThreeRadioStationMigrates() throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let destination = directory.appendingPathComponent("stations.sqlite")
+        let oldModel = try #require(OnlySwitchModel.version("OnlySwitch 3"))
+        let id = UUID()
+        try withStore(at: destination, model: oldModel) { context in
+            let station = NSEntityDescription.insertNewObject(forEntityName: "RadioStations", into: context)
+            station.setValue(id, forKey: "id")
+            station.setValue("Legacy", forKey: "title")
+            station.setValue("https://old.example/live", forKey: "url")
+            station.setValue("browser-id", forKey: "browserStationID")
+            try context.save()
+        }
+        let controller = PersistenceController(storeURL: destination, managedObjectModel: OnlySwitchModel.shared,
+                                               configuration: AppBuildConfiguration(isLocal: true))
+        try controller.requireStore()
+        let station = try #require(controller.container.viewContext.fetch(RadioStations.fetchRequest()).first)
+        #expect(station.id == id)
+        #expect(station.title == "Legacy")
+        #expect(station.url == "https://old.example/live")
+        #expect(station.browserStationID == "browser-id")
+        #expect(station.backupURLs.isEmpty)
+        station.backupURLs = ["https://first.example/live", "https://second.example/live"]
+        try controller.container.viewContext.save()
+        try close(controller)
+        let reopened = PersistenceController(storeURL: destination, managedObjectModel: OnlySwitchModel.shared,
+                                              configuration: AppBuildConfiguration(isLocal: true))
+        try reopened.requireStore()
+        let saved = try #require(reopened.container.viewContext.fetch(RadioStations.fetchRequest()).first)
+        #expect(saved.backupURLs == ["https://first.example/live", "https://second.example/live"])
+        try close(reopened)
+    }
+
     @Test("The standalone store persists across launches and leaves the official legacy store intact")
     func localStoreUsesItsOwnApplicationSupportDirectory() throws {
         let root = try temporaryDirectory()

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import Extensions
 
 public struct OnlyControlGallerySection: Equatable, Identifiable, Sendable {
     public var id: OnlyControlModuleCategory { category }
@@ -12,9 +13,12 @@ public struct OnlyControlGallerySection: Equatable, Identifiable, Sendable {
 public struct OnlyControlLayoutFeature {
     @ObservableState
     public struct State: Equatable {
-        public enum Storage: Equatable, Sendable { case notLoaded, loaded, pendingMigration, unreadable }
+        public enum Storage: Equatable, Sendable { case notLoaded, loaded, pendingMigration, unreadable, futureVersion }
 
         public var layout: OnlyControlLayout
+        public var layouts: OnlyControlLayouts?
+        public var fileError: FileError?
+        public enum FileError: Equatable { case importFailed, exportFailed }
         public var storage: Storage
         public var catalog: [OnlyControlCatalogEntry]
         public var isEditing: Bool
@@ -28,6 +32,8 @@ public struct OnlyControlLayoutFeature {
             searchQuery: String = ""
         ) {
             self.layout = layout
+            self.layouts = nil
+            self.fileError = nil
             self.storage = storage
             self.catalog = catalog
             self.isEditing = isEditing
@@ -58,6 +64,9 @@ public struct OnlyControlLayoutFeature {
 
     public enum Action: Equatable {
         case task
+        case selectLayout(UUID), createLayout(String), duplicateLayout(String), renameLayout(String), deleteLayout
+        case importLayout(Data)
+        case importRequested, exportRequested, fileResult(OnlyControlLayoutFileResult), exportResult(OnlyControlLayoutFileResult), dismissFileError
         case catalogUpdated([OnlyControlCatalogEntry])
         case editTapped, doneTapped, resetTapped, moveEnded
         case searchQueryChanged(String)
@@ -75,7 +84,9 @@ public struct OnlyControlLayoutFeature {
         }
     }
 
+    @Dependency(\.uuid) private var uuid
     @Dependency(\.onlyControlLayout) private var storage
+    @Dependency(\.onlyControlLayoutFile) private var files
 
     public init() {}
 
@@ -83,14 +94,41 @@ public struct OnlyControlLayoutFeature {
         Reduce { state, action in
             switch action {
             case .task:
+                state.layouts = nil
+                switch storage.loadCollection() {
+                case let .loaded(collection):
+                    state.layouts = collection
+                    state.layout = collection.currentLayout
+                    state.storage = .loaded
+                    return .none
+                case .futureVersion:
+                    state.storage = .futureVersion
+                    return .none
+                case .unreadable:
+                    // Keep the damaged collection intact until the user confirms a reset.
+                    switch storage.load() {
+                    case .futureVersion: state.storage = .futureVersion
+                    case .loaded(let mirror):
+                        state.storage = .unreadable
+                        state.layout = mirror
+                        state.layouts = OnlyControlLayouts(layout: mirror, name: "Default Layout".localized(), id: uuid())
+                    case .unreadable, .missing: state.storage = .unreadable
+                    }
+                    return .none
+                case .missing: break
+                }
                 switch storage.load() {
                 case .missing:
                     state.storage = .pendingMigration
                 case let .loaded(layout):
                     state.layout = layout
+                    state.layouts = OnlyControlLayouts(layout: layout, name: "Default Layout".localized(), id: uuid())
                     state.storage = .loaded
+                    persist(&state)
                 case .unreadable:
                     state.storage = .unreadable
+                case .futureVersion:
+                    state.storage = .futureVersion
                 }
                 return .none
 
@@ -100,14 +138,81 @@ public struct OnlyControlLayoutFeature {
                 case .pendingMigration:
                     state.layout = .migrated(orderWeights: storage.legacyOrderWeights(), catalog: catalog)
                     state.storage = .loaded
-                    storage.save(state.layout)
-                case .unreadable:
+                    state.layouts = OnlyControlLayouts(layout: state.layout, name: "Default Layout".localized(), id: uuid())
+                    persist(&state)
+                case .unreadable, .futureVersion:
                     // In-memory default only; the stored value is left untouched.
-                    state.layout = .migrated(orderWeights: [:], catalog: catalog)
+                    state.layout = state.layouts?.currentLayout ?? .migrated(orderWeights: [:], catalog: catalog)
                 case .loaded, .notLoaded:
                     break
                 }
                 return .none
+
+            case let .selectLayout(id):
+                guard state.canEdit, var collection = state.layouts else { return .none }
+                collection.currentLayout = state.layout
+                guard collection.select(id) else { return .none }
+                state.layouts = collection; state.layout = collection.currentLayout
+                persist(&state)
+                return .none
+
+            case let .createLayout(name):
+                guard state.canEdit, OnlyControlLayouts.validName(name), var collection = state.layouts, collection.canAdd else { return .none }
+                collection.currentLayout = state.layout
+                collection.create(name: name, layout: .migrated(orderWeights: [:], catalog: state.catalog))
+                state.layouts = collection; state.layout = collection.currentLayout
+                persist(&state); return .none
+
+            case let .duplicateLayout(name):
+                guard state.canEdit, OnlyControlLayouts.validName(name), var collection = state.layouts, collection.canAdd else { return .none }
+                collection.currentLayout = state.layout
+                collection.duplicateCurrent(name: name)
+                state.layouts = collection; state.layout = collection.currentLayout
+                persist(&state); return .none
+
+            case let .renameLayout(name):
+                guard state.canEdit, var collection = state.layouts else { return .none }
+                collection.renameCurrent(name); state.layouts = collection
+                persist(&state); return .none
+
+            case .deleteLayout:
+                guard state.canEdit, var collection = state.layouts, collection.deleteCurrent() else { return .none }
+                state.layouts = collection; state.layout = collection.currentLayout
+                persist(&state); return .none
+
+            case .importRequested:
+                guard state.canEdit else { return .none }
+                return .run { [files] send in await send(.fileResult(files.importFile())) }
+
+            case .exportRequested:
+                guard state.canEdit, var collection = state.layouts else { return .none }
+                collection.currentLayout = state.layout
+                guard let data = try? collection.exportCurrent(), data.count <= OnlyControlLayouts.maximumImportBytes else {
+                    state.fileError = .exportFailed; return .none
+                }
+                return .run { [files] send in await send(.exportResult(files.exportFile(data))) }
+
+            case let .fileResult(result):
+                switch result {
+                case let .imported(data): return .send(.importLayout(data))
+                case .failed: state.fileError = .importFailed
+                case .cancelled, .exported: break
+                }
+                return .none
+
+            case let .exportResult(result):
+                if result == .failed { state.fileError = .exportFailed }
+                return .none
+
+            case .dismissFileError:
+                state.fileError = nil; return .none
+
+            case let .importLayout(data):
+                guard state.canEdit, var collection = state.layouts else { return .none }
+                collection.currentLayout = state.layout
+                guard (try? collection.importLayout(data)) != nil else { state.fileError = .importFailed; return .none }
+                state.layouts = collection; state.layout = collection.currentLayout
+                persist(&state); return .none
 
             case .editTapped:
                 guard state.canEnterEditMode, !state.isEditing else { return .none }
@@ -143,19 +248,24 @@ public struct OnlyControlLayoutFeature {
 
             case let .moveModules(from, to):
                 guard state.canEdit, state.isEditing else { return .none }
-                state.layout.move(displayedIDs: state.modules.map(\.id), fromOffsets: from, toOffset: to)
+                let ids = state.modules.map(\.id)
+                guard from.allSatisfy(ids.indices.contains), (0...ids.count).contains(to) else { return .none }
+                state.layout.move(displayedIDs: ids, fromOffsets: from, toOffset: to)
                 return .none
 
             case .moveEnded:
                 guard state.canEdit else { return .none }
-                storage.save(state.layout)
+                persist(&state)
                 return .none
 
             case .resetTapped:
+                guard state.canEnterEditMode else { return .none }
                 // The only path that overwrites an unreadable stored layout.
-                state.layout = .migrated(orderWeights: [:], catalog: state.catalog)
+                state.layout = state.storage == .unreadable && state.layouts != nil
+                    ? state.layout : .migrated(orderWeights: [:], catalog: state.catalog)
                 state.storage = .loaded
-                storage.save(state.layout)
+                if state.layouts == nil { state.layouts = OnlyControlLayouts(layout: state.layout, name: "Default Layout".localized(), id: uuid()) }
+                persist(&state)
                 return .none
 
             case let .moduleActivated(kind):
@@ -168,10 +278,20 @@ public struct OnlyControlLayoutFeature {
         }
     }
 
+    private func persist(_ state: inout State) {
+        if var collection = state.layouts {
+            collection.currentLayout = state.layout
+            state.layouts = collection
+            storage.saveCollection(collection)
+        } else {
+            storage.save(state.layout)
+        }
+    }
+
     private func mutate(_ state: inout State, _ change: (inout State) -> Void) -> Effect<Action> {
         guard state.canEdit else { return .none }
         change(&state)
-        storage.save(state.layout)
+        persist(&state)
         return .none
     }
 }

@@ -1,16 +1,18 @@
 import Foundation
+import Extensions
 
 /// A station in the user's radio list (persisted by the app as `RadioStations`).
 public struct RadioFavorite: Equatable, Hashable, Sendable, Identifiable {
     public var id: UUID
     public var name: String
     public var streamURL: String
+    public var backupURLs: [String]
     public var favicon: URL?
     /// The radio-browser `stationuuid` when the station was added from the browser.
     public var browserStationID: String?
 
-    public init(id: UUID, name: String, streamURL: String, favicon: URL?, browserStationID: String?) {
-        self.id = id; self.name = name; self.streamURL = streamURL; self.favicon = favicon; self.browserStationID = browserStationID
+    public init(id: UUID, name: String, streamURL: String, favicon: URL?, browserStationID: String?, backupURLs: [String] = []) {
+        self.id = id; self.name = name; self.streamURL = streamURL; self.backupURLs = backupURLs; self.favicon = favicon; self.browserStationID = browserStationID
     }
 
     public var host: String {
@@ -30,16 +32,18 @@ public struct RadioFavoriteDraft: Equatable, Sendable {
     public struct Valid: Equatable, Sendable {
         public var name: String
         public var streamURL: String
-        public init(name: String, streamURL: String) {
-            self.name = name; self.streamURL = streamURL
+        public var backupURLs: [String]
+        public init(name: String, streamURL: String, backupURLs: [String] = []) {
+            self.name = name; self.streamURL = streamURL; self.backupURLs = backupURLs
         }
     }
 
     public var name: String
     public var streamURL: String
+    public var backupURLs: [String]
 
-    public init(name: String, streamURL: String) {
-        self.name = name; self.streamURL = streamURL
+    public init(name: String, streamURL: String, backupURLs: [String] = []) {
+        self.name = name; self.streamURL = streamURL; self.backupURLs = backupURLs
     }
 
     public func validate(existing: [RadioFavorite], editingID: UUID?) -> Result<Valid, Issue> {
@@ -47,33 +51,26 @@ public struct RadioFavoriteDraft: Equatable, Sendable {
         let url = streamURL.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { return .failure(.emptyName) }
         guard RadioStreamURL.isValid(url) else { return .failure(.invalidURL) }
+        let backups = backupURLs.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        guard backups.count <= RadioBackupURLs.maximumCount, backups.allSatisfy(RadioStreamURL.isValid) else { return .failure(.invalidURL) }
+        guard RadioBackupURLs.cleaned(backups, primary: url).count == backups.count else { return .failure(.duplicateURL) }
         let normalized = RadioStreamURL.normalized(url)
         if existing.contains(where: { $0.id != editingID && RadioStreamURL.normalized($0.streamURL) == normalized }) {
             return .failure(.duplicateURL)
         }
-        return .success(Valid(name: name, streamURL: url))
+        return .success(Valid(name: name, streamURL: url, backupURLs: backups))
     }
 }
 
 public enum RadioStreamURL {
     /// Only http(s) URLs with a host can be streamed.
     public static func isValid(_ string: String) -> Bool {
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let components = URLComponents(string: trimmed),
-              let scheme = components.scheme?.lowercased(), scheme == "http" || scheme == "https",
-              let host = components.host, !host.isEmpty else { return false }
-        return true
+        RadioBackupURLs.isValid(string.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// A comparison key: scheme and host are case-insensitive and a trailing slash is ignored.
     public static func normalized(_ string: String) -> String {
-        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard var components = URLComponents(string: trimmed) else { return trimmed.lowercased() }
-        components.scheme = components.scheme?.lowercased()
-        components.host = components.host?.lowercased()
-        var result = components.string ?? trimmed
-        while result.hasSuffix("/") { result.removeLast() }
-        return result
+        RadioBackupURLs.normalized(string.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 }
 
@@ -88,6 +85,10 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
     public var streamInfo: String
     public var phase: RadioPlaybackPhase
     public var sessionID: UUID?
+    public var routeIndex: Int
+    public var bitrateKbps: Int?
+    public var audioFormat: String?
+    public var stopDeadline: Date?
 
     public init(
         currentID: UUID? = nil,
@@ -96,7 +97,11 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
         title: String = "",
         streamInfo: String = "",
         phase: RadioPlaybackPhase = .idle,
-        sessionID: UUID? = nil
+        sessionID: UUID? = nil,
+        routeIndex: Int = 0,
+        bitrateKbps: Int? = nil,
+        audioFormat: String? = nil,
+        stopDeadline: Date? = nil
     ) {
         self.currentID = currentID
         self.isPlaying = isPlaying
@@ -105,6 +110,10 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
         self.streamInfo = streamInfo
         self.phase = phase
         self.sessionID = sessionID
+        self.routeIndex = routeIndex
+        self.bitrateKbps = bitrateKbps
+        self.audioFormat = audioFormat
+        self.stopDeadline = stopDeadline
     }
 }
 

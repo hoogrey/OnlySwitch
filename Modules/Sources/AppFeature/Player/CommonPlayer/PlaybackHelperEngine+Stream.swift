@@ -71,7 +71,10 @@ extension PlaybackHelperEngine {
         player.replaceCurrentItem(with: item)
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 5, preferredTimescale: 600),
                                                        queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.updateTiming(generation: generation) }
+            MainActor.assumeIsolated {
+                self?.updateTiming(generation: generation)
+                self?.updateAudioInfo(generation: generation)
+            }
         }
         player.play()
     }
@@ -124,6 +127,7 @@ extension PlaybackHelperEngine {
         case .playing:
             stallTracker.didPlay()
             report(.playing, generation: generation)
+            updateAudioInfo(generation: generation)
         default: break
         }
         updateTiming(generation: generation)
@@ -161,6 +165,11 @@ extension PlaybackHelperEngine {
         if let timeObserver { player.removeTimeObserver(timeObserver) }
         timeObserver = nil
         lastTiming = nil
+        audioFormatTask?.cancel()
+        audioFormatTask = nil
+        audioInfoTrack = nil
+        audioFormat = nil
+        lastAudioInfo = nil
         stallTracker = StreamStallTracker()
         streamObservations.removeAll()
         for token in streamNotifications { NotificationCenter.default.removeObserver(token) }
@@ -200,6 +209,45 @@ extension PlaybackHelperEngine {
         guard timing != lastTiming else { return }
         lastTiming = timing
         emit(.init(timing: timing))
+    }
+
+    // MARK: - Actual audio information
+
+    private func updateAudioInfo(generation: Int) {
+        guard generation == streamGeneration, desiredPlaybackActive, let item = player.currentItem,
+              player.timeControlStatus == .playing else { return }
+        // Multiple enabled tracks do not identify a single format reliably.
+        let tracks = item.tracks.filter { $0.isEnabled && $0.assetTrack?.mediaType == .audio }
+        let track = tracks.count == 1 ? tracks.first : nil
+        if audioInfoTrack !== track {
+            audioFormatTask?.cancel()
+            audioFormatTask = nil
+            audioInfoTrack = track
+            audioFormat = nil
+        }
+        if audioFormatTask == nil, let track, let assetTrack = track.assetTrack {
+            audioFormatTask = Task { [weak self, weak track] in
+                let descriptions = try? await assetTrack.load(.formatDescriptions)
+                guard !Task.isCancelled, let self, let track, generation == self.streamGeneration,
+                      self.desiredPlaybackActive, self.player.currentItem === item,
+                      self.audioInfoTrack === track, track.isEnabled else { return }
+                self.audioFormatTask = nil
+                let formats = Set((descriptions ?? []).map { CMFormatDescriptionGetMediaSubType($0) })
+                self.audioFormat = formats.count == 1 ? formats.first.flatMap(RadioAudioInfo.formatName) : nil
+                self.publishAudioInfo(for: item)
+            }
+        }
+        publishAudioInfo(for: item)
+    }
+
+    private func publishAudioInfo(for item: AVPlayerItem) {
+        let info = RadioAudioInfo(
+            bitrateKbps: RadioAudioInfo.bitrateKbps(averageAudioBitrate: item.accessLog()?.events.last?.averageAudioBitrate),
+            format: audioFormat
+        )
+        guard info != lastAudioInfo else { return }
+        lastAudioInfo = info
+        emit(.init(audioInfo: info))
     }
 
     // MARK: - Track loading

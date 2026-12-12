@@ -36,6 +36,18 @@ struct RadioFavoriteDraftTests {
         #expect(valid.name == "Renamed")
     }
 
+    @Test func backupURLsPreserveOrderAndRejectInvalidOrDuplicateEntries() throws {
+        let primary = "https://example.com/live"
+        let valid = try RadioFavoriteDraft(name: "Station", streamURL: primary, backupURLs: [" https://one.example/live ", "", "http://two.example/live"]).validate(existing: [], editingID: nil).get()
+        #expect(valid.backupURLs == ["https://one.example/live", "http://two.example/live"])
+        for duplicate in [["HTTPS://EXAMPLE.COM/live/"], ["http://one.example", "http://ONE.example/"]] {
+            #expect(RadioFavoriteDraft(name: "Station", streamURL: primary, backupURLs: duplicate).validate(existing: [], editingID: nil) == .failure(.duplicateURL))
+        }
+        for invalid in [["file:///tmp/audio"], ["https://example.com/" + String(repeating: "a", count: 8192)], Array(repeating: "https://a.example", count: 33)] {
+            #expect(RadioFavoriteDraft(name: "Station", streamURL: primary, backupURLs: invalid).validate(existing: [], editingID: nil) == .failure(.invalidURL))
+        }
+    }
+
     @Test func normalizationKeepsPathCase() {
         #expect(RadioStreamURL.normalized(" HTTP://Example.COM/Live/ ") == "http://example.com/Live")
         #expect(RadioStreamURL.isValid("http://example.com:8000/stream"))

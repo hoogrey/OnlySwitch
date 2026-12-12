@@ -12,6 +12,7 @@ import KeyboardShortcuts
 import Networking
 import Sharing
 import Foundation
+import OnlyControl
 import OnlySwitchPersistence
 import OSLog
 
@@ -258,6 +259,7 @@ extension GeneralVM {
             guard result == .OK, let url = openPanel.url else { return }
             do {
                 let backup = try SettingsBackup(data: Data(contentsOf: url))
+                try OnlyControlLayoutClient.validateBackup(backup.preferences)
                 let includeEvolution = !backup.evolution.isEmpty && self.confirmEvolutionImport(backup.evolution)
                 try self.restore(backup, includeEvolution: includeEvolution)
                 self.model.successInfo = "Settings imported. Restart Only Switch to apply all changes".localized()

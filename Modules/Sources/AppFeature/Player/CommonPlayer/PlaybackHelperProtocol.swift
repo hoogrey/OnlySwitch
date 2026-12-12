@@ -27,6 +27,7 @@ struct PlaybackHelperEvent: Codable, Sendable {
     var programArtwork: Data?
     var artworkProgram: String?
     var timing: RadioPlaybackTiming?
+    var audioInfo: RadioAudioInfo?
     var trackInfo: String?
     var spectra: [[Float]]?
     var isBuffering: Bool?
@@ -42,7 +43,7 @@ struct PlaybackHelperEvent: Codable, Sendable {
     var failureReason: String?
 
     private enum CodingKeys: String, CodingKey {
-        case programArtwork, artworkProgram, timing, trackInfo, spectra, isBuffering, isReady, hasFailed
+        case programArtwork, artworkProgram, timing, audioInfo, trackInfo, spectra, isBuffering, isReady, hasFailed
         case radioPhase, radioEnded, playbackID, protocolVersion, phase, spectrum, analysisAvailable, failureReason
     }
 }
@@ -54,6 +55,7 @@ extension PlaybackHelperEvent {
         programArtwork = try container.decodeIfPresent(Data.self, forKey: .programArtwork)
         artworkProgram = try container.decodeIfPresent(String.self, forKey: .artworkProgram)
         timing = try container.decodeIfPresent(RadioPlaybackTiming.self, forKey: .timing)
+        audioInfo = (try? container.decodeIfPresent(RadioAudioInfo.self, forKey: .audioInfo)) ?? nil
         trackInfo = try container.decodeIfPresent(String.self, forKey: .trackInfo)
         spectra = try container.decodeIfPresent([[Float]].self, forKey: .spectra)
         isBuffering = try container.decodeIfPresent(Bool.self, forKey: .isBuffering)

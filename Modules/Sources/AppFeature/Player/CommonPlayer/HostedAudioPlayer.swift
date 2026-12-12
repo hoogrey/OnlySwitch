@@ -19,6 +19,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
     private var commandInput: PlaybackHelperCommandWriter?
     private(set) var helperGeneration: UUID?
     private var isVisible = false
+    var radioTimer = RadioSleepTimer()
     lazy var radioReconnect = makeRadioReconnect()
     var playbackID: UUID?
     var radioSession: RadioPlaybackSession?
@@ -214,9 +215,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, let id = self.playbackID, self.currentPlayerItem?.type == .Radio,
-                      self.currentPlayerItem?.isPlaying == true else { return }
-                self.radioReconnect.systemDidWake(id: id)
+                self?.radioDidWake()
             }
         }
         observers.append(center.addObserver(forName: .volumeChange, object: nil, queue: .main) { [weak self] note in
@@ -258,17 +257,23 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             previous.isPlaying = false
             previous.trackInfo = ""
         }
-        if item.type != .Radio { endRadioMediaSession() }
+        if item.type != .Radio {
+            radioTimer.cancel()
+            endRadioMediaSession()
+        }
         currentPlayerItem = item
         synchronizeMediaSession()
         let playbackID = UUID()
         radioReconnect.cancel()
         self.playbackID = playbackID
-        if radio != nil { radioReconnect.start(playbackID) }
+        if let radio {
+            radioReconnect.start(playbackID, routeCount: 1 + radio.model.backupURLs.count,
+                                 network: playbackHooks == nil ? RadioNetworkPath.availability() : nil)
+        }
         radioSession = radio.map {
             .init(id: playbackID, stationID: $0.id, streamURL: $0.streamUrl, phase: .connecting)
         }
-        guard let url = validURL, playbackHooks?.startHelper() ?? startHelper() else {
+        guard let url = validURL, ensurePlaybackHelper() else {
             if radio != nil { endRadioPlayback(at: .failed) } else { item.isPlaying = false }
             return
         }
@@ -360,6 +365,10 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
     }
 
+    func ensurePlaybackHelper() -> Bool {
+        playbackHooks?.startHelper() ?? startHelper()
+    }
+
     func startHelper() -> Bool {
         if process?.isRunning == true { return true }
         guard let executable = Bundle.main.executableURL else { return false }
@@ -425,29 +434,7 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
             guard let event = try? JSONDecoder().decode(PlaybackHelperEvent.self, from: data) else { return }
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.helperGeneration == generation else { return }
-                guard let eventID = event.playbackID else {
-                    if event.isReady == true {
-                        NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
-                    }
-                    return
-                }
-                guard eventID == self.playbackID else { return }
-                self.radioPresentation.receive(event)
-                if let phase = event.phase, self.currentPlayerItem?.type == .Radio {
-                    self.radioReconnect.receive(phase, id: eventID)
-                }
-                let phaseChanged = self.updateRadioSession(from: event)
-                if let info = event.trackInfo {
-                    self.currentPlayerItem?.trackInfo = info
-                }
-                if let spectrum = event.spectrum { RadioSpectrumHub.shared.publish(spectrum) }
-                let bufferingChanged = event.isBuffering.map { $0 != self.bufferring } ?? false
-                if let buffering = event.isBuffering { self.bufferring = buffering }
-                if event.hasFailed == true, self.currentPlayerItem?.type != .Radio {
-                    self.currentPlayerItem?.isPlaying = false
-                } else if phaseChanged || bufferingChanged || event.isReady == true {
-                    NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
-                }
+                self.receiveHelperEvent(event)
             }
         }, onEnd: { [weak self] in
             DispatchQueue.main.async { [weak self] in

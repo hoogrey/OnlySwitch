@@ -15,6 +15,7 @@ struct RadioPlayerItem {
     
     var artworkURL: URL?
     var streamUrl:String = ""
+    var backupURLs: [String] = []
     var streamInfo:String = ""
     {
         willSet {
@@ -32,6 +33,7 @@ struct RadioPlayerItem {
         self.title = radio.title!
         self.artworkURL = radio.favicon.flatMap(URL.init(string:))
         self.streamUrl = radio.url!
+        self.backupURLs = radio.backupURLs
         self.streamInfo = ""
     }
 

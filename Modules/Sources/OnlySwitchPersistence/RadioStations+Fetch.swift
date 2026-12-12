@@ -14,7 +14,7 @@ extension RadioStations {
     public static func backupEntries() -> [RadioStationBackup] {
         fetchResult.compactMap { station in
             guard let title = station.title, let url = station.url else { return nil }
-            return RadioStationBackup(title: title, url: url)
+            return RadioStationBackup(title: title, url: url, backupURLs: station.backupURLs)
         }
     }
 
@@ -22,10 +22,11 @@ extension RadioStations {
     public static func restore(_ stations: [RadioStationBackup]) throws {
         try PersistenceController.shared.requireStore()
         let context = PersistenceController.shared.container.viewContext
-        for station in stations where station.url.isValidURL && !existence(url: station.url) {
+        for station in stations where RadioBackupURLs.isValid(station.url) && !existence(url: station.url) {
             let radio = RadioStations(context: context)
             radio.title = station.title
             radio.url = station.url
+            radio.backupURLs = station.backupURLs
             radio.id = UUID()
             radio.timestamp = Date()
         }

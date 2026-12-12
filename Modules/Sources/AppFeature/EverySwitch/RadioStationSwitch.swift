@@ -56,6 +56,7 @@ final class RadioStationSwitch:SwitchProvider, @unchecked Sendable {
         self.playerItem.model.artworkURL = station.favicon.flatMap(URL.init(string:))
         self.playerItem.title = station.title!
         self.playerItem.streamUrl = station.url!
+        self.playerItem.model.backupURLs = station.backupURLs
         self.playerItem.id = station.id!
         self.playerItem.streamInfo = ""
         // Keep playing or paused noise attached until a radio station actually starts.

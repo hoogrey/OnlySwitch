@@ -70,10 +70,12 @@ struct RadioStationEditorFeatureTests {
     }
 
     @Test func editingPrefillsTheFavorite() {
-        let favorite = RadioBrowserFixtures.favorite(3)
+        var favorite = RadioBrowserFixtures.favorite(3)
+        favorite.backupURLs = ["https://backup1.example/live", "https://backup2.example/live"]
         let state = RadioStationEditorFeature.State(mode: .edit(favorite), existing: [favorite])
         #expect(state.name == favorite.name)
         #expect(state.streamURL == favorite.streamURL)
+        #expect(state.backupURLsText == favorite.backupURLs.joined(separator: "\n"))
         #expect(state.canSave)
         #expect(state.editingID == favorite.id)
     }

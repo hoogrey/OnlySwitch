@@ -3,15 +3,27 @@ import RadioBrowser
 import Switches
 
 extension HostedAudioPlayer {
-    func makeRadioReconnect() -> HostedRadioReconnect {
-        HostedRadioReconnect(phaseChanged: { [weak self] phase in
+    func makeRadioReconnect(clock: any Clock<Duration> = ContinuousClock()) -> HostedRadioReconnect {
+        HostedRadioReconnect(clock: clock, phaseChanged: { [weak self] phase in
             self?.radioSession?.phase = phase
             NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
-        }, retry: { [weak self] id in
+        }, retry: { [weak self] id, routeIndex in
             guard let self, let radio = self.currentPlayerItem as? RadioPlayerItemViewModel,
-                  radio.isPlaying, let url = radio.url else { return }
+                  radio.isPlaying, !self.expireRadioTimerIfNeeded() else { return }
             self.playbackID = id
-            guard self.startHelper() else { self.radioReconnect.helperTerminated(id: id); return }
+            self.radioSession?.routeIndex = routeIndex
+            self.radioSession?.audioInfo = nil
+            // Leave the previous title on the item for notification deduplication only.
+            self.radioSession?.currentProgram = ""
+            let routes = [radio.streamUrl] + radio.model.backupURLs
+            guard routes.indices.contains(routeIndex), routes[routeIndex].utf8.count <= 8_192,
+                  let url = URL(string: routes[routeIndex]),
+                  url.absoluteString.utf8.count <= 8_192,
+                  ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+                self.radioReconnect.receive(.failed, id: id)
+                return
+            }
+            guard self.ensurePlaybackHelper() else { self.radioReconnect.helperTerminated(id: id); return }
             self.radioPresentation.start(id: id, station: radio.title, icon: radio.model.artworkURL,
                                          publishing: false, playing: true)
             // Keep the existing arbitration decision and publish after resetting the playback ID.
@@ -27,11 +39,28 @@ extension HostedAudioPlayer {
     /// The external session ID remains stable across helper attempts, while each helper attempt
     /// has a distinct playback ID for rejecting stale metadata, timing and artwork.
     func updateRadioSession(from event: PlaybackHelperEvent) -> Bool {
-        guard currentPlayerItem?.type == .Radio, let phase = event.radioPhase,
+        guard currentPlayerItem?.type == .Radio else { return false }
+        var changed = false
+        if let program = event.trackInfo, radioSession?.currentProgram != program {
+            radioSession?.currentProgram = program
+            changed = true
+        }
+        if let info = event.audioInfo, radioSession?.audioInfo != info {
+            radioSession?.audioInfo = info
+            changed = true
+        }
+        guard let phase = event.radioPhase,
               (!radioReconnect.isRetryPending || event.phase == .playing),
-              event.phase != .failed, event.phase != .ended, event.phase != .stalled,
-              radioSession?.phase != phase else { return false }
-        radioSession?.phase = phase == .playing && radioReconnect.hasRetried ? .recovered : phase
+              event.phase != .failed, event.phase != .ended, event.phase != .stalled else { return changed }
+        if phase == .connecting || phase == .buffering {
+            switch radioSession?.phase {
+            case .reconnecting, .waitingToRetry: return changed
+            default: break
+            }
+        }
+        let newPhase: RadioPlaybackPhase = phase == .playing && radioReconnect.hasRetried ? .recovered : phase
+        guard radioSession?.phase != newPhase else { return changed }
+        radioSession?.phase = newPhase
         return true
     }
 }

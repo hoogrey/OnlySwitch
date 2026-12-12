@@ -19,7 +19,7 @@ struct SettingsBackupTests {
                 "KeyboardShortcuts_invokePopover": "{\"carbonKeyCode\":1}",
             ],
             sharedPreferences: [UserDefaults.Key.AppLanguage: "tr"],
-            radioStations: [RadioStationBackup(title: "Example FM", url: "https://example.com/stream")],
+            radioStations: [RadioStationBackup(title: "Example FM", url: "https://example.com/stream", backupURLs: ["https://backup.example.com/stream", "https://second.example.com/stream"])],
             evolution: EvolutionBackup(
                 preExecution: "export PATH=/opt/homebrew/bin:$PATH",
                 commands: [["id": UUID().uuidString, "name": "Say hi", "itemType": "Button", "singleCommand": "echo hi"]]
@@ -34,6 +34,13 @@ struct SettingsBackupTests {
         #expect(decoded.sharedPreferences[UserDefaults.Key.AppLanguage] as? String == "tr")
         #expect(decoded.radioStations == backup.radioStations)
         #expect(decoded.evolution == backup.evolution)
+    }
+
+    @Test func oldStationBackupsRemainReadable() throws {
+        let root: [String: Any] = ["formatVersion": 1, "radioStations": [["title": "Old", "url": "https://old.example/live"]]]
+        let data = try PropertyListSerialization.data(fromPropertyList: root, format: .xml, options: 0)
+        let decoded = try SettingsBackup(data: data)
+        #expect(decoded.radioStations == [RadioStationBackup(title: "Old", url: "https://old.example/live")])
     }
 
     @Test func decodingDropsKeysOutsideTheAllowlist() throws {

@@ -51,6 +51,16 @@ public struct RadioStationEditorView: View {
                 .animation(.easeOut(duration: 0.15), value: store.visibleIssue)
             }
 
+            VStack(alignment: .leading, spacing: 6) {
+                Text(RadioStrings.text("Radio Backup URLs"))
+                    .font(.callout.weight(.medium))
+                TextEditor(text: $store.backupURLsText)
+                    .font(.body.monospaced())
+                    .frame(height: 72)
+                    .border(.quaternary)
+                    .accessibilityLabel(RadioStrings.text("Radio Backup URLs"))
+            }
+
             HStack {
                 Spacer()
                 Button(RadioStrings.text("Radio Cancel"), role: .cancel) { store.send(.cancelTapped) }

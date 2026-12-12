@@ -15,7 +15,7 @@ public struct OnlyControlGalleryView: View {
         VStack(alignment: .leading, spacing: 10) {
             header
             if store.storage == .unreadable {
-                OnlyControlGalleryUnreadableView(store: store)
+                OnlyControlGalleryUnreadableView { isConfirmingReset = true }
             } else {
                 OnlyControlGalleryContent(store: store)
             }

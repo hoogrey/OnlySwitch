@@ -29,7 +29,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     }
     var preventsOutsideClickDismissal: Bool {
         // Editing the layout must not be lost to a stray click while dragging modules from the gallery.
-        onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
+        NSApp.modalWindow != nil || attachedSheet != nil || onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
             screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
         )
     }

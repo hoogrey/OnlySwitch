@@ -58,6 +58,7 @@ public struct RadioFavoritesFeature {
         case previousStationTapped
         case nextStationTapped
         case togglePlaybackTapped
+        case timer(RadioTimerRequest)
         case retryPlaybackTapped(UUID)
         case copyURLTapped(UUID)
         case importTapped
@@ -177,6 +178,10 @@ public struct RadioFavoritesFeature {
                         library.play(first.id)
                     }
                 }
+
+            case let .timer(request):
+                guard request.applies(to: state.playback) else { return .none }
+                return .run { [library] _ in await library.setTimer(request) }
 
             case let .retryPlaybackTapped(sessionID):
                 guard state.playback.sessionID == sessionID, state.playback.phase.canRetry else { return .none }

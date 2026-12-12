@@ -1,6 +1,11 @@
 import CoreData
 
 public enum OnlySwitchModel {
+    static func version(_ name: String) -> NSManagedObjectModel? {
+        guard let directory = Bundle.module.url(forResource: "OnlySwitch", withExtension: "momd") else { return nil }
+        return NSManagedObjectModel(contentsOf: directory.appendingPathComponent(name).appendingPathExtension("mom"))
+    }
+
     /// The compiled model lives in this module's resource bundle, not the app bundle.
     /// `NSManagedObjectModel` is not `Sendable`, but it is never mutated after
     /// loading, and Core Data treats a model in use by a coordinator as immutable.

@@ -24,12 +24,23 @@ actor TailscaleCoordinator {
         self.candidates = candidates; self.exists = exists; self.run = run; self.openAuthorization = openAuthorization
     }
 
-    func snapshot() async throws -> TailscaleSnapshot {
+    func snapshot(includeDevices: Bool = false) async throws -> TailscaleSnapshot {
         guard !mutationInFlight else { throw TailscaleError.busy }
         let ticket = revision
         let path = try await resolveExecutable()
         let accounts = try await readAccounts(path)
         let connection = try await readConnection(path)
+        var devices: [TailscaleDevice] = []
+        var devicesAvailable = false
+        if includeDevices, connection.status == .running, accounts.contains(where: \.isActive) {
+            do {
+                let result = try await run(path, ["status", "--json"], .seconds(15), { _ in })
+                guard result.exitCode == 0 else { throw TailscaleError.unavailable }
+                devices = try TailscaleCLI.decodeDevices(Data(result.stdout.utf8))
+                devicesAvailable = true
+            } catch is CancellationError { throw CancellationError() }
+            catch { /* Account and connection controls remain usable. */ }
+        }
         var preferences: [TailscalePreference: Bool] = [:]
         do { preferences = try await readPreferences(path) }
         catch is CancellationError { throw CancellationError() }
@@ -37,7 +48,34 @@ actor TailscaleCoordinator {
         let finalAccounts = try await readAccounts(path)
         guard !mutationInFlight, ticket == revision,
               accounts.first(where: \.isActive)?.id == finalAccounts.first(where: \.isActive)?.id else { throw TailscaleError.busy }
-        return .init(accounts: finalAccounts, connection: connection, preferences: preferences, preferencesAvailable: !preferences.isEmpty)
+        return .init(accounts: finalAccounts, connection: connection, preferences: preferences, preferencesAvailable: !preferences.isEmpty, devices: devices, devicesAvailable: devicesAvailable)
+    }
+
+    func probe(accountID: String, deviceID: String) async throws -> TailscaleProbe? {
+        guard !mutationInFlight else { throw TailscaleError.busy }
+        let ticket = revision
+        let path = try await resolveExecutable()
+        guard try await readAccounts(path).first(where: \.isActive)?.id == accountID,
+              try await readConnection(path).status == .running else { throw TailscaleError.invalidAccount }
+        let status = try await run(path, ["status", "--json"], .seconds(15), { _ in })
+        guard status.exitCode == 0 else { throw TailscaleError.unavailable }
+        let devices = try TailscaleCLI.decodeDevices(Data(status.stdout.utf8))
+        guard let address = devices.first(where: { $0.id == deviceID })?.ipAddress else { throw TailscaleError.invalidResponse }
+        try Task.checkCancellation()
+        let active = try await readAccounts(path).first(where: \.isActive)?.id
+        try Task.checkCancellation()
+        guard !mutationInFlight, ticket == revision, active == accountID else { throw TailscaleError.busy }
+        let result = try await run(path, ["ping", "--c", "3", "--timeout", "2s", address], .seconds(10), { _ in })
+        try Task.checkCancellation()
+        let confirmed = try await readAccounts(path).first(where: \.isActive)?.id
+        try Task.checkCancellation()
+        guard !mutationInFlight, ticket == revision, confirmed == accountID else { throw TailscaleError.busy }
+        if let pong = TailscaleCLI.decodePing(result.stdout) { return pong }
+        let lines = (result.stdout + "\n" + result.stderr).split(whereSeparator: \.isNewline)
+        if lines.contains(where: { $0 == "no reply" || ($0.hasPrefix("ping ") && $0.hasSuffix(" timed out")) }) {
+            return nil
+        }
+        throw result.exitCode == 0 ? TailscaleError.invalidResponse : TailscaleError.commandFailed
     }
 
     func perform(_ operation: TailscaleOperation) async throws {

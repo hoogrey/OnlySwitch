@@ -19,6 +19,12 @@ struct RadioSettingView: View {
             playbackSettings
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
+            let playback = store.favorites.playback
+            if playback.isPlaying || playback.stopDeadline != nil || playback.phase.canRetry {
+                RadioPlaybackDetails(playback: playback) { store.send(.favorites(.timer($0))) }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+            }
             RadioStationsView(store: store)
         }
         .background(.background)

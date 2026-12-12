@@ -2,6 +2,33 @@ import Darwin
 import Foundation
 
 extension HostedAudioPlayer {
+    func receiveHelperEvent(_ event: PlaybackHelperEvent) {
+        guard let eventID = event.playbackID else {
+            if event.isReady == true {
+                NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
+            }
+            return
+        }
+        guard eventID == playbackID, !expireRadioTimerIfNeeded() else { return }
+        radioPresentation.receive(event)
+        if let phase = event.phase, currentPlayerItem?.type == .Radio {
+            radioReconnect.receive(phase, id: eventID)
+            guard eventID == playbackID else { return }
+        }
+        let phaseChanged = updateRadioSession(from: event)
+        if let info = event.trackInfo {
+            currentPlayerItem?.trackInfo = info
+        }
+        if let spectrum = event.spectrum { RadioSpectrumHub.shared.publish(spectrum) }
+        let bufferingChanged = event.isBuffering.map { $0 != bufferring } ?? false
+        if let buffering = event.isBuffering { bufferring = buffering }
+        if event.hasFailed == true, currentPlayerItem?.type != .Radio {
+            currentPlayerItem?.isPlaying = false
+        } else if phaseChanged || bufferingChanged || event.isReady == true {
+            NotificationCenter.default.post(name: .ownPlaybackStateChanged, object: nil)
+        }
+    }
+
     /// Must run before SwiftUI/AppDelegate initialization in the helper process.
     static func runHelper() -> Never {
         let protocolFD = dup(STDOUT_FILENO)

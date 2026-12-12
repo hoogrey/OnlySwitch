@@ -23,6 +23,7 @@ extension RadioLibraryClient {
         preview: { RadioLibraryAdapter.shared.preview($0) },
         stopPreview: { RadioLibraryAdapter.shared.stopPreview() },
         retryPlayback: { RadioLibraryAdapter.shared.retryPlayback(sessionID: $0) },
+        setTimer: { RadioLibraryAdapter.shared.setTimer($0) },
         playbackStatus: { RadioLibraryAdapter.shared.playbackStatus() },
         playbackUpdates: {
             AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
@@ -66,6 +67,12 @@ final class RadioLibraryAdapter {
     private var context: NSManagedObjectContext { PersistenceController.shared.container.viewContext }
     private var player: RadioPlayerItemViewModel { RadioStationSwitch.shared.playerItem }
 
+    func setTimer(_ request: RadioTimerRequest) {
+        (PlayerManager.shared.player as? HostedAudioPlayer)?.setRadioTimer(request) { [weak self] in
+            self?.restoreWasPlaying = false
+        }
+    }
+
     func playbackStatus() -> RadioPlaybackStatus {
         guard let item = player.model else { return RadioPlaybackStatus() }
         let hosted = PlayerManager.shared.player as? HostedAudioPlayer
@@ -75,9 +82,13 @@ final class RadioLibraryAdapter {
             isPlaying: item.isPlaying,
             previewingStationID: previewingStationID,
             title: item.title,
-            streamInfo: item.isPlaying ? item.streamInfo : "",
+            streamInfo: item.isPlaying ? (session?.currentProgram ?? item.streamInfo) : "",
             phase: session?.phase ?? .idle,
-            sessionID: session?.id
+            sessionID: session?.id,
+            routeIndex: session?.routeIndex ?? 0,
+            bitrateKbps: item.isPlaying ? session?.audioInfo?.bitrateKbps : nil,
+            audioFormat: item.isPlaying ? session?.audioInfo?.format : nil,
+            stopDeadline: hosted?.radioTimer.deadline
         )
     }
 
@@ -93,7 +104,8 @@ final class RadioLibraryAdapter {
                 name: title,
                 streamURL: url,
                 favicon: station.favicon.flatMap(URL.init(string:)),
-                browserStationID: station.browserStationID
+                browserStationID: station.browserStationID,
+                backupURLs: station.backupURLs
             )
         }
     }
@@ -104,19 +116,22 @@ final class RadioLibraryAdapter {
         radio.id = UUID()
         radio.title = station.name
         radio.url = station.streamURL
+        radio.backupURLs = station.backupURLs
         radio.favicon = favicon?.absoluteString
         radio.browserStationID = browserStationID
         radio.timestamp = Date()
         try save()
-        return RadioFavorite(id: radio.id!, name: station.name, streamURL: station.streamURL, favicon: favicon, browserStationID: browserStationID)
+        return RadioFavorite(id: radio.id!, name: station.name, streamURL: station.streamURL, favicon: favicon, browserStationID: browserStationID, backupURLs: station.backupURLs)
     }
 
     func update(_ id: UUID, with station: RadioFavoriteDraft.Valid) throws {
         try PersistenceController.shared.requireStore()
         guard let radio = RadioStations.fetchRequest(by: id).first else { return }
         let urlChanged = radio.url != station.streamURL
+        let routesChanged = urlChanged || radio.backupURLs != station.backupURLs
         radio.title = station.name
         radio.url = station.streamURL
+        radio.backupURLs = station.backupURLs
         if urlChanged {
             // A different stream invalidates the logo and browser identity it came with.
             radio.favicon = nil
@@ -125,11 +140,12 @@ final class RadioLibraryAdapter {
         try save()
         guard previewingStationID == nil, player.id == id else { return }
         let wasPlaying = player.isPlaying
-        if urlChanged { player.isPlaying = false }
+        if routesChanged { player.isPlaying = false }
         player.model.artworkURL = radio.favicon.flatMap(URL.init(string:))
         player.title = station.name
         player.streamUrl = station.streamURL
-        if urlChanged, wasPlaying { player.isPlaying = true }
+        player.model.backupURLs = station.backupURLs
+        if routesChanged, wasPlaying { player.isPlaying = true }
         refreshSwitch()
     }
 
@@ -188,6 +204,7 @@ final class RadioLibraryAdapter {
         player.model.artworkURL = station.favicon
         player.title = station.name
         player.streamUrl = station.streamURL.absoluteString
+        player.model.backupURLs = []
         player.streamInfo = ""
         // A transient identity: next/previous and edits never match it to a saved station.
         player.id = UUID()
@@ -197,6 +214,8 @@ final class RadioLibraryAdapter {
 
     func stopPreview() {
         guard previewingStationID != nil else { return }
+        (PlayerManager.shared.player as? HostedAudioPlayer)?.expireRadioTimerIfNeeded()
+        if PlayerManager.shared.player.currentPlayerItem !== player { restoreWasPlaying = false }
         previewingStationID = nil
         player.isPlaying = false
         let restored = restoreStationID.flatMap { RadioStations.fetchRequest(by: $0).first } ?? RadioStations.fetchResult.first
@@ -218,13 +237,13 @@ final class RadioLibraryAdapter {
         guard await panel.response() == .OK, let url = panel.url else { return nil }
         let items = try JSONDecoder().decode([RadioItem].self, from: Data(contentsOf: url))
         let before = RadioStations.fetchResult.count
-        try RadioStations.restore(items.map { RadioStationBackup(title: $0.name, url: $0.url) })
+        try RadioStations.restore(items.map { RadioStationBackup(title: $0.name, url: $0.url, backupURLs: $0.backupURLs) })
         NotificationCenter.default.post(name: .changeSettings, object: nil)
         return RadioStations.fetchResult.count - before
     }
 
     func exportStations() async throws -> Bool {
-        let list = try favorites().map { RadioItem(name: $0.name, url: $0.streamURL) }
+        let list = try favorites().map { RadioItem(name: $0.name, url: $0.streamURL, backupURLs: $0.backupURLs) }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .withoutEscapingSlashes]
         let data = try encoder.encode(list)

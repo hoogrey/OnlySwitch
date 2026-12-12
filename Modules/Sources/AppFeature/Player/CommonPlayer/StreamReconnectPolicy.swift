@@ -32,4 +32,7 @@ struct StreamReconnectPolicy: Sendable, Equatable {
         attempt = 0
         helperRestarts = []
     }
+
+    /// A new route gets its own retry budget, but helper restart rate limiting spans routes.
+    mutating func resetAttempts() { attempt = 0 }
 }
