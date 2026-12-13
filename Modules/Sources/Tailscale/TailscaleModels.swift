@@ -152,7 +152,9 @@ public enum TailscaleStrings {
         "Tailscale Busy", "Tailscale Timed Out", "Tailscale Output Limit", "Tailscale Operation Failed",
         "Tailscale Devices", "Tailscale No Devices", "Tailscale Online", "Tailscale Offline", "Tailscale Unknown",
         "Tailscale Pin", "Tailscale Unpin", "Tailscale Copy IP", "Tailscale Check Connection", "Tailscale Direct",
-        "Tailscale Relayed", "Tailscale No Connection", "Tailscale Checking"
+        "Tailscale Relayed", "Tailscale No Connection", "Tailscale Checking",
+        "Tailscale Local IP", "Tailscale Stop Check", "Tailscale Copied", "Tailscale Minimum",
+        "Tailscale Average", "Tailscale Maximum", "Tailscale Latency"
     ]
 }
 #endif

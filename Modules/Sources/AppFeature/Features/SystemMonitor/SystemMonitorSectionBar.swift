@@ -19,6 +19,7 @@ enum SectionBar {
         case schedules
         case browser
         case radio
+        case tailscale
 
         /// Screenshots & Record keeps the host open unless the user opted into auto-close (issue #238).
         func allowsOutsideClickDismissal(screenshotsAutoClose: Bool) -> Bool {
@@ -45,6 +46,7 @@ enum SectionBar {
             case .schedules: "Schedules".localized()
             case .browser: "Browser".localized()
             case .radio: "Radio".localized()
+            case .tailscale: "Tailscale".localized()
             }
         }
 
@@ -64,6 +66,7 @@ enum SectionBar {
             case .schedules: "calendar.badge.clock"
             case .browser: "safari"
             case .radio: "radio"
+            case .tailscale: "network"
             }
         }
 
@@ -72,7 +75,7 @@ enum SectionBar {
             switch self {
             case .codexUsage: "openai_logo"
             case .claudeUsage: "claude_logo"
-            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser, .radio: nil
+            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser, .radio, .tailscale: nil
             }
         }
     }
@@ -91,6 +94,7 @@ enum SectionBar {
         schedules: Bool = false,
         browser: Bool = false,
         radio: Bool = false,
+        tailscale: Bool = false,
         order: [Section] = Section.manageable
     ) -> [Section] {
         let isVisible: [Section: Bool] = [
@@ -98,6 +102,7 @@ enum SectionBar {
             .codexUsage: codexUsage, .claudeUsage: claudeUsage, .aphrodite: aphrodite,
             .xcodeCleaner: xcodeCleaner, .appUninstaller: appUninstaller, .screenshots: screenshots,
             .brightness: brightness, .schedules: schedules, .browser: browser, .radio: radio,
+            .tailscale: tailscale,
         ]
         return [.controls] + order.filter { isVisible[$0] == true }
     }

@@ -35,7 +35,8 @@ Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungs
 ### Tailscale und Dock Preview
 
 - **Tailscale** nutzt den eingerichteten offiziellen Client auch beim Start aus der grafischen App im CLI-Modus. Der Verbindungsschalter und das Kopieren der lokalen IP bleiben verfügbar. Ab 3.10.0 zeigt „Einstellungen → Tailscale → Geräte“ die für das aktive Konto sichtbaren anderen Geräte und ihren Onlinestatus. Du kannst die Tailscale-IP kopieren oder Geräte oben anheften. Die Auswahl wird pro Konto auf diesem Mac gespeichert und ist von der Einstellungssicherung ausgeschlossen.
-- „Verbindung prüfen“ misst die Latenz und zeigt, ob die Antwort direkt oder über ein DERP-Relay kam. Bleibt eine Antwort aus, erscheint „Keine Verbindung“. Bei einem nicht erkannten Verbindungsweg erscheint „Unbekannt“. Anzeigen, Kopieren und Anheften schalten das VPN nicht um.
+- **Ab 3.10.1** sind die Tailscale-Einstellungen in Geräte, Konten und Netzwerkeinstellungen unterteilt. Ein Klick auf die IP dieses Macs oder eines anderen Geräts kopiert die Adresse. Die Geräteliste wird alle 10 Sekunden aktualisiert. Angeheftete Geräte stehen oben, innerhalb jeder Gruppe kommen Onlinegeräte zuerst. Im Tailscale-Tab der Menüleiste und von Only Control kannst du Geräte anzeigen und anheften, IP-Adressen kopieren und Verbindungen prüfen. Der Tab ist standardmäßig sichtbar. Unter „Einstellungen → Tabs“ kannst du ihn verschieben oder ausblenden. Die VPN-Verbindung bleibt bestehen.
+- „Verbindung prüfen“ testet ein Gerät etwa einmal pro Sekunde. Die Zeile zeigt den Verbindungsweg (direkt oder über ein DERP-Relay), den Latenzverlauf sowie Minimum, Mittelwert und Maximum der letzten 30 Messungen. Ausbleibende Antworten erscheinen als Lücken und zählen für die Statistik nicht mit. Beim manuellen Stoppen bleibt das letzte Ergebnis sichtbar. Beim Verlassen des Gerätetabs, beim Kontowechsel oder beim Trennen der Verbindung endet der Test ebenfalls.
 - **Dock Preview:** Fahre mit dem Zeiger über eine Dock-App, um deren Fenster anzusehen und auszuwählen; die Vorschaubreite ist einstellbar. Local verbessert die Fensterzuordnung über Spaces hinweg und verwirft transparente Aufnahmen. Die Verfügbarkeit hängt von Berechtigungen und Fensterzustand ab.
 
 ### Berechtigungen und Start
@@ -65,7 +66,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.10.0 (Build 338)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.10.1 (Build 341)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.

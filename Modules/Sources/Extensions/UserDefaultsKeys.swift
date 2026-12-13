@@ -89,6 +89,7 @@ public extension UserDefaults {
         public static let browserState = "browserStateKey"
         public static let showBrowserTab = "showBrowserTabKey"
         public static let showRadioTab = "showRadioTabKey"
+        public static let showTailscaleTab = "showTailscaleTabKey"
         // Tabs
         /// Comma-separated `SectionBar.Section` ids for the optional popover/Only Control tabs.
         public static let tabOrder = "tabOrderKey"
@@ -177,7 +178,7 @@ public extension UserDefaults {
             shortcutsDic,
             orderWeight, onlyControlOrderWeight, onlyControlLayout, onlyControlLayouts,
             soundMixerEnabled,
-            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, screenshotsAutoCloseWindow, showSchedulesTab, showBrowserTab, showRadioTab, browserState, tabOrder,
+            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, screenshotsAutoCloseWindow, showSchedulesTab, showBrowserTab, showRadioTab, showTailscaleTab, browserState, tabOrder,
             backNoisesEnable, backNoisesTrack, automaticallyStopPlayNoiseTime,
             autoStopKeepAwakeMode, autoStopKeepAwakeTime, autoStopKeepAwakeStartDate, autoStopKeepAwakeEndDate, autoStopKeepAwakeOnSleep, KeepAwakeKey,
             autoDimScreenTime, dimScreenPercent, syncExternalBrightness,

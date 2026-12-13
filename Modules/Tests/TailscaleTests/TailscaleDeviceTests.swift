@@ -22,10 +22,10 @@ struct TailscaleDeviceTests {
     @Test func probeUsesReadOnlyCommandsAndAcceptsRelayPongOnNonzeroExit() async throws {
         let daemon = DeviceDaemon()
         let coordinator = TailscaleCoordinator(candidates: [URL(fileURLWithPath: "/fixture")], exists: { _ in true }, run: { _, args, _, _ in await daemon.response(args) })
-        let result = try await coordinator.probe(accountID: "account", deviceID: "peer")
+        let result = try await coordinator.probe(accountID: "account", deviceID: "peer", expectedAddress: "100.1.2.3")
         #expect(result == .init(route: .relay, latency: "12ms"))
         let calls = await daemon.calls
-        #expect(calls.contains(["ping", "--c", "3", "--timeout", "2s", "100.1.2.3"]))
+        #expect(calls.contains(["ping", "--c", "1", "--timeout", "1s", "100.1.2.3"]))
         #expect(!calls.contains { ["up", "down", "set", "login", "logout"].contains($0.first ?? "") })
     }
     @Test func noResponseIsDifferentFromMalformedOutput() async throws {
@@ -38,20 +38,49 @@ struct TailscaleDeviceTests {
             })
         }
         let silent = coordinator(reply: "no reply")
-        let result = try await silent.probe(accountID: "account", deviceID: "peer")
+        let result = try await silent.probe(accountID: "account", deviceID: "peer", expectedAddress: "100.1.2.3")
         #expect(result == nil)
         let invalid = coordinator(reply: "unknown command")
         await #expect(throws: TailscaleError.commandFailed) {
-            try await invalid.probe(accountID: "account", deviceID: "peer")
+            try await invalid.probe(accountID: "account", deviceID: "peer", expectedAddress: "100.1.2.3")
         }
     }
 
     @Test func probeRejectsChangedAccountBeforeSendingPing() async throws {
         let daemon = DeviceDaemon()
         let coordinator = TailscaleCoordinator(candidates: [URL(fileURLWithPath: "/fixture")], exists: { _ in true }, run: { _, args, _, _ in await daemon.response(args) })
-        await #expect(throws: TailscaleError.invalidAccount) { try await coordinator.probe(accountID: "other", deviceID: "peer") }
+        await #expect(throws: TailscaleError.invalidAccount) { try await coordinator.probe(accountID: "other", deviceID: "peer", expectedAddress: "100.1.2.3") }
         #expect(!(await daemon.calls).contains { $0.first == "ping" })
     }
+    @Test func changedPeerAddressIsNeverProbedUnderTheOldLabel() async {
+        let daemon = DeviceDaemon()
+        let coordinator = TailscaleCoordinator(candidates: [URL(fileURLWithPath: "/fixture")], exists: { _ in true },
+                                               run: { _, args, _, _ in await daemon.response(args) })
+        await #expect(throws: TailscaleError.invalidResponse) {
+            try await coordinator.probe(accountID: "account", deviceID: "peer", expectedAddress: "100.1.2.4")
+        }
+        #expect(!(await daemon.calls).contains { $0.first == "ping" })
+    }
+
+    @Test func historyConvertsUnitsAndKeepsTimeoutGapsOutOfStatistics() {
+        let date = Date(timeIntervalSince1970: 123)
+        var history = TailscaleProbeHistory(updatedAt: date)
+        for latency in ["1s", "5ms", "500µs", "250us", "250000ns"] {
+            history.record(.init(route: .direct, latency: latency), at: date)
+        }
+        history.record(nil, at: date.addingTimeInterval(1))
+        #expect(history.samples == [1_000, 5, 0.5, 0.25, 0.25, nil])
+        #expect(history.minimum == 0.25)
+        #expect(history.maximum == 1_000)
+        #expect(history.average == 201.2)
+        #expect(history.updatedAt == date.addingTimeInterval(1))
+        for _ in 0..<30 { history.record(nil, at: date) }
+        #expect(history.samples.count == 30)
+        #expect(history.minimum == nil)
+        #expect(history.maximum == nil)
+        #expect(history.average == nil)
+    }
+
     @Test func rejectsMissingAndDuplicateStableIDs() throws {
         let json = #"{"BackendState":"Running","Peer":{"a":{"ID":"same"},"b":{"ID":"same"}}}"#
         #expect(throws: TailscaleError.invalidResponse) { try TailscaleCLI.decodeDevices(Data(json.utf8)) }
@@ -65,7 +94,7 @@ private actor DeviceDaemon {
         case ["status", "--json", "--peers=false"]: return .init(exitCode: 0, stdout: #"{"BackendState":"Running"}"#)
         case ["status", "--json"]: return .init(exitCode: 0, stdout: #"{"BackendState":"Running","Peer":{"key":{"ID":"peer","TailscaleIPs":["100.1.2.3"]}}}"#)
         case ["switch", "--list", "--json"]: return .init(exitCode: 0, stdout: #"[{"id":"account","tailnet":"example","account":"a@example.com","selected":true}]"#)
-        case ["ping", "--c", "3", "--timeout", "2s", "100.1.2.3"]: return .init(exitCode: 1, stdout: "pong from peer (100.1.2.3) via DERP(sfo) in 12ms")
+        case ["ping", "--c", "1", "--timeout", "1s", "100.1.2.3"]: return .init(exitCode: 1, stdout: "pong from peer (100.1.2.3) via DERP(sfo) in 12ms")
         default: return .init(exitCode: 1)
         }
     }

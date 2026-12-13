@@ -62,6 +62,7 @@ struct OnlySwitchListView: View {
     @AppStorage(UserDefaults.Key.displayBrightnessEnabled) private var displayBrightnessEnabled = true
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
+    @AppStorage(UserDefaults.Key.showTailscaleTab) private var showTailscaleTab = true
     @AppStorage(UserDefaults.Key.showRadioTab) private var showRadioTab = true
     @AppStorage(UserDefaults.Key.radioEnable) private var radioEnabledData = Data()
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
@@ -149,6 +150,11 @@ struct OnlySwitchListView: View {
                             .padding(.vertical, 6)
                             .environment(\.locale, Locale(identifier: languageManager.currentLang))
                             .id(languageManager.currentLang)
+                        case .tailscale:
+                            if isPopoverVisible && switchVM.currentAppearance != SwitchListAppearance.onlyControl.rawValue {
+                                TailscalePanelContainer(compact: true)
+                                    .id(languageManager.currentLang)
+                            }
                         case .radio:
                             RadioControlsTabView(store: SettingsVM.shared.radioStationsStore)
                                 .id(languageManager.currentLang)
@@ -315,6 +321,7 @@ struct OnlySwitchListView: View {
             schedules: showSchedulesTab,
             browser: showBrowserTab,
             radio: showRadioTab && ((try? JSONDecoder().decode(Bool.self, from: radioEnabledData)) ?? true),
+            tailscale: showTailscaleTab,
             order: SectionBar.manageableOrder(from: tabOrder)
         )
     }

@@ -51,21 +51,23 @@ actor TailscaleCoordinator {
         return .init(accounts: finalAccounts, connection: connection, preferences: preferences, preferencesAvailable: !preferences.isEmpty, devices: devices, devicesAvailable: devicesAvailable)
     }
 
-    func probe(accountID: String, deviceID: String) async throws -> TailscaleProbe? {
+    func probe(accountID: String, deviceID: String, expectedAddress: String) async throws -> TailscaleProbe? {
         guard !mutationInFlight else { throw TailscaleError.busy }
         let ticket = revision
         let path = try await resolveExecutable()
-        guard try await readAccounts(path).first(where: \.isActive)?.id == accountID,
-              try await readConnection(path).status == .running else { throw TailscaleError.invalidAccount }
+        guard try await readAccounts(path).first(where: \.isActive)?.id == accountID else { throw TailscaleError.invalidAccount }
         let status = try await run(path, ["status", "--json"], .seconds(15), { _ in })
         guard status.exitCode == 0 else { throw TailscaleError.unavailable }
-        let devices = try TailscaleCLI.decodeDevices(Data(status.stdout.utf8))
-        guard let address = devices.first(where: { $0.id == deviceID })?.ipAddress else { throw TailscaleError.invalidResponse }
+        let data = Data(status.stdout.utf8)
+        guard try TailscaleCLI.decodeStatus(data).status == .running else { throw TailscaleError.unavailable }
+        let devices = try TailscaleCLI.decodeDevices(data)
+        guard let address = devices.first(where: { $0.id == deviceID })?.ipAddress,
+              address == expectedAddress else { throw TailscaleError.invalidResponse }
         try Task.checkCancellation()
         let active = try await readAccounts(path).first(where: \.isActive)?.id
         try Task.checkCancellation()
         guard !mutationInFlight, ticket == revision, active == accountID else { throw TailscaleError.busy }
-        let result = try await run(path, ["ping", "--c", "3", "--timeout", "2s", address], .seconds(10), { _ in })
+        let result = try await run(path, ["ping", "--c", "1", "--timeout", "1s", address], .seconds(5), { _ in })
         try Task.checkCancellation()
         let confirmed = try await readAccounts(path).first(where: \.isActive)?.id
         try Task.checkCancellation()

@@ -35,7 +35,8 @@ During playback, the panel shows the active stream, connection status, measured 
 ### Tailscale and Dock Preview
 
 - **Tailscale** uses the configured official client in CLI mode, including when launched from the graphical app. The connection switch and local IP copy action remain available. In 3.10.0, Settings → Tailscale → Devices lists other devices visible to the active account and their online status. Copy a peer’s Tailscale IP or pin it to the top. Pins stay on this Mac, separate for each account and excluded from settings backups.
-- Select **Check Connection** to measure latency and see whether a reply came directly or via a DERP relay. No reply appears as “No connection”. An unrecognized path appears as “Unknown”. Viewing, copying and pinning never toggle the VPN.
+- **3.10.1** organizes Tailscale settings into Devices, Accounts and Network Settings. Click a local or peer IP to copy it. Devices refreshes every 10 seconds, with pinned devices first and online devices first within each group. The Tailscale tab in the menu bar and Only Control also lets you view devices, copy IPs, pin devices and check connections. It is visible by default. Hide or reorder it in Settings → Tabs without disconnecting the VPN.
+- Select **Check Connection** to sample one device about once a second. The row shows the direct or DERP relay path, a latency graph and the minimum, average and maximum over the last 30 samples. Missing replies appear as gaps and are excluded from the statistics. Stop the check to keep the latest result. Leaving Devices, switching accounts or disconnecting also stops sampling.
 - **Dock Preview:** hover over a Dock app to view and select its windows, with an adjustable preview width. Local improves window matching across Spaces and rejects transparent captures. Availability depends on permissions and window state.
 
 ### Permissions and startup
@@ -65,7 +66,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.10.0 (Build 338)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.10.1 (Build 341)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.

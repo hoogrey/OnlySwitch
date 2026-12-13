@@ -8,8 +8,8 @@ public struct TailscaleClient: Sendable {
     public func settingsSnapshot() async throws -> TailscaleSnapshot {
         try await (readSettings ?? snapshot)()
     }
-    public var probe: @Sendable (String, String) async throws -> TailscaleProbe?
-    public var copyAddress: @MainActor @Sendable (String) -> Void
+    public var probe: @Sendable (String, String, String) async throws -> TailscaleProbe?
+    public var copyAddress: @MainActor @Sendable (String) -> Bool
     public var loadPins: @Sendable (String) -> Set<String>
     public var savePins: @Sendable (String, Set<String>) -> Void
     public var perform: @Sendable (TailscaleOperation) async throws -> Void
@@ -20,8 +20,8 @@ public struct TailscaleClient: Sendable {
         snapshot: @escaping @Sendable () async throws -> TailscaleSnapshot,
         perform: @escaping @Sendable (TailscaleOperation) async throws -> Void,
         settingsSnapshot: (@Sendable () async throws -> TailscaleSnapshot)? = nil,
-        probe: @escaping @Sendable (String, String) async throws -> TailscaleProbe? = { _, _ in nil },
-        copyAddress: @escaping @MainActor @Sendable (String) -> Void = { _ in },
+        probe: @escaping @Sendable (String, String, String) async throws -> TailscaleProbe? = { _, _, _ in nil },
+        copyAddress: @escaping @MainActor @Sendable (String) -> Bool = { _ in false },
         loadPins: @escaping @Sendable (String) -> Set<String> = { _ in [] },
         savePins: @escaping @Sendable (String, Set<String>) -> Void = { _, _ in },
         waitForIdle: @escaping @Sendable () async -> Void = {},
@@ -49,10 +49,10 @@ extension TailscaleClient: DependencyKey {
             snapshot: { try await coordinator.snapshot() },
             perform: { try await coordinator.perform($0) },
             settingsSnapshot: { try await coordinator.snapshot(includeDevices: true) },
-            probe: { try await coordinator.probe(accountID: $0, deviceID: $1) },
+            probe: { try await coordinator.probe(accountID: $0, deviceID: $1, expectedAddress: $2) },
             copyAddress: { address in
                 NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(address, forType: .string)
+                return NSPasteboard.general.setString(address, forType: .string)
             }, loadPins: { account in
                 let values = UserDefaults.standard.dictionary(forKey: pinsKey) as? [String: [String]] ?? [:]
                 return Set(values[account] ?? [])

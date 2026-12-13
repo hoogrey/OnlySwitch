@@ -6,9 +6,9 @@ package_dir=$(mktemp -d "${TMPDIR:-/tmp}/onlyswitch-tailscale-tests.XXXXXXXX")
 trap 'rm -r -- "$package_dir"' EXIT
 
 mkdir -p "$package_dir/Sources/Tailscale" "$package_dir/Tests/TailscaleTests"
-cp "$repo/Modules/Sources/Tailscale/"Tailscale{Models,CLI,Coordinator,CommandRunner}.swift \
+cp "$repo/Modules/Sources/Tailscale/"Tailscale{Models,CLI,Coordinator,CommandRunner,Devices,ProbeHistory}.swift \
   "$package_dir/Sources/Tailscale/"
-cp "$repo/Modules/Tests/TailscaleTests/"Tailscale{TestFixtures,CLITests,CoordinatorTests,CommandRunnerTests}.swift \
+cp "$repo/Modules/Tests/TailscaleTests/"Tailscale{TestFixtures,CLITests,CoordinatorTests,CommandRunnerTests,DeviceTests}.swift \
   "$package_dir/Tests/TailscaleTests/"
 
 cat > "$package_dir/Package.swift" <<'SWIFT'

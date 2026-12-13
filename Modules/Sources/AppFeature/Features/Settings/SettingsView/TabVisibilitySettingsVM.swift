@@ -74,6 +74,7 @@ extension SectionBar.Section {
         case .schedules: UserDefaults.Key.showSchedulesTab
         case .browser: UserDefaults.Key.showBrowserTab
         case .radio: UserDefaults.Key.showRadioTab
+        case .tailscale: UserDefaults.Key.showTailscaleTab
         case .controls, .authenticator, .soundMixer: nil
         }
     }

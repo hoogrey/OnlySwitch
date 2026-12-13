@@ -13,7 +13,7 @@ struct TabVisibilitySettingsTests {
     @Test func everyOptionalTabIsManageableAndControlsIsNot() {
         #expect(SectionBar.Section.manageable == SectionBar.Section.allCases.filter { $0 != .controls })
         #expect(!SectionBar.Section.manageable.contains(.controls))
-        #expect(SectionBar.Section.manageable.count == 13)
+        #expect(SectionBar.Section.manageable.count == 14)
     }
 
     @Test func tabsBackedByDefaultsUseTheExistingSharedKeys() {
@@ -27,6 +27,7 @@ struct TabVisibilitySettingsTests {
         #expect(SectionBar.Section.screenshots.visibilityDefaultsKey == UserDefaults.Key.showScreenshotsTab)
         #expect(SectionBar.Section.schedules.visibilityDefaultsKey == UserDefaults.Key.showSchedulesTab)
         #expect(SectionBar.Section.browser.visibilityDefaultsKey == UserDefaults.Key.showBrowserTab)
+        #expect(SectionBar.Section.tailscale.visibilityDefaultsKey == UserDefaults.Key.showTailscaleTab)
         #expect(SectionBar.Section.radio.visibilityDefaultsKey == UserDefaults.Key.showRadioTab)
         #expect(SectionBar.Section.authenticator.visibilityDefaultsKey == nil)
         #expect(SectionBar.Section.soundMixer.visibilityDefaultsKey == nil)
@@ -201,7 +202,7 @@ struct TabVisibilitySettingsTests {
         #expect(stored.filter { $0 != .brightness } == viewModel.sections)
     }
 
-    @Test(arguments: [SectionBar.Section.brightness, .radio])
+    @Test(arguments: [SectionBar.Section.brightness, .radio, .tailscale])
     func hidingTheSelectedTabReturnsOnlyControlToControls(_ section: SectionBar.Section) async {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: section)) {
             OnlyControlReducer()
@@ -210,6 +211,34 @@ struct TabVisibilitySettingsTests {
             $0.selectedSection = .controls
             $0.availableSections = [.controls]
         }
+    }
+
+    @Test func tailscaleVisibilityAndOrderAreIndependentOfTheConnectionSwitch() throws {
+        let suite = "TailscaleTabTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = TabVisibilityClient.defaults(defaults,
+            authenticatorEnabled: { false }, setAuthenticatorEnabled: { _ in },
+            soundMixerEnabled: { false }, setSoundMixerEnabled: { _ in })
+        let previous = Array(SectionBar.Section.manageable.filter { $0 != .tailscale }.reversed())
+        defaults.set(SectionBar.storedOrder(previous), forKey: UserDefaults.Key.tabOrder)
+        #expect(client.order() == previous + [.tailscale])
+        #expect(client.isVisible(.tailscale))
+        #expect(UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.showTailscaleTab))
+        #expect(!UserDefaults.Key.exportableKeys.contains("TailscalePinnedDeviceIDs"))
+        let model = TabVisibilitySettingsVM(client: client, notificationCenter: NotificationCenter(),
+                                            isDisplayBrightnessEnabled: { true })
+        model.move(.tailscale, onto: .radio)
+        func visible() -> [SectionBar.Section] {
+            SectionBar.sections(authenticator: false, soundMixer: false, systemMonitor: false, codexUsage: false,
+                                radio: true, tailscale: client.isVisible(.tailscale), order: client.order())
+        }
+        #expect(visible() == [.controls, .tailscale, .radio])
+        model.setVisible(false, for: .tailscale)
+        #expect(visible() == [.controls, .radio])
+        #expect(SwitchType.offeredCases.contains(.tailscale))
+        model.setVisible(true, for: .tailscale)
+        #expect(visible() == [.controls, .tailscale, .radio])
     }
 
     @Test func schedulesTabUsesSharedVisibilityAndDefaultsToVisible() throws {
@@ -229,11 +258,11 @@ struct TabVisibilitySettingsTests {
             systemMonitor: false, codexUsage: false, schedules: client.isVisible(.schedules)) == [.controls, .schedules])
     }
 
-    @Test func schedulesBrowserAndRadioFollowTheEarlierTabs() {
+    @Test func newTabsFollowTheEarlierTabs() {
         let all = SectionBar.sections(authenticator: true, soundMixer: true, systemMonitor: true, codexUsage: true,
             claudeUsage: true, aphrodite: true, xcodeCleaner: true, appUninstaller: true, screenshots: true,
-            brightness: true, schedules: true, browser: true, radio: true)
-        #expect(all.suffix(3) == [.schedules, .browser, .radio])
+            brightness: true, schedules: true, browser: true, radio: true, tailscale: true)
+        #expect(all.suffix(4) == [.schedules, .browser, .radio, .tailscale])
         #expect(all.count == SectionBar.Section.allCases.count)
         #expect(SectionBar.Section.browser.symbolName == "safari")
         #expect(SectionBar.Section.browser.assetName == nil)
@@ -257,7 +286,7 @@ struct TabVisibilitySettingsTests {
         let order = SectionBar.manageableOrder(from: "schedules,controls,unknown,brightness,schedules")
         #expect(order.prefix(2) == [.schedules, .brightness])
         #expect(order.count == SectionBar.Section.manageable.count)
-        #expect(order.last == .radio)
+        #expect(order.last == .tailscale)
         #expect(Set(order) == Set(SectionBar.Section.manageable))
         #expect(Array(order.dropFirst(2)) == SectionBar.Section.manageable.filter { $0 != .schedules && $0 != .brightness })
         #expect(SectionBar.manageableOrder(from: SectionBar.storedOrder(order)) == order)

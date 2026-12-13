@@ -6,40 +6,70 @@ import SwiftUI
 
 public struct TailscaleSettingsView: View {
     @Bindable private var store: StoreOf<TailscaleFeature>
+    @State private var windowIsOpen = false
     public init(store: StoreOf<TailscaleFeature>) { self.store = store }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                header
-                Text("Tailscale Account Notice".localized()).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                if let error = store.error { errorCard(error) }
-                if store.mutation?.isAuthorization == true { authorizationProgress }
-                if let snapshot = store.snapshot {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: 0) {
-                            accounts(snapshot).frame(width: 220)
-                            Divider().padding(.horizontal, 20)
-                            accountDetails.frame(minWidth: 270, maxWidth: .infinity)
+        VStack(spacing: 0) {
+            header
+            Divider()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    if let error = store.error { errorCard(error) }
+                    if store.mutation?.isAuthorization == true { authorizationProgress }
+                    switch store.tab {
+                    case .devices:
+                        if let snapshot = store.snapshot {
+                            TailscaleDeviceListView(store: store, snapshot: snapshot, compact: false) {
+                                store.send(.tabChanged(.accounts))
+                            }.padding(20).modifier(TailscaleSurface())
                         }
-                        VStack(alignment: .leading, spacing: 20) {
-                            accounts(snapshot)
-                            Divider()
-                            accountDetails
+                        else if store.isLoading { ProgressView().frame(maxWidth: .infinity).padding(30) }
+                        else {
+                            Text("Tailscale No Accounts".localized()).foregroundStyle(.secondary)
+                            Button("Tailscale Accounts".localized()) { store.send(.tabChanged(.accounts)) }
                         }
-                    }.padding(20).modifier(TailscaleSurface())
-                    if store.selectedAccount?.isActive == true { devices(snapshot) }
-                    preferences(snapshot)
-                } else if store.isLoading {
-                    ProgressView().frame(maxWidth: .infinity).padding(30)
-                }
-                appSettings
-            }.padding(24).frame(maxWidth: 1000, alignment: .leading).frame(maxWidth: .infinity)
+                    case .accounts:
+                        Text("Tailscale Account Notice".localized()).font(.callout).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let snapshot = store.snapshot {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(alignment: .top, spacing: 0) {
+                                    accounts(snapshot).frame(width: 220)
+                                    Divider().padding(.horizontal, 20)
+                                    accountDetails.frame(minWidth: 270, maxWidth: .infinity)
+                                }
+                                VStack(alignment: .leading, spacing: 20) {
+                                    accounts(snapshot)
+                                    Divider()
+                                    accountDetails
+                                }
+                            }.padding(20).modifier(TailscaleSurface())
+                        } else if store.isLoading {
+                            ProgressView().frame(maxWidth: .infinity).padding(30)
+                        } else {
+                            addAccountButton.disabled(store.isBusy)
+                        }
+                    case .network:
+                        if let snapshot = store.snapshot { preferences(snapshot) }
+                        appSettings
+                    }
+                }.padding(24).frame(maxWidth: 1000, alignment: .leading).frame(maxWidth: .infinity)
+            }
         }
         .background(.background)
-        .onAppear { store.send(.appeared) }
+        .background(TailscaleWindowObserver { windowIsOpen = $0 }.frame(width: 0, height: 0))
+        .onChange(of: windowIsOpen) { _, isOpen in
+            store.send(isOpen ? .appeared : .disappeared)
+        }
+        .onAppear { if windowIsOpen { store.send(.appeared) } }
         .onDisappear { store.send(.disappeared) }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in store.send(.appeared) }
+        .task(id: windowIsOpen) {
+            if windowIsOpen { await store.send(.monitorDevices).finish() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if windowIsOpen { store.send(.appeared) }
+        }
         .confirmationDialog("Tailscale Logout Confirmation".localized(), isPresented: Binding(get: { store.logoutConfirmation }, set: { if !$0 { store.send(.dismissLogout) } })) {
             Button("Tailscale Log Out".localized(), role: .destructive) { store.send(.confirmLogout) }
             Button("Tailscale Cancel".localized(), role: .cancel) { store.send(.dismissLogout) }
@@ -47,13 +77,21 @@ public struct TailscaleSettingsView: View {
     }
 
     private var header: some View {
-        HStack {
-            Label("Tailscale".localized(), systemImage: "network").font(.title2.bold())
-            Spacer()
-            if store.isBusy { ProgressView().controlSize(.small) }
-            Button { store.send(.refresh) } label: { Label("Tailscale Refresh".localized(), systemImage: "arrow.clockwise") }
-                .disabled(store.isBusy)
-        }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Tailscale".localized(), systemImage: "network").font(.title2.bold())
+                Spacer()
+                if store.isBusy { ProgressView().controlSize(.small) }
+                Button { store.send(.refresh) } label: { Label("Tailscale Refresh".localized(), systemImage: "arrow.clockwise") }
+                    .disabled(store.isBusy)
+            }
+            TailscaleConnectionView(store: store)
+            Picker("Tailscale".localized(), selection: Binding(get: { store.tab }, set: { store.send(.tabChanged($0)) })) {
+                Text("Tailscale Devices".localized()).tag(TailscaleFeature.Tab.devices)
+                Text("Tailscale Accounts".localized()).tag(TailscaleFeature.Tab.accounts)
+                Text("Tailscale Network Settings".localized()).tag(TailscaleFeature.Tab.network)
+            }.pickerStyle(.segmented).labelsHidden()
+        }.padding(.horizontal, 24).padding(.vertical, 14)
     }
 
     private func accounts(_ snapshot: TailscaleSnapshot) -> some View {
@@ -109,7 +147,7 @@ public struct TailscaleSettingsView: View {
                     if account.isActive, let connection = store.snapshot?.connection {
                         GridRow {
                             Text("Tailscale Status".localized()).foregroundStyle(.secondary)
-                            Label(connection.status.localizationKey.localized(), systemImage: connection.status == .running ? "checkmark.circle.fill" : "circle")
+                            Label(store.displayedStatus.localizationKey.localized(), systemImage: store.displayedStatus == .running ? "checkmark.circle.fill" : "circle")
                         }
                         GridRow {
                             Text("Tailscale Expiry".localized()).foregroundStyle(.secondary)
@@ -119,8 +157,6 @@ public struct TailscaleSettingsView: View {
                     }
                 }.font(.callout)
                 if account.isActive {
-                    Toggle("Tailscale Connection".localized(), isOn: Binding(get: { store.snapshot?.connection.status == .running }, set: { store.send(.connectChanged($0)) }))
-                        .toggleStyle(.switch).disabled(store.isBusy)
                     HStack {
                         Button("Tailscale Log Out".localized(), role: .destructive) { store.send(.logout) }
                         Button("Tailscale Renew".localized()) { store.send(.renew) }
@@ -143,55 +179,6 @@ public struct TailscaleSettingsView: View {
     private func avatar(_ name: String, size: CGFloat) -> some View {
         Text(String(name.prefix(1)).uppercased()).font(.system(size: size * 0.45, weight: .medium))
             .foregroundStyle(.white).frame(width: size, height: size).background(.indigo, in: .circle).accessibilityHidden(true)
-    }
-
-    private func devices(_ snapshot: TailscaleSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Tailscale Devices".localized()).font(.headline)
-            if snapshot.connection.status != .running {
-                Text(snapshot.connection.status.localizationKey.localized()).foregroundStyle(.secondary)
-            } else if !snapshot.devicesAvailable {
-                Text("Tailscale Client Unavailable".localized()).foregroundStyle(.secondary)
-            } else if snapshot.devices.isEmpty {
-                Text("Tailscale No Devices".localized()).foregroundStyle(.secondary)
-            } else {
-                ForEach(store.sortedDevices) { device in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(device.name).font(.subheadline.weight(.medium)).lineLimit(1).privacySensitive()
-                                Text((device.online == true ? "Tailscale Online" : device.online == false ? "Tailscale Offline" : "Tailscale Unknown").localized())
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button { store.send(.togglePin(device.id)) } label: {
-                                Image(systemName: store.pinnedDeviceIDs.contains(device.id) ? "pin.fill" : "pin")
-                            }.help((store.pinnedDeviceIDs.contains(device.id) ? "Tailscale Unpin" : "Tailscale Pin").localized())
-                                .accessibilityLabel((store.pinnedDeviceIDs.contains(device.id) ? "Tailscale Unpin" : "Tailscale Pin").localized()).disabled(store.isBusy)
-                            if device.ipAddress != nil {
-                                Button { store.send(.copyDeviceAddress(device.id)) } label: { Image(systemName: "doc.on.doc") }
-                                    .help("Tailscale Copy IP".localized()).accessibilityLabel("Tailscale Copy IP".localized()).disabled(store.isBusy)
-                                Button { store.send(.probeDevice(device.id)) } label: { Image(systemName: "waveform.path") }
-                                    .help("Tailscale Check Connection".localized()).accessibilityLabel("Tailscale Check Connection".localized())
-                                    .disabled(store.isBusy || store.probingDeviceID != nil)
-                            }
-                        }
-                        if store.probingDeviceID == device.id {
-                            Text("Tailscale Checking".localized()).font(.caption).foregroundStyle(.secondary)
-                        } else if let result = store.probeResults[device.id] {
-                            switch result {
-                            case .failed(let error):
-                                Text(error.localizationKey.localized()).font(.caption).foregroundStyle(.secondary)
-                            case .noConnection: Text("Tailscale No Connection".localized()).font(.caption).foregroundStyle(.secondary)
-                            case .connected(let probe):
-                                Text("\(probe.route.localizationKey.localized()) · \(probe.latency)")
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    }.padding(.vertical, 4)
-                }
-            }
-        }.padding(20).frame(maxWidth: .infinity, alignment: .leading).modifier(TailscaleSurface())
     }
 
     private func preferences(_ snapshot: TailscaleSnapshot) -> some View {

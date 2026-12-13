@@ -46,6 +46,7 @@ struct OnlyControlView: View {
     @AppStorage(UserDefaults.Key.displayBrightnessEnabled) private var displayBrightnessEnabled = true
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
+    @AppStorage(UserDefaults.Key.showTailscaleTab) private var showTailscaleTab = true
     @AppStorage(UserDefaults.Key.showRadioTab) private var showRadioTab = true
     @AppStorage(UserDefaults.Key.radioEnable) private var radioEnabledData = Data()
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
@@ -166,6 +167,11 @@ struct OnlyControlView: View {
                 .padding(.vertical, 12)
                 .environment(\.locale, Locale(identifier: languageManager.currentLang))
                 .id(languageManager.currentLang)
+            case .tailscale:
+                if store.isWindowVisible {
+                    TailscalePanelContainer(compact: false)
+                        .id(languageManager.currentLang)
+                }
             case .radio:
                 RadioControlsTabView(store: SettingsVM.shared.radioStationsStore)
                     .id(languageManager.currentLang)
@@ -281,6 +287,7 @@ struct OnlyControlView: View {
             schedules: showSchedulesTab,
             browser: showBrowserTab,
             radio: showRadioTab && ((try? JSONDecoder().decode(Bool.self, from: radioEnabledData)) ?? true),
+            tailscale: showTailscaleTab,
             order: SectionBar.manageableOrder(from: tabOrder)
         )
     }
