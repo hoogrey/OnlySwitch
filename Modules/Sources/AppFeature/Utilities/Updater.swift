@@ -31,13 +31,12 @@ enum UpdateProbeResult: Equatable, Sendable {
     case failed
 }
 
-/// Routes official builds through Sparkle and Local builds through GitHub Releases.
-/// Sparkle compares build numbers; Local compares numeric marketing versions.
+/// Only personal ad-hoc builds use the browser-only GitHub release checker.
 @MainActor
 final class Updater {
-    static let shared = Updater(configuration: .current)
+    static let shared = Updater(route: .current)
 
-    private let delegate = UpdaterDelegate()
+    private let delegate: UpdaterDelegate
     private let localCheck: (@Sendable () async -> UpdateProbeResult)?
     private let localPresenter: (@MainActor (UpdateProbeResult) -> Void)?
     private var localAlertVisible = false
@@ -52,24 +51,51 @@ final class Updater {
     /// Safety net in case Sparkle never reports the end of a probe.
     private static let probeTimeout: Duration = .seconds(60)
 
-    init(configuration: AppBuildConfiguration, localCheck: (@Sendable () async -> UpdateProbeResult)? = nil,
+    init(route: LocalUpdatePolicy, localCheck: (@Sendable () async -> UpdateProbeResult)? = nil,
          localPresenter: (@MainActor (UpdateProbeResult) -> Void)? = nil) {
         self.localPresenter = localPresenter
-        @Dependency(\.localReleaseClient) var client
-        let releaseClient = client
-        self.localCheck = configuration.isLocal ? (localCheck ?? { await releaseClient.check() }) : nil
-        guard !configuration.isLocal else {
+        let signed = route == .signed
+        delegate = UpdaterDelegate(signedLocal: signed)
+        if route == .manual {
+            @Dependency(\.localReleaseClient) var client
+            let releaseClient = client
+            self.localCheck = localCheck ?? { await releaseClient.check() }
+        } else {
+            self.localCheck = nil
+        }
+        guard signed || route == .official else {
             updaterController = nil
             return
         }
-        updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
+        let controller = SPUStandardUpdaterController(
+            startingUpdater: !signed,
             updaterDelegate: delegate,
             userDriverDelegate: nil
         )
+        if signed {
+            // Disable even a persisted Sparkle scheduler preference before startup.
+            controller.updater.automaticallyChecksForUpdates = false
+            do {
+                try controller.updater.start()
+            } catch {
+                Logger.app.error("Failed to start the Local updater")
+                updaterController = nil
+                return
+            }
+        }
+        updaterController = controller
+        delegate.retryManual = { [weak self] in self?.showUpdateWindow() }
         delegate.onProbeFinished = { [weak self] result in
             self?.finishProbe(with: result)
         }
+    }
+
+    func checkSignedLocalInBackground() {
+        guard delegate.signedLocal, let updater = updaterController?.updater,
+              updater.canCheckForUpdates, !updater.sessionInProgress else { return }
+        delegate.backgroundPending = true
+        LocalUpdateState.shared.recordCheck(at: Date())
+        updater.checkForUpdatesInBackground()
     }
 
     /// Starts an interactive update check.
@@ -86,7 +112,17 @@ final class Updater {
             }
             return
         }
-        guard let updaterController else { return }
+        guard let updaterController else {
+            presentLocalResult(.failed)
+            return
+        }
+        if delegate.backgroundPending {
+            delegate.manualPending = true
+            return
+        }
+        if delegate.signedLocal && !updaterController.updater.sessionInProgress {
+            LocalUpdateState.shared.recordCheck(at: Date())
+        }
         // Sparkle ignores `checkForUpdates` while a probe session runs; show it once the probe ends.
         guard probeContinuations.isEmpty else {
             showWindowAfterProbe = true
@@ -206,6 +242,57 @@ final class Updater {
 
 @MainActor
 private final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
+    let signedLocal: Bool
+    var backgroundPending = false
+    var manualPending = false
+    var retryManual: (() -> Void)?
+    private let reminders = UpdateReminders(defaults: .standard, policy: UpdateReminderPolicy())
+    private var archive: LocalUpdateArchive?
+
+    init(signedLocal: Bool) {
+        self.signedLocal = signedLocal
+    }
+
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        signedLocal ? LocalUpdatePolicy.feed : nil
+    }
+
+    func updater(_ updater: SPUUpdater, shouldProceedWithUpdate item: SUAppcastItem,
+                 updateCheck: SPUUpdateCheck) throws {
+        guard signedLocal else { return }
+        guard let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String,
+              let validated = LocalUpdateArchive.validated(item, installed: build) else {
+            throw NSError(domain: SUSparkleErrorDomain, code: Int(SUError.appcastParseError.rawValue),
+                          userInfo: [NSLocalizedDescriptionKey: "Update Check Failed".localized()])
+        }
+        if updateCheck == .updatesInBackground {
+            guard !manualPending, PreferencesObserver.shared.preferences.checkUpdateOnLaunch,
+                  reminders.claim(build: item.versionString, at: Date()) else { throw CancellationError() }
+            LocalUpdateState.shared.prefetch(validated)
+        }
+        archive = validated
+        backgroundPending = false
+    }
+
+    func updater(_ updater: SPUUpdater, userDidMake choice: SPUUserUpdateChoice,
+                 forUpdate item: SUAppcastItem, state: SPUUserUpdateState) {
+        guard signedLocal else { return }
+        if choice == .skip { LocalUpdateState.shared.cancelDownload() }
+        if choice == .dismiss {
+            // A manual “Remind Me Later” must also defer the next automatic prompt.
+            reminders.record(build: item.versionString, at: Date())
+        }
+    }
+
+    func updater(_ updater: SPUUpdater, willDownloadUpdate item: SUAppcastItem, with request: NSMutableURLRequest) {
+        guard signedLocal, let archive else { return }
+        LocalUpdateState.shared.prepareDownload(request, archive: archive)
+    }
+
+    func updater(_ updater: SPUUpdater, didDownloadUpdate item: SUAppcastItem) {
+        if signedLocal { LocalUpdateState.shared.finishDownload() }
+    }
+
     var onProbeFinished: ((UpdateProbeResult) -> Void)?
     private var foundUpdate: AvailableUpdate?
 
@@ -214,6 +301,15 @@ private final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
     }
 
     func updater(_ updater: SPUUpdater, didFinishUpdateCycleFor updateCheck: SPUUpdateCheck, error: (any Error)?) {
+        if signedLocal {
+            LocalUpdateState.shared.finishDownload()
+            archive = nil
+            backgroundPending = false
+            if manualPending {
+                manualPending = false
+                Task { @MainActor [weak self] in self?.retryManual?() }
+            }
+        }
         let found = foundUpdate
         foundUpdate = nil
         guard updateCheck == .updateInformation else { return }

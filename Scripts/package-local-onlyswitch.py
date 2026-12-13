@@ -27,6 +27,16 @@ LOCAL_NAMES = {
 }
 LOCAL_ID = "local.OnlySwitch"
 LOCAL_SCHEME = "onlyswitch-local"
+LOCAL_SPARKLE = {
+    "SUFeedURL": "https://github.com/hoogrey/OnlySwitch/releases/latest/download/appcast.xml",
+    "SUPublicEDKey": "vlMvboLb/Y/tk2A2sjDd2iHrJsbAqa8yJ3a2sGsgrLI=",
+    "SURequireSignedFeed": True,
+    "SUVerifyUpdateBeforeExtraction": True,
+    "SUSignedFeedFailureExpirationInterval": 0,
+    "SUEnableAutomaticChecks": False,
+    "SUAllowsAutomaticUpdates": False,
+    "SUAutomaticallyUpdate": False,
+}
 OFFICIAL_METADATA_KEYS = {
     "AppIdentifierPrefix",
     "TeamIdentifierPrefix",
@@ -62,7 +72,7 @@ DOWNLOADER_ENTITLEMENTS = {
 }
 
 
-def prepare_bundle(source: Path, destination: Path) -> None:
+def prepare_bundle(source: Path, destination: Path, ad_hoc: bool = False) -> None:
     """Create an unsigned staging copy with local metadata and resources."""
     source = source.resolve(strict=True)
     if destination.resolve().is_relative_to(source):
@@ -90,6 +100,11 @@ def prepare_bundle(source: Path, destination: Path) -> None:
             "CFBundleURLSchemes": [LOCAL_SCHEME],
         }]
         info["OnlySwitchLocalMode"] = True
+        info.pop("OnlySwitchLocalAdHoc", None)
+        if ad_hoc:
+            info["OnlySwitchLocalAdHoc"] = True
+        else:
+            info.update(LOCAL_SPARKLE)
         manifest.write_bytes(plistlib.dumps(info))
 
         for strings in (contents / "Resources").glob("*.lproj/InfoPlist.strings"):
@@ -189,7 +204,7 @@ def main() -> None:
         with tempfile.TemporaryDirectory(prefix=".onlyswitch-local-", dir=output.parent) as directory:
             staging = Path(directory)
             app = staging / APP_NAME
-            prepare_bundle(source, app)
+            prepare_bundle(source, app, ad_hoc=args.ad_hoc)
             sign_bundle(app, staging, ad_hoc=args.ad_hoc)
             publish_bundle(app, output)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:

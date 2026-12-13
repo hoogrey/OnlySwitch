@@ -66,13 +66,19 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.10.1 (Build 341)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.11.0 (Build 342)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
 3. Klicke auf das Menüleistensymbol, wähle Schalter und Tabs in den Einstellungen und erteile Berechtigungen für die genutzten Funktionen bei Bedarf.
 
-Die App prüft stabile Veröffentlichungen dieses Forks und kann deren Seite zum manuellen Herunterladen und Installieren öffnen. Beende Local vor dem Ersetzen in „Programme“. Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-Notarisierung. Beim ersten Update von einer älteren Version müssen Berechtigungen eventuell erneut erteilt werden. Spätere Versionen behalten dieselbe Signaturidentität. Ob Berechtigungen erhalten bleiben, entscheidet macOS. Eine Zertifikatsinstallation ist nicht erforderlich.
+**Beim Upgrade von 3.10.1 oder früher** ist einmalig eine manuelle Installation erforderlich. Lade 3.11.0 oder neuer von der Veröffentlichungsseite herunter, beende Local und ersetze die App.
+
+Ab 3.11.0 kannst du in signierten Local-Versionen unter **Einstellungen → Allgemein → Updates** nach stabilen Versionen suchen, den Zeitpunkt der letzten Prüfung und den Versionsverlauf ansehen oder GitHub für einen manuellen Download öffnen. Die automatische Suche läuft beim Start und anschließend stündlich. Zwischen Erinnerungen für denselben Build liegen mindestens 24 Stunden. Du kannst die Versionshinweise lesen, eine Version überspringen oder dich später erinnern lassen. Bei einer manuellen Suche erscheinen auch übersprungene Versionen.
+
+Automatische Downloads sind standardmäßig deaktiviert. Wenn du sie einschaltest, prüft Local das ZIP-Archiv im Hintergrund und speichert es zwischen. Erst nach deiner Bestätigung wird die App beendet, ersetzt und neu gestartet. Dazu müssen ein signierter Appcast und das passende ZIP-Archiv auf der Veröffentlichungsseite verfügbar sein. Bei einem fehlgeschlagenen oder abgebrochenen Download oder einer ungültigen Signatur bleibt die installierte App erhalten.
+
+Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-Notarisierung. Beim ersten Update von einer älteren Version müssen Berechtigungen eventuell erneut erteilt werden. Spätere Versionen behalten dieselbe Signaturidentität. Ob Berechtigungen erhalten bleiben, entscheidet macOS. Eine Zertifikatsinstallation ist nicht erforderlich.
 
 ![Über-Seite von OnlySwitch Local, chinesische Oberfläche](doc/images/local/about.png)
 

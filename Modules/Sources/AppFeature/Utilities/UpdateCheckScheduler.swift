@@ -28,8 +28,8 @@ struct UpdateReminderPolicy: Equatable, Sendable {
 final class UpdateCheckScheduler {
     static let checkInterval: Duration = .seconds(60 * 60)
 
-    private let defaults: UserDefaults
-    private let policy: UpdateReminderPolicy
+    private let reminders: UpdateReminders
+    private let backgroundCheck: (@MainActor () -> Void)?
     private let isEnabled: @MainActor () -> Bool
     private let probe: @MainActor () async -> UpdateProbeResult
     private let presentUpdate: @MainActor (AvailableUpdate) -> Void
@@ -39,13 +39,14 @@ final class UpdateCheckScheduler {
     init(
         defaults: UserDefaults = .standard,
         policy: UpdateReminderPolicy = UpdateReminderPolicy(),
+        backgroundCheck: (@MainActor () -> Void)? = nil,
         isEnabled: @escaping @MainActor () -> Bool,
         probe: @escaping @MainActor () async -> UpdateProbeResult,
         presentUpdate: @escaping @MainActor (AvailableUpdate) -> Void,
         now: @escaping @MainActor () -> Date = { Date() }
     ) {
-        self.defaults = defaults
-        self.policy = policy
+        self.reminders = UpdateReminders(defaults: defaults, policy: policy)
+        self.backgroundCheck = backgroundCheck
         self.isEnabled = isEnabled
         self.probe = probe
         self.presentUpdate = presentUpdate
@@ -53,7 +54,14 @@ final class UpdateCheckScheduler {
     }
 
     static func live() -> UpdateCheckScheduler {
-        UpdateCheckScheduler(
+        let background: (@MainActor () -> Void)?
+        if LocalUpdatePolicy.current == .signed {
+            background = { Updater.shared.checkSignedLocalInBackground() }
+        } else {
+            background = nil
+        }
+        return UpdateCheckScheduler(
+            backgroundCheck: background,
             isEnabled: { PreferencesObserver.shared.preferences.checkUpdateOnLaunch },
             probe: { await Updater.shared.probeForAutomaticUpdate() },
             presentUpdate: { Updater.shared.presentAutomaticUpdate($0) }
@@ -78,15 +86,35 @@ final class UpdateCheckScheduler {
 
     func runCheck() async {
         guard isEnabled() else { return }
+        // Sparkle handles skipped builds and presentation in one background
+        // session. Its delegate applies the same reminder policy before showing.
+        if let backgroundCheck {
+            backgroundCheck()
+            return
+        }
         guard case let .available(update) = await probe() else { return }
         // The preference may have been turned off while the network request was running.
         guard !Task.isCancelled, isEnabled() else { return }
 
-        let currentDate = now()
-        guard policy.shouldPrompt(build: update.build, lastPrompt: lastPrompt, now: currentDate) else { return }
-        defaults.set(update.build, forKey: UserDefaults.Key.lastPromptedUpdateBuild)
-        defaults.set(currentDate, forKey: UserDefaults.Key.lastPromptedUpdateDate)
+        guard reminders.claim(build: update.build, at: now()) else { return }
         presentUpdate(update)
+    }
+}
+
+@MainActor
+struct UpdateReminders {
+    let defaults: UserDefaults
+    let policy: UpdateReminderPolicy
+
+    func claim(build: String, at date: Date) -> Bool {
+        guard policy.shouldPrompt(build: build, lastPrompt: lastPrompt, now: date) else { return false }
+        record(build: build, at: date)
+        return true
+    }
+
+    func record(build: String, at date: Date) {
+        defaults.set(build, forKey: UserDefaults.Key.lastPromptedUpdateBuild)
+        defaults.set(date, forKey: UserDefaults.Key.lastPromptedUpdateDate)
     }
 
     private var lastPrompt: UpdateReminderPolicy.Prompt? {

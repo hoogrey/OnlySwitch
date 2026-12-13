@@ -22,13 +22,13 @@ struct LocalBuildServicesTests {
     @Test @MainActor
     func localUpdaterUsesInjectedReleaseClient() async {
         let expected = UpdateProbeResult.available(AvailableUpdate(build: "3.9", displayVersion: "3.9.0"))
-        let updater = Updater(configuration: AppBuildConfiguration(isLocal: true), localCheck: { expected })
+        let updater = Updater(route: .manual, localCheck: { expected })
         #expect(await updater.probeForUpdate() == expected)
     }
     @Test @MainActor
     func cancelledManualCheckDoesNotPresent() async {
         var presented = false
-        let updater = Updater(configuration: AppBuildConfiguration(isLocal: true), localCheck: {
+        let updater = Updater(route: .manual, localCheck: {
             try? await Task.sleep(for: .milliseconds(100))
             return .failed
         }, localPresenter: { _ in presented = true })
@@ -53,7 +53,7 @@ struct LocalBuildServicesTests {
     func automaticProbeDoesNotRepeatConcurrentManualPrompt() async {
         let gate = ProbeGate()
         var presentations = 0
-        let updater = Updater(configuration: AppBuildConfiguration(isLocal: true), localCheck: {
+        let updater = Updater(route: .manual, localCheck: {
             await gate.wait()
         }, localPresenter: { _ in presentations += 1 })
         let automatic = Task { await updater.probeForAutomaticUpdate() }
@@ -71,7 +71,7 @@ struct LocalBuildServicesTests {
     func automaticProbeSkipsWhenManualCheckAlreadyRunning() async {
         let gate = ProbeGate()
         var presentations = 0
-        let updater = Updater(configuration: AppBuildConfiguration(isLocal: true), localCheck: {
+        let updater = Updater(route: .manual, localCheck: {
             await gate.wait()
         }, localPresenter: { _ in presentations += 1 })
         let manual = Task { await updater.checkAndPresentLocal() }

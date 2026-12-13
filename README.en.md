@@ -66,13 +66,19 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.10.1 (Build 341)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.11.0 (Build 342)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
 3. Click its menu-bar icon, choose switches and tabs in settings, and grant permissions as needed for the features you use.
 
-The app checks this fork's stable releases and can open the release page for manual download and installation. Quit Local before replacing it in Applications. Starting with 3.9.2, releases use a fixed self-signed certificate without Apple notarization. The first upgrade from an older build may require granting permissions again. Subsequent releases use the same signing identity, but macOS decides whether to retain permissions. You do not need to install a certificate.
+**Upgrading from 3.10.1 or earlier** requires a one-time manual installation. Download 3.11.0 or later from the release page, quit Local and replace the app.
+
+In signed Local releases from 3.11.0, open **Settings → General → Updates** to check for a stable release, see the last check and version history, or open GitHub for manual downloads. Automatic checks run on launch and hourly while the app is open. Reminders for the same build are at least 24 hours apart. Read the release notes, skip a build or ask for a reminder. Manual checks include skipped builds.
+
+Automatic downloads are off by default. When enabled, Local verifies and caches the ZIP in the background. The app quits, replaces itself and restarts only after you confirm installation. In-app updates require a signed appcast and matching ZIP on the release page. A failed download, invalid signature or cancelled download leaves the installed app in place.
+
+Starting with 3.9.2, releases use a fixed self-signed certificate without Apple notarization. The first upgrade from an older build may require granting permissions again. Subsequent releases use the same signing identity, but macOS decides whether to retain permissions. You do not need to install a certificate.
 
 ![OnlySwitch Local About page, Chinese interface](doc/images/local/about.png)
 

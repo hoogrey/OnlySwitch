@@ -138,6 +138,9 @@ class GeneralVM: ObservableObject {
 
         set {
             preferences.checkUpdateOnLaunch = newValue
+            if !newValue, LocalUpdatePolicy.current == .signed {
+                LocalUpdateState.shared.cancelDownload()
+            }
         }
     }
 
@@ -183,6 +186,10 @@ class GeneralVM: ObservableObject {
     }
 
     func checkUpdate() {
+        if LocalUpdatePolicy.current == .signed || LocalUpdatePolicy.current == .invalid {
+            Updater.shared.showUpdateWindow()
+            return
+        }
         guard !model.showProgress else { return }
         model.showProgress = true
         Task {

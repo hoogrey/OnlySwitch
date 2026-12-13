@@ -74,7 +74,17 @@ class PrepareBundleTests(unittest.TestCase):
         self.assertFalse(info.get("AppIdentifierPrefix"))
         schemes = [scheme for entry in info["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]]
         self.assertEqual(schemes, ["onlyswitch-local"])
-        self.assertFalse(any(key.startswith("SU") for key in info))
+        self.assertEqual({key: value for key, value in info.items() if key.startswith("SU")}, {
+            "SUFeedURL": "https://github.com/hoogrey/OnlySwitch/releases/latest/download/appcast.xml",
+            "SUPublicEDKey": "vlMvboLb/Y/tk2A2sjDd2iHrJsbAqa8yJ3a2sGsgrLI=",
+            "SURequireSignedFeed": True,
+            "SUVerifyUpdateBeforeExtraction": True,
+            "SUSignedFeedFailureExpirationInterval": 0,
+            "SUEnableAutomaticChecks": False,
+            "SUAllowsAutomaticUpdates": False,
+            "SUAutomaticallyUpdate": False,
+        })
+        self.assertNotIn("OnlySwitchLocalAdHoc", info)
 
         localized_xml = subprocess.check_output(
             ["/usr/bin/plutil", "-convert", "xml1", "-o", "-", str(contents / self.localized)]
@@ -95,6 +105,12 @@ class PrepareBundleTests(unittest.TestCase):
             for path in self.contents.rglob("*") if path.is_file()
         }
         self.assertEqual(source_files, self.original_files)
+
+    def test_ad_hoc_has_no_update_configuration(self):
+        package.prepare_bundle(self.source, self.destination, ad_hoc=True)
+        info = plistlib.loads((self.destination / "Contents/Info.plist").read_bytes())
+        self.assertTrue(info["OnlySwitchLocalAdHoc"])
+        self.assertFalse(any(key.startswith("SU") for key in info))
 
     def test_refuses_to_overwrite_existing_destination(self):
         self.destination.mkdir()
@@ -158,7 +174,7 @@ class SigningTests(unittest.TestCase):
             output = root / "result.app"
             argv = ["package", "--source", str(source), "--output", str(output)]
             with patch.object(sys, "argv", argv), \
-                 patch.object(package, "prepare_bundle", side_effect=lambda src, dst: dst.mkdir()), \
+                 patch.object(package, "prepare_bundle", side_effect=lambda src, dst, **kwargs: dst.mkdir()), \
                  patch.object(package, "sign_bundle", side_effect=ValueError("certificate mismatch")), \
                  patch.object(package, "publish_bundle") as publish:
                 with self.assertRaises(SystemExit):

@@ -30,6 +30,7 @@ xcodebuild \
     -derivedDataPath "$derived_data" \
     -skipMacroValidation \
     CODE_SIGNING_ALLOWED=NO \
+    ONLY_ACTIVE_ARCH=NO \
     build
 
 exec python3 "$repo/Scripts/package-local-onlyswitch.py" \

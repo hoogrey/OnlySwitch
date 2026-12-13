@@ -148,6 +148,10 @@ struct GeneralView: View, EmailProvider {
                 }
 
                 Toggle("Check Updates on Launch".localized(), isOn: $generalVM.checkIfUpdateOnlaunch)
+
+                if LocalUpdatePolicy.current == .signed {
+                    LocalUpdateSettings(checksEnabled: generalVM.checkIfUpdateOnlaunch)
+                }
             } header: {
                 Text("Updates".localized())
             }
@@ -223,6 +227,37 @@ struct GeneralView: View, EmailProvider {
     }
         
     
+}
+
+private struct LocalUpdateSettings: View {
+    let checksEnabled: Bool
+    @ObservedObject private var localUpdateState = LocalUpdateState.shared
+
+    var body: some View {
+        Toggle("Automatically Download Updates".localized(), isOn: $localUpdateState.automaticallyDownloads)
+            .disabled(!checksEnabled)
+
+        if let progress = localUpdateState.downloadProgress {
+            HStack {
+                ProgressView("Downloading Update".localized(), value: progress)
+                Button("Cancel".localized()) { localUpdateState.cancelDownload() }
+            }
+        }
+
+        HStack {
+            Text("Last Update Check".localized())
+            Spacer()
+            if let lastCheck = localUpdateState.lastCheck {
+                Text(lastCheck, format: .dateTime.year().month().day().hour().minute())
+            } else {
+                Text("never".localized())
+            }
+        }
+        .foregroundStyle(.secondary)
+
+        Link("Version History:".localized(), destination: LocalReleaseClient.repositoryPage.appending(path: "releases"))
+        Link("Open Release Page".localized(), destination: LocalReleaseClient.releasePage)
+    }
 }
 
 #if DEBUG
