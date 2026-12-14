@@ -5,18 +5,20 @@ import SystemMonitor
 import Utilities
 
 struct SystemMonitorPanelContainer: View {
-    @State private var store: StoreOf<SystemMonitorReducer>
-
-    init() {
-        _store = State(initialValue: Store(initialState: SystemMonitorReducer.State()) {
-            SystemMonitorReducer()
-        } withDependencies: {
-            $0.systemMonitor = MacSystemMonitorCollector.liveClient()
-        })
+    let isVisible: Bool
+    // Defer the collector and its memory-pressure source until SwiftUI installs this host.
+    @StateObject private var store = Store(initialState: SystemMonitorReducer.State()) {
+        SystemMonitorReducer()
+    } withDependencies: {
+        $0.systemMonitor = MacSystemMonitorCollector.liveClient()
     }
 
     var body: some View {
         SystemMonitorPanelView(store: store)
+            .onChange(of: isVisible, initial: true) { _, visible in
+                store.send(.visibilityChanged(visible))
+            }
+            .onDisappear { store.send(.visibilityChanged(false)) }
     }
 }
 
@@ -54,12 +56,6 @@ struct SystemMonitorPanelView: View {
             }
         }
         .padding(15)
-        .onAppear {
-            store.send(.visibilityChanged(true))
-        }
-        .onDisappear {
-            store.send(.visibilityChanged(false))
-        }
         .onReceive(NotificationCenter.default.publisher(for: .systemMonitorPreferencesChanged)) { notification in
             guard let updated = notification.object as? SystemMonitorPreferences else { return }
             preferences = updated

@@ -5,6 +5,38 @@ import Testing
 
 @MainActor
 struct DockPreviewFeatureTests {
+    @Test(.timeLimit(.minutes(1)))
+    func movingToAnotherAppCancelsCapturesEvenWhenItHasNoWindows() async {
+        let first = DockHoverEvent(pid: 42, appName: "TextEdit", itemFrame: .zero, screenFrame: .zero)
+        let next = DockHoverEvent(pid: 43, appName: "Notes", itemFrame: .zero, screenFrame: .zero)
+        let window = DockPreviewWindow(id: 1, title: "Document", pid: 42, frame: .zero, isActivatable: true)
+        let (started, signal) = AsyncStream<Void>.makeStream()
+        let cancelled = LockIsolated(false)
+        let store = TestStore(initialState: DockPreviewFeature.State(
+            isEnabled: true, authorization: .authorized, isObserving: true, hover: first
+        )) { DockPreviewFeature() } withDependencies: {
+            $0.dockPreview.windows = { _ in [] }
+            $0.dockPreview.capture = { _ in
+                signal.yield()
+                defer { cancelled.setValue(Task.isCancelled) }
+                return try await Task.never()
+            }
+        }
+        await store.send(.windowsLoaded(generation: 0, hover: first, result: .success([window]))) {
+            $0.preview = .init(generation: 0, appName: first.appName, itemFrame: .zero, screenFrame: .zero, windows: [window])
+        }
+        for await _ in started { break }
+        await store.send(.hovered(next)) {
+            $0.hoverGeneration = 1
+            $0.hover = next
+            $0.preview = nil
+            $0.status = .loading
+        }
+        await store.receive(\.windowsLoaded) { $0.status = .idle }
+        await store.finish()
+        #expect(cancelled.value)
+    }
+
     @Test
     func permissionRevocationClearsTheCurrentHover() async {
         let hover = DockHoverEvent(pid: 42, appName: "TextEdit", itemFrame: .zero, screenFrame: .zero)

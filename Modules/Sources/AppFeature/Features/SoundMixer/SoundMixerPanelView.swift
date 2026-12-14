@@ -18,6 +18,7 @@ struct SoundMixerPanelView: View {
     @ObservedObject private var vm = SoundMixerVM.shared
     @ObservedObject private var languageManager = LanguageManager.sharedManager
     @State private var refreshLease = UUID()
+    var isHostVisible: Bool = true
     var body: some View {
         VStack(spacing: 0) {
             headerRow
@@ -28,7 +29,9 @@ struct SoundMixerPanelView: View {
             content
         }
         // Polls while the popover is open, so the header count is right before expanding too.
-        .onAppear { vm.setAutoRefreshLease(refreshLease, active: true) }
+        .onChange(of: isHostVisible, initial: true) { _, visible in
+            vm.setAutoRefreshLease(refreshLease, active: visible)
+        }
         .onDisappear { vm.setAutoRefreshLease(refreshLease, active: false) }
     }
 

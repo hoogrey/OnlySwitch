@@ -24,13 +24,14 @@ final class DimScreenSwitch: SwitchProvider, @unchecked Sendable {
     private var isDimming:Bool = false {
         didSet {
             timerCounter = 0
+            updateTimer()
         }
     }
     /// Brightness of every dimmed display before dimming, keyed by display ID.
     private var originalLevels: [UInt32: Double] = [:]
     private var dimPercent:Float = Preferences.shared.dimScreenPercent
     private var autoDimScreenTime = Preferences.shared.autoDimScreenTime
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    private var secondTimer = SwitchSecondTimer()
     private var timerCounter = 0
     private var cancellable = Set<AnyCancellable>()
 
@@ -48,6 +49,7 @@ final class DimScreenSwitch: SwitchProvider, @unchecked Sendable {
                 }
             }
             strongSelf.autoDimScreenTime = Preferences.shared.autoDimScreenTime
+            strongSelf.updateTimer()
         }
 
         NotificationCenter.default.publisher(for: .init("OnlySwitchManualNativeBrightness"))
@@ -60,7 +62,7 @@ final class DimScreenSwitch: SwitchProvider, @unchecked Sendable {
                 self.isDimming = false
                 NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: self.type)
             }.store(in: &cancellable)
-        setTimer()
+        updateTimer()
     }
 
     deinit {
@@ -91,9 +93,9 @@ final class DimScreenSwitch: SwitchProvider, @unchecked Sendable {
         UserDefaults.isDisplayBrightnessEnabled()
     }
 
-    private func setTimer() {
-        timer.sink{ _ in
-            guard !self.isDimming, self.autoDimScreenTime != 0 else {return} //switch is on and duration isn't never
+    private func updateTimer() {
+        secondTimer.update(active: !isDimming && autoDimScreenTime > 0) { [weak self] in
+            guard let self else { return }
             self.timerCounter += 1
             if self.timerCounter == self.durationBySecond {
                 self.timerCounter = 0
@@ -102,7 +104,7 @@ final class DimScreenSwitch: SwitchProvider, @unchecked Sendable {
                     NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: self.type)
                 }
             }
-        }.store(in: &cancellable)
+        }
     }
 
     @MainActor

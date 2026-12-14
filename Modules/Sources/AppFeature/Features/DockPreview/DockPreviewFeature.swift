@@ -126,7 +126,7 @@ struct DockPreviewFeature {
                 }
                 let generation = state.hoverGeneration
                 state.status = .loading
-                return .run { send in
+                let loadWindows: Effect<Action> = .run { send in
                     do {
                         let windows = try await client.windows(hover.pid)
                         await send(.windowsLoaded(generation: generation, hover: hover, result: .success(windows)))
@@ -143,6 +143,8 @@ struct DockPreviewFeature {
                     }
                 }
                 .cancellable(id: CancelID.catalog, cancelInFlight: true)
+                // The new app may not have any windows, so no replacement capture may start.
+                return .merge(.cancel(id: CancelID.captures), .cancel(id: CancelID.media), loadWindows)
 
             case let .windowsLoaded(generation, hover, result):
                 guard state.isEnabled, state.isObserving,

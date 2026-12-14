@@ -68,6 +68,8 @@ private final class DockPreviewRuntime {
     /// Windows from the latest listing, reused by captures to skip a second
     /// `SCShareableContent` query per thumbnail.
     private var shareableWindows: [CGWindowID: SCWindow] = [:]
+    private var previousActivationTargets: [CGWindowID: AXUIElement] = [:]
+    private var previousShareableWindows: [CGWindowID: SCWindow] = [:]
     private var lastHover: DockHoverEvent?
     private var previewFrame: CGRect?
     private var pendingExitSince: ContinuousClock.Instant?
@@ -97,8 +99,11 @@ private final class DockPreviewRuntime {
             let task = Task { @MainActor [weak self] in
                 defer { continuation.finish() }
                 var stabilizer = DockHoverStabilizer()
+                var polling = DockPreviewPollingPolicy()
                 while !Task.isCancelled {
-                    let directHit = self?.dockHover(at: CGEvent(source: nil)?.location)
+                    let appKitPointer = NSEvent.mouseLocation
+                    let nearDock = DockPreviewPollingPolicy.isNearDockEdge(appKitPointer, screens: NSScreen.screens.map(\.frame))
+                    let directHit = nearDock ? self?.dockHover(at: CGEvent(source: nil)?.location) : nil
                     let event = self?.resolvedHover(dockHover: directHit)
                     self?.lastHover = event
                     if case let .changed(event) = stabilizer.update(
@@ -109,7 +114,7 @@ private final class DockPreviewRuntime {
                         continuation.yield(event)
                     }
                     do {
-                        try await Task.sleep(for: .milliseconds(40))
+                        try await Task.sleep(for: polling.interval(pointer: appKitPointer, nearDock: nearDock, hasHover: event != nil))
                     } catch {
                         return
                     }
@@ -163,9 +168,10 @@ private final class DockPreviewRuntime {
             axRaw: -1, axMissing: 0, axOther: 0, axFrames: 0
         )
         if !sized.isEmpty && matches.isEmpty { throw DockPreviewFailure.windowListing }
-        if activationTargets.count > 128 { activationTargets.removeAll(keepingCapacity: true) }
-        if shareableWindows.count > 128 { shareableWindows.removeAll(keepingCapacity: true) }
-        for window in sized { activationTargets.removeValue(forKey: window.windowID) }
+        previousActivationTargets = activationTargets
+        previousShareableWindows = shareableWindows
+        activationTargets = [:]
+        shareableWindows = [:]
         return matches.map { match in
             let window = sized[match.source]
             shareableWindows[window.windowID] = window
@@ -180,8 +186,9 @@ private final class DockPreviewRuntime {
     }
 
     func capture(_ window: DockPreviewWindow) async throws -> Data {
+        try Task.checkCancellation()
         let source: SCWindow
-        if let cached = shareableWindows[window.id],
+        if let cached = shareableWindows[window.id] ?? previousShareableWindows[window.id],
            cached.owningApplication?.processID == window.pid {
             source = cached
         } else {
@@ -198,6 +205,7 @@ private final class DockPreviewRuntime {
             source = fresh
         }
 
+        try Task.checkCancellation()
         let filter = SCContentFilter(desktopIndependentWindow: source)
         let configuration = SCStreamConfiguration()
         let size = DockPreviewLayout(width: Preferences.shared.dockPreviewWidth).captureSize(for: source.frame.size)
@@ -209,10 +217,12 @@ private final class DockPreviewRuntime {
             contentFilter: filter,
             configuration: configuration
         )
+        try Task.checkCancellation()
         let content = DockPreviewImageInspection.classify(image)
         let classification = content?.rawValue ?? "unavailable"
         Logger.dockPreview.info("capture pid=\(window.pid, privacy: .private) width=\(image.width) height=\(image.height) content=\(classification, privacy: .public)")
         if content == .allTransparent { throw DockPreviewFailure.capture }
+        try Task.checkCancellation()
         let representation = NSBitmapImageRep(cgImage: image)
         guard let data = representation.representation(using: .png, properties: [:]) else {
             throw DockPreviewFailure.capture
@@ -222,9 +232,13 @@ private final class DockPreviewRuntime {
 
     func activate(_ window: DockPreviewWindow) async throws {
         guard window.isActivatable,
-              let target = activationTargets[window.id],
+              let target = activationTargets[window.id] ?? previousActivationTargets[window.id],
               let application = NSRunningApplication(processIdentifier: window.pid)
         else {
+            throw DockPreviewFailure.activation
+        }
+        var targetPID: pid_t = 0
+        guard AXUIElementGetPid(target, &targetPID) == .success, targetPID == window.pid else {
             throw DockPreviewFailure.activation
         }
         guard application.activate() else {
@@ -244,6 +258,8 @@ private final class DockPreviewRuntime {
         pendingExitSince = nil
         activationTargets.removeAll(keepingCapacity: false)
         shareableWindows.removeAll(keepingCapacity: false)
+        previousActivationTargets.removeAll(keepingCapacity: false)
+        previousShareableWindows.removeAll(keepingCapacity: false)
     }
 
     func updatePreviewFrame(_ frame: CGRect?) {
@@ -280,7 +296,7 @@ private final class DockPreviewRuntime {
     }
 
     private func dockHover(at point: CGPoint?) -> DockHoverEvent? {
-        guard let point, Self.isNearDockEdge(NSEvent.mouseLocation) else {
+        guard let point else {
             diagnostics.stage("away")
             return nil
         }
@@ -338,19 +354,6 @@ private final class DockPreviewRuntime {
             screenFrame: screen.visibleFrame,
             mediaPlayer: DockPreviewMediaPlayer(bundleIdentifier: application.bundleIdentifier)
         )
-    }
-
-    /// The Dock lives on a screen's bottom, left or right edge; skipping the
-    /// Accessibility hit test elsewhere keeps the fast poll cheap while idle.
-    private static func isNearDockEdge(_ pointer: CGPoint) -> Bool {
-        let margin: CGFloat = 200
-        return NSScreen.screens.contains { screen in
-            let frame = screen.frame
-            guard NSMouseInRect(pointer, frame, false) else { return false }
-            return pointer.y - frame.minY <= margin ||
-                pointer.x - frame.minX <= margin ||
-                frame.maxX - pointer.x <= margin
-        }
     }
 
     private func dockItem(containing element: AXUIElement) -> AXUIElement? {

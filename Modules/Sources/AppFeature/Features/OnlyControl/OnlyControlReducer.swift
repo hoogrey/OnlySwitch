@@ -17,6 +17,7 @@ import Tailscale
 
 @Reducer
 struct OnlyControlReducer {
+    enum DashboardEffectID { case refresh, secondaryInformation }
     @ObservableState
     struct State: Equatable {
         static func == (lhs: OnlyControlReducer.State, rhs: OnlyControlReducer.State) -> Bool {
@@ -143,9 +144,11 @@ struct OnlyControlReducer {
                     )
 
                 case .refreshDashboard:
-                    return refreshDashboard()
+                    guard state.isWindowVisible else { return .none }
+                    return refreshDashboard().cancellable(id: DashboardEffectID.refresh, cancelInFlight: true)
 
                 case .refreshSingleSwitchType(let type):
+                    guard state.isWindowVisible else { return .none }
                     guard state.switchList.first(where: { $0.switchType == type}) != nil else {
                         if type == .airPods {
                             return .send(.refreshAirPodsBattery)
@@ -180,6 +183,8 @@ struct OnlyControlReducer {
                     state.layout.isEditing = false
                     state.layout.searchQuery = ""
                     return .merge(
+                        .cancel(id: DashboardEffectID.refresh),
+                        .cancel(id: DashboardEffectID.secondaryInformation),
                         updateModuleDemand(&state),
                         .send(.systemMonitor(.visibilityChanged(false)))
                     )
@@ -207,6 +212,7 @@ struct OnlyControlReducer {
                     )
 
                 case let .updateItems(units, items, switches):
+                    guard state.isWindowVisible else { return .none }
                     let items = items.sorted { $0.weight < $1.weight }
                     state.dashboard.items = IdentifiedArray(uniqueElements: items)
                     state.allUnits = units
@@ -226,18 +232,22 @@ struct OnlyControlReducer {
                         .run { send in
                             await Task.yield()
                             for request in requests {
+                                guard !Task.isCancelled else { return }
                                 let info = await request.provider.currentInfo()
+                                guard !Task.isCancelled else { return }
                                 let subtitle = ControlItemSecondaryInformation.subtitle(
                                     info: info,
                                     isAirPods: false
                                 )
                                 let address = await (request.provider as? TailscaleSwitch)?.copyableIPAddress
+                                guard !Task.isCancelled else { return }
                                 await send(.updateSecondaryInformation(id: request.id, subtitle: subtitle, copyable: address != nil && address == subtitle))
                             }
-                        }
+                        }.cancellable(id: DashboardEffectID.secondaryInformation, cancelInFlight: true)
                     )
 
                 case let .updateSecondaryInformation(id, subtitle, copyable):
+                    guard state.isWindowVisible else { return .none }
                     state.dashboard.items[id: id]?.subtitle = subtitle
                     let isCopyable = copyable
                         && state.dashboard.items[id: id]?.status == true

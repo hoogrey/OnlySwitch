@@ -17,6 +17,7 @@ private actor TailscaleFakeDaemon {
     private(set) var calls: [(URL, [String])] = []
     func response(_ path: URL, _ arguments: [String], failWrite: Bool = false) -> TailscaleCommandResult {
         calls.append((path, arguments))
+        if arguments == ["status", "--json"] { return .init(exitCode: 0, stdout: "{\"BackendState\":\"\(status)\",\"Peer\":{\"key\":{\"ID\":\"peer\"}}}") }
         if arguments == ["status", "--json", "--peers=false"] { return .init(exitCode: 0, stdout: "{\"BackendState\":\"\(status)\"}") }
         if arguments == ["switch", "--list", "--json"] { return .init(exitCode: 0, stdout: #"[{"id":"home","nickname":"Home","tailnet":"example","account":"a@example.com","selected":true}]"#) }
         if arguments == ["get", "--json"] { return .init(exitCode: 0, stdout: #"{"accept-dns":true}"#) }
@@ -31,6 +32,33 @@ private actor TailscaleFakeDaemon {
 @Suite(.timeLimit(.minutes(1)))
 struct TailscaleCoordinatorTests {
     private let path = URL(fileURLWithPath: "/test/official-tailscale")
+
+    @Test func deviceSnapshotUsesOneStatusAfterDiscovery() async throws {
+        let daemon = TailscaleFakeDaemon()
+        let coordinator = TailscaleCoordinator(candidates: [path], exists: { _ in true }, run: { path, args, _, _ in await daemon.response(path, args) })
+        _ = try await coordinator.snapshot() // Pin the executable first.
+        let before = await daemon.calls.count
+        let snapshot = try await coordinator.snapshot(includeDevices: true)
+        let allCalls = await daemon.calls
+        let calls = allCalls.dropFirst(before).map(\.1)
+        #expect(snapshot.connection.status == .running)
+        #expect(snapshot.devicesAvailable)
+        #expect(snapshot.devices.map(\.id) == ["peer"])
+        #expect(calls.filter { $0.first == "status" } == [["status", "--json"]])
+        #expect(calls.filter { $0 == ["switch", "--list", "--json"] }.count == 2)
+    }
+
+    @Test func failedFullStatusFallsBackToConnectionOnly() async throws {
+        let daemon = TailscaleFakeDaemon()
+        let coordinator = TailscaleCoordinator(candidates: [path], exists: { _ in true }, run: { path, args, _, _ in
+            if args == ["status", "--json"] { return .init(exitCode: 1) }
+            return await daemon.response(path, args)
+        })
+        let snapshot = try await coordinator.snapshot(includeDevices: true)
+        #expect(snapshot.connection.status == .running)
+        #expect(!snapshot.devicesAvailable)
+        #expect(snapshot.accounts.first(where: \.isActive)?.id == "home")
+    }
 
     @Test(arguments: [false, true], ["", "existing-exit-node"])
     func savingLocalNetworkPreferenceDoesNotRequireOrChangeExitNode(desired: Bool, exitNodeID: String) async throws {

@@ -5,6 +5,7 @@
 //  Created by Jacklandrin on 2021/11/29.
 //
 
+import Combine
 import SwiftUI
 import Switches
 import OSLog
@@ -14,6 +15,28 @@ import Extensions
 class SwitchListVM: ObservableObject, CurrentScreen {
 
     @Published private var model = SwitchListModel()
+
+    @Published private(set) var isPopoverVisible = false {
+        didSet {
+            if !isPopoverVisible { cancelListRefreshes() }
+        }
+    }
+
+    private func cancelListRefreshes() {
+        for option in switchList { option.cancelListRefresh() }
+    }
+
+    // The app-wide showPopover notification also fires for the separate Only Control window.
+    static func visibility(of popover: NSPopover, center: NotificationCenter = .default) -> some Publisher<Bool, Never> {
+        center.publisher(for: NSPopover.willShowNotification, object: popover)
+            .map { _ in true }
+            .merge(with: center.publisher(for: NSPopover.didCloseNotification, object: popover).map { _ in false })
+            .removeDuplicates()
+    }
+
+    func observeVisibility(of popover: NSPopover) {
+        Self.visibility(of: popover).assign(to: &$isPopoverVisible)
+    }
 
     var switchList: [SwitchBarVM] {
         return model.switchList
@@ -86,10 +109,14 @@ class SwitchListVM: ObservableObject, CurrentScreen {
     }
 
     private func refreshList() {
+        cancelListRefreshes()
         self.refreshMaxHeight()
-        self.model.switchList = SwitchManager.shared.barVMList
-        self.model.shortcutsList = SwitchManager.shared.shortcutsBarVMList()
-        self.model.evolutionItemList = SwitchManager.shared.activeEvolutionList()
+        var next = model
+        next.sortMode = false
+        next.switchList = SwitchManager.shared.barVMList
+        next.shortcutsList = SwitchManager.shared.shortcutsBarVMList()
+        next.evolutionItemList = SwitchManager.shared.activeEvolutionList()
+        model = next
     }
 
     @MainActor
@@ -99,6 +126,7 @@ class SwitchListVM: ObservableObject, CurrentScreen {
         }
         
         for option in evolutionList {
+            guard !Task.isCancelled else { return }
             await option.refresh()
         }
     }
@@ -113,13 +141,16 @@ class SwitchListVM: ObservableObject, CurrentScreen {
 
     @MainActor
     func refreshData() async {
-        model.sortMode = false
+        guard isPopoverVisible, !Task.isCancelled else { return }
         refreshList()
         await refreshSwitchStatus()
-        model.allItemList = switchList.filter{ !$0.isHidden } + shortcutsList + evolutionList
+        guard !Task.isCancelled else { return }
+        let visibleSwitches = switchList.filter { !$0.isHidden }
+        var next = model
+        next.allItemList = visibleSwitches + shortcutsList + evolutionList
         //for sorting
         let orderDic = UserDefaults.standard.dictionary(forKey: UserDefaults.Key.orderWeight) as? [String:Int] ?? [String:Int]()
-        for item in allItemList {
+        for item in next.allItemList {
             let type:String
             if item is SwitchBarVM {
                 type = "switch-"
@@ -133,11 +164,12 @@ class SwitchListVM: ObservableObject, CurrentScreen {
             item.weight = weight
         }
         //for two columns
-        model.allItemList = allItemList.sorted{ $0.weight < $1.weight }
-        model.uncategoryItemList = switchList.filter{ $0.category == .none && !$0.isHidden }
-        model.audioItemList = switchList.filter{ $0.category == .audio && !$0.isHidden }
-        model.cleanupItemList = switchList.filter{ $0.category == .cleanup && !$0.isHidden }
-        model.toolItemList = switchList.filter{ $0.category == .tool && !$0.isHidden }
+        next.allItemList.sort { $0.weight < $1.weight }
+        next.uncategoryItemList = visibleSwitches.filter { $0.category == .none }
+        next.audioItemList = visibleSwitches.filter { $0.category == .audio }
+        next.cleanupItemList = visibleSwitches.filter { $0.category == .cleanup }
+        next.toolItemList = visibleSwitches.filter { $0.category == .tool }
+        model = next
     }
 
     func refreshSingleSwitchStatus(type: SwitchType) {
@@ -150,7 +182,9 @@ class SwitchListVM: ObservableObject, CurrentScreen {
     func refreshMaxHeight() {
         guard let screen = getScreenWithMouse() else {return}
         let menuBarHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? 0
-        self.model.maxHeight = screen.frame.height - menuBarHeight - 20
+        let height = screen.frame.height - menuBarHeight - 20
+        guard model.maxHeight != height else { return }
+        model.maxHeight = height
         Logger.ui.debug("max height: \(self.model.maxHeight)")
     }
 

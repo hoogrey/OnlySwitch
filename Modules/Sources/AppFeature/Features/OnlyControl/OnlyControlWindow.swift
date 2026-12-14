@@ -11,7 +11,13 @@ import SwiftUI
 
 @MainActor
 final class OnlyControlWindow: NSWindow, NSWindowDelegate {
-    static let shared = OnlyControlWindow()
+    private(set) static var existing: OnlyControlWindow?
+    static var shared: OnlyControlWindow {
+        if let existing { return existing }
+        let window = OnlyControlWindow()
+        existing = window
+        return window
+    }
 
     private static let contentSize = NSSize(width: 820, height: 620)
     private static let frameAutosaveName = "OnlyControlWindow"

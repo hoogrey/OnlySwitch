@@ -44,7 +44,7 @@ extension OnlyControlReducer {
 
     /// One formula for System Monitor visibility: the monitor tab or a status module on the Controls page.
     func monitorVisibility(_ state: State) -> Bool {
-        state.selectedSection == .systemMonitor || state.moduleDemand.systemStatus
+        state.isWindowVisible && (state.selectedSection == .systemMonitor || state.moduleDemand.systemStatus)
     }
 
     /// Sends a visibility change only when the monitor does not already match.

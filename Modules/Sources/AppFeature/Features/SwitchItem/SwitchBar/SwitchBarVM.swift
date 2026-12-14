@@ -104,6 +104,7 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
     @Published var privilegedHelperRecovery: PrivilegedHelperRecovery?
     private let pasteboard: RemotePasteboardClient
     let copyTarget: SwitchBarCopyTarget
+    @MainActor private var listRefresh: Task<Void, Never>?
     @MainActor private var refreshGeneration = 0
     @MainActor private var operationInFlight = false
     @MainActor private var hasFailedOperation = false
@@ -120,18 +121,25 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
         copyTarget.owner = self
     }
     
-    @MainActor
-    func refreshStatus() {
-        if switchType == .xcodeCache {
-            if info == "" || info != "Calculating..." {
-                model.info = "Calculating..."
-                refreshAsync()
-            }
-        } else {
-            refreshAsync()
+    /// The popover owns these reads. Delegate updates and user operations have independent lifetimes.
+    @MainActor @discardableResult
+    func refreshStatus() -> Task<Void, Never> {
+        cancelListRefresh()
+        let task = Task { @MainActor [weak self] in
+            guard let self, !Task.isCancelled, !self.operationInFlight else { return }
+            if self.switchType == .xcodeCache { self.model.info = "Calculating..." }
+            await self.refresh()
         }
+        listRefresh = task
+        return task
     }
-    
+
+    @MainActor
+    func cancelListRefresh() {
+        listRefresh?.cancel()
+        listRefresh = nil
+    }
+
     @MainActor
     func refreshAsync() {
         Task { await refresh() }
@@ -139,17 +147,20 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
 
     @MainActor
     func refresh() async {
-        guard !operationInFlight else { return }
+        guard !Task.isCancelled, !operationInFlight else { return }
         refreshGeneration += 1
         let ticket = refreshGeneration
         model.processing = true
+        defer {
+            if ticket == refreshGeneration, !operationInFlight { model.processing = false }
+        }
         let isOn = await switchOperator.currentStatus()
+        guard !Task.isCancelled, ticket == refreshGeneration, !operationInFlight else { return }
         let information = await switchOperator.currentInfo()
-        guard ticket == refreshGeneration, !operationInFlight else { return }
+        guard !Task.isCancelled, ticket == refreshGeneration, !operationInFlight else { return }
         model.isOn = isOn
         model.info = information
         hasFailedOperation = false
-        model.processing = false
     }
     
     @MainActor

@@ -16,6 +16,7 @@ enum SystemMonitorProcessActivation {
         _ snapshot: SystemMonitorSnapshot,
         sampledIdentities: [Int32: SystemMonitorProcessIdentity]
     ) -> SystemMonitorSnapshot {
+        guard !Task.isCancelled, !sampledIdentities.isEmpty else { return snapshot }
         let resolver = resolver()
         let processes = snapshot.processes.map { process in
             guard let identity = sampledIdentities[process.pid] else { return process }

@@ -179,7 +179,7 @@ struct OnlyControlModulesLifecycleTests {
     }
 
     @Test func monitorTabBehaviourIsUnchangedWithoutStatusModules() async {
-        let store = TestStore(initialState: OnlyControlReducer.State()) { OnlyControlReducer() } withDependencies: {
+        let store = TestStore(initialState: OnlyControlReducer.State(isWindowVisible: true)) { OnlyControlReducer() } withDependencies: {
             $0.systemMonitor.snapshots = { AsyncThrowingStream { _ in } }
         }
         await store.send(.selectedSectionChanged(.systemMonitor)) { $0.selectedSection = .systemMonitor }

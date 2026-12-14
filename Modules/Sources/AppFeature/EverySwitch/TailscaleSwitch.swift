@@ -41,14 +41,14 @@ final class TailscaleSwitch: SwitchProvider, Sendable {
         let ticket = readGeneration
         do {
             let snapshot = try await client.snapshot()
-            if ticket == readGeneration, !mutationInFlight {
+            if !Task.isCancelled, ticket == readGeneration, !mutationInFlight {
                 confirmed = snapshot
                 failure = nil
             }
         } catch is CancellationError {
             // A cancelled presentation read does not change confirmed state.
         } catch {
-            if ticket == readGeneration, !mutationInFlight {
+            if !Task.isCancelled, ticket == readGeneration, !mutationInFlight {
                 failure = TailscaleError.sanitized(error)
             }
         }

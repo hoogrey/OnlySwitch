@@ -8,7 +8,6 @@
 import AppKit
 import IOKit
 import IOKit.pwr_mgt
-import Combine
 import Switches
 import Defines
 
@@ -22,10 +21,8 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
     @UserDefaultValue(key: UserDefaults.Key.KeepAwakeKey, defaultValue: false)
     private var preventedSleep
     
-    private let secondTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-    
-    private var cancellable = Set<AnyCancellable>()
-    
+    private var secondTimer = SwitchSecondTimer()
+
     private var afterTimeMode:Bool = Preferences
         .shared
         .autoStopKeepAwakeMode.boolValue
@@ -63,13 +60,9 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
         
         setSettingNotification()
         setSleepNotification()
-        setTimer()
+        updateTimer()
     }
-    
-    deinit {
-        cancellable.removeAll()
-    }
-    
+
     private func setSettingNotification() {
         NotificationCenter.default.addObserver(forName: .changeKeepAwakeSetting, object: nil, queue: .main) { [weak self] _ in
             guard let strongSelf = self else {return}
@@ -88,6 +81,7 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
             strongSelf.stopOnSleep = Preferences
                 .shared
                 .autoStopKeepAwakeOnSleep
+            strongSelf.updateTimer()
         }
     }
     
@@ -101,15 +95,18 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
         }
     }
     
-    private func setTimer() {
-        secondTimer.sink{ [weak self] _ in
+    private func updateTimer() {
+        let active = SwitchSecondTimer.needsKeepAwakeTicks(
+            afterTime: afterTimeMode, isOn: preventedSleep, minutes: duration
+        )
+        secondTimer.update(active: active) { [weak self] in
             guard let strongSelf = self else {return}
             if strongSelf.afterTimeMode {
                 strongSelf.stopAfterTime()
             } else {
                 strongSelf.scheduleTask()
             }
-        }.store(in: &cancellable)
+        }
     }
     
     private func stopAfterTime() {
@@ -171,6 +168,7 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
         if success == kIOReturnSuccess {
             preventedSleep = true
             timerCounter = 0
+            updateTimer()
         } else {
             throw SwitchError.OperationFailed
         }
@@ -180,6 +178,7 @@ final class KeepAwakeSwitch: SwitchProvider, @unchecked Sendable {
         let success = IOPMAssertionRelease(assertionID)
         if success == kIOReturnSuccess {
             preventedSleep = false
+            updateTimer()
         } else {
             throw SwitchError.OperationFailed
         }

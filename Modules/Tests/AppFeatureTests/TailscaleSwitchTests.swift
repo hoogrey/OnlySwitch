@@ -10,6 +10,31 @@ import Testing
 
 @MainActor
 struct TailscaleSwitchTests {
+    @Test(.timeLimit(.minutes(1)))
+    func cancelledPopoverReadDoesNotPublishOrRequestDetailsAndCanRestart() async {
+        let gate = TailscaleProviderReadGate(first: .success(.init(accounts: [], connection: .init(status: .running, primaryIPAddress: "100.20.30.40"))), following: snapshot(.stopped))
+        let calls = LockIsolated(0)
+        let provider = TailscaleSwitch(client: .init(snapshot: {
+            calls.withValue { $0 += 1 }
+            return try await gate.read()
+        }, perform: { _ in }), notifyStateChanged: {})
+        let model = SwitchBarVM(switchOperator: provider)
+        let read = model.refreshStatus()
+        await gate.waitUntilFirstRead()
+        model.cancelListRefresh()
+        await gate.releaseFirst()
+        await read.value
+        #expect(calls.value == 1)
+        #expect(!model.processing)
+        #expect(!model.isOn)
+        #expect(model.info.isEmpty)
+        #expect(provider.copyableIPAddress == nil)
+        await model.refreshStatus().value
+        #expect(calls.value == 2)
+        #expect(!model.processing)
+        #expect(model.info == TailscaleConnection.Status.stopped.localizationKey)
+    }
+
     @Test func menuCopiesOnlyTheDisplayedConfirmedIPWithoutOperatingTheSwitch() async {
         let value = TailscaleSnapshot(accounts: [], connection: .init(status: .running, primaryIPAddress: "100.20.30.40"))
         let copies = TestMutex<[String]>([])

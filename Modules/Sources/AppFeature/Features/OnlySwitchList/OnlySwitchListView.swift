@@ -39,12 +39,12 @@ struct OnlySwitchListView: View {
     @State var movingIndex = -1
     @State var hoverIndex = -1
     @ObservedObject var playerItem = RadioStationSwitch.shared.playerItem
-    @ObservedObject private var authenticatorStore = AuthenticatorStore.shared
-    @ObservedObject private var soundMixerVM = SoundMixerVM.shared
+    @AppStorage(UserDefaults.Key.authenticatorEnabled) private var authenticatorEnabled = false
+    @AppStorage(UserDefaults.Key.soundMixerEnabled) private var soundMixerEnabled = false
     @ObservedObject private var languageManager = LanguageManager.sharedManager
     @FocusState var focusedBar: Focusable?
     @State var selectedSection: SectionBar.Section = .controls
-    @State private var isPopoverVisible = true
+    @State private var refreshRevision = 0
     @State private var measuredContentHeight: CGFloat?
     @State private var measuredChromeHeight: CGFloat = 144
     @State private var maximumPanelHeight = NSScreen.main?.visibleFrame.height ?? CGFloat(700)
@@ -83,7 +83,7 @@ struct OnlySwitchListView: View {
         ZStack {
             VStack(spacing: 0) {
                 Spacer()
-                RadioVisualizerHost(isHostVisible: isPopoverVisible && selectedSection == .controls)
+                RadioVisualizerHost(isHostVisible: switchVM.isPopoverVisible && selectedSection == .controls)
                     .frame(width: listWidth, height: soundWaveHeight)
             }
             VStack(spacing: 0) {
@@ -118,9 +118,9 @@ struct OnlySwitchListView: View {
                         case .authenticator:
                             AuthenticatorPanelView()
                         case .soundMixer:
-                            SoundMixerPanelView()
+                            SoundMixerPanelView(isHostVisible: switchVM.isPopoverVisible)
                         case .systemMonitor:
-                            SystemMonitorPanelContainer()
+                            SystemMonitorPanelContainer(isVisible: switchVM.isPopoverVisible)
                         case .claudeUsage:
                             if #available(macOS 14.0, *) {
                                 ClaudeUsagePanelContainer(managesScrolling: false)
@@ -151,7 +151,7 @@ struct OnlySwitchListView: View {
                             .environment(\.locale, Locale(identifier: languageManager.currentLang))
                             .id(languageManager.currentLang)
                         case .tailscale:
-                            if isPopoverVisible && switchVM.currentAppearance != SwitchListAppearance.onlyControl.rawValue {
+                            if switchVM.isPopoverVisible && switchVM.currentAppearance != SwitchListAppearance.onlyControl.rawValue {
                                 TailscalePanelContainer(compact: true)
                                     .id(languageManager.currentLang)
                             }
@@ -196,27 +196,20 @@ struct OnlySwitchListView: View {
                 .background(GeometryReader { proxy in Color.clear.preference(key: PanelChromeHeightKey.self, value: proxy.size.height) })
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .hidePopover, object: nil)) { _ in
-            isPopoverVisible = false
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .showPopover, object: nil)) { _ in
-            isPopoverVisible = true
-            Task {
-                await switchVM.refreshData()
-            }
+        .task(id: switchVM.isPopoverVisible ? refreshRevision : nil) {
+            guard switchVM.isPopoverVisible else { return }
+            await switchVM.refreshData()
         }
         .onReceive(NotificationCenter.default.publisher(for: .changeSettings, object: nil)) { _ in
-            Task {
-                await switchVM.refreshData()
-            }
+            if switchVM.isPopoverVisible { refreshRevision &+= 1 }
         }
         .onReceive(NotificationCenter.default.publisher(for: .refreshSingleSwitchStatus, object: nil)) { n in
-            if let type = n.object as? SwitchType {
+            if switchVM.isPopoverVisible, let type = n.object as? SwitchType {
                 switchVM.refreshSingleSwitchStatus(type: type)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .toggleMenubarCollapse, object: nil)) { _ in
-            switchVM.refreshSingleSwitchStatus(type: .hideMenubarIcons)
+            if switchVM.isPopoverVisible { switchVM.refreshSingleSwitchStatus(type: .hideMenubarIcons) }
         }
         .onChange(of: screenshotSectionRevealStore.pendingHost) { _, _ in
             consumeScreenshotSectionReveal()
@@ -303,13 +296,13 @@ struct OnlySwitchListView: View {
     }
 
     var shouldShowAuthenticatorPanel: Bool {
-        authenticatorStore.enabled
+        authenticatorEnabled
     }
 
     var sections: [SectionBar.Section] {
         SectionBar.sections(
             authenticator: shouldShowAuthenticatorPanel,
-            soundMixer: soundMixerVM.enabled,
+            soundMixer: soundMixerEnabled,
             systemMonitor: showSystemMonitorTab,
             codexUsage: showCodexUsageTab,
             claudeUsage: showClaudeUsageTab,

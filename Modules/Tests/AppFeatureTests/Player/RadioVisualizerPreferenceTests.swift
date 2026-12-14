@@ -20,3 +20,27 @@ struct RadioVisualizerPreferenceTests {
         #expect(RadioVisualizerPreference.isEnabled(Data()))
     }
 }
+
+@MainActor
+struct RadioSpectrumDemandTests {
+    @Test(.timeLimit(.minutes(1)))
+    func cancellingOneHostKeepsTheOtherActiveUntilTheLastCancellation() async {
+        let (updates, sink) = AsyncStream<Bool>.makeStream()
+        let hub = RadioSpectrumHub { sink.yield($0) }
+        var iterator = updates.makeAsyncIterator()
+        let first = hub.frames()
+        let second = hub.frames()
+        #expect(await iterator.next() == true)
+        let firstReader = Task { for await _ in first {} }
+        let secondReader = Task { for await _ in second {} }
+        firstReader.cancel()
+        await firstReader.value
+        #expect(hub.hasDemand)
+        secondReader.cancel()
+        await secondReader.value
+        #expect(await iterator.next() == false)
+        #expect(!hub.hasDemand)
+        sink.finish()
+        #expect(await iterator.next() == nil)
+    }
+}

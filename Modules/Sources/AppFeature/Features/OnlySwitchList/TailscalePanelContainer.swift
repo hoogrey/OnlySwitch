@@ -7,7 +7,7 @@ import Tailscale
 /// owns a separate store so its account selection and login survive dismissal.
 struct TailscalePanelContainer: View {
     let compact: Bool
-    @State private var store = Store(initialState: TailscaleFeature.State()) {
+    @StateObject private var store = Store(initialState: TailscaleFeature.State()) {
         TailscaleFeature()
     }
 

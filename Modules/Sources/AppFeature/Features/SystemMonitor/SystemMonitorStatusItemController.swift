@@ -359,6 +359,7 @@ final class AppKitSystemMonitorStatusItem: SystemMonitorStatusItemHandle {
     private let item: NSStatusItem
     private let actionTarget = ActionTarget()
     private var isRemoved = false
+    private var presentation: SystemMonitorStatusItemPresentation?
 
     convenience init(metric: SystemMonitorMetric) {
         let item = NSStatusBar.system.statusItem(withLength: Self.width(for: metric))
@@ -379,7 +380,9 @@ final class AppKitSystemMonitorStatusItem: SystemMonitorStatusItemHandle {
     }
 
     func update(_ presentation: SystemMonitorStatusItemPresentation) {
+        guard self.presentation != presentation else { return }
         guard let button = item.button else { return }
+        self.presentation = presentation
         // Let AppKit host the indicator image without laying out custom button subviews.
         button.image = SystemMonitorStatusItemImage.make(
             for: presentation,

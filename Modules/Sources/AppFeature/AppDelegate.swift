@@ -65,6 +65,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         _ = SoundMixerVM.shared
         //for issue #11
         closeWindow()
+        switchVM.observeVisibility(of: popover)
         let contentView = OnlySwitchListView(
             onPanelSizeChange: { [weak self] size in
                 guard let self, self.popover.contentSize != size else { return }
@@ -172,7 +173,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         dockPreviewPanelController.stop()
         dockPreviewController.stop()
         stopDesktopPetPomodoroRefresh()
-        OnlyControlWindow.shared.onVisibilityChanged = nil
+        desktopPetSkinTask?.cancel()
+        OnlyControlWindow.existing?.onVisibilityChanged = nil
         NotificationCenter.default.removeObserver(
             self,
             name: .desktopPetVisibilityChanged,
@@ -208,31 +210,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     private func setupDesktopPet() {
-        let onlyControlWindow = OnlyControlWindow.shared
-        let clickPerformer = DesktopPetClickPerformer.app {
-            onlyControlWindow.toggle(monitorsOutsideClicks: true)
-        }
-        let controller = DesktopPetController(
-            onActivate: {
-                Task { @MainActor in await clickPerformer.perform() }
-            },
-            onClose: {
-                Preferences.shared.showDesktopPet = false
-            },
-            playbackClient: .appLive
-        )
-        desktopPetController = controller
-        onlyControlWindow.outsideClickExclusionWindowNumbers = [controller.windowNumber]
-        onlyControlWindow.onVisibilityChanged = { [weak controller] isPresented in
-            controller?.setControlPresented(isPresented)
-        }
-        controller.setControlPresented(onlyControlWindow.isShowing)
-        applySelectedDesktopPetSkin()
-
-        if Preferences.shared.showDesktopPet {
-            controller.show()
-            startDesktopPetPomodoroRefreshIfNeeded()
-        }
+        if Preferences.shared.showDesktopPet { desktopPetVisibilityDidChange() }
 
         NotificationCenter.default.addObserver(
             self,
@@ -252,6 +230,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             name: .desktopPetSkinChanged,
             object: nil
         )
+    }
+
+    /// Construct the pet window and its Only Control integration on first use.
+    private func createDesktopPet() {
+        let onlyControlWindow = OnlyControlWindow.shared
+        let clickPerformer = DesktopPetClickPerformer.app {
+            onlyControlWindow.toggle(monitorsOutsideClicks: true)
+        }
+        let controller = DesktopPetController(
+            onActivate: {
+                Task { @MainActor in await clickPerformer.perform() }
+            },
+            onClose: {
+                Preferences.shared.showDesktopPet = false
+            },
+            playbackClient: .appLive
+        )
+        desktopPetController = controller
+        onlyControlWindow.outsideClickExclusionWindowNumbers = [controller.windowNumber]
+        onlyControlWindow.onVisibilityChanged = { [weak controller] isPresented in
+            controller?.setControlPresented(isPresented)
+        }
+        controller.setControlPresented(onlyControlWindow.isShowing)
     }
 
     private func setupDockPreview() {
@@ -274,6 +275,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
     /// Shows the selected custom skin, or the built-in pet when none is selected or it no longer exists.
     @objc private func applySelectedDesktopPetSkin() {
+        guard desktopPetController != nil, Preferences.shared.showDesktopPet else { return }
         let library = DesktopPetSkinLibraryClient.liveValue
         // Only the latest change wins when several arrive while the library is loading.
         desktopPetSkinTask?.cancel()
@@ -290,14 +292,15 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     @objc private func desktopPetVisibilityDidChange() {
-        guard let desktopPetController else { return }
-
         if Preferences.shared.showDesktopPet {
-            desktopPetController.show()
+            if desktopPetController == nil { createDesktopPet() }
+            applySelectedDesktopPetSkin()
+            desktopPetController?.show()
             startDesktopPetPomodoroRefreshIfNeeded()
         } else {
             stopDesktopPetPomodoroRefresh()
-            desktopPetController.hide()
+            desktopPetSkinTask?.cancel()
+            desktopPetController?.hide()
         }
     }
 

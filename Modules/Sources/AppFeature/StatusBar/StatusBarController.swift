@@ -370,9 +370,9 @@ class StatusBarController {
             }
         }
         
-        if currentAppearance == .onlyControl || (configuresSystemIntegrations && onlyControlWindow.isShowing) {
+        if currentAppearance == .onlyControl || (configuresSystemIntegrations && OnlyControlWindow.existing?.isShowing == true) {
             popover.performClose(sender)
-            onlyControlWindow.hide()
+            OnlyControlWindow.existing?.hide()
         } else {
             // macOS 26 Tahoe: Safety check before closing popover
             guard popover.isShown else {

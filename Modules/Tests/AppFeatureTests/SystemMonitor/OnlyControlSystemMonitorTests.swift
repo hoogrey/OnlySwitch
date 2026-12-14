@@ -7,7 +7,7 @@ struct OnlyControlSystemMonitorTests {
     @MainActor
     @Test
     func selectingMonitorMakesTheOnlyControlMonitorVisible() async {
-        let store = TestStore(initialState: OnlyControlReducer.State()) {
+        let store = TestStore(initialState: OnlyControlReducer.State(isWindowVisible: true)) {
             OnlyControlReducer()
         } withDependencies: {
             $0.systemMonitor.snapshots = { AsyncThrowingStream { _ in } }
@@ -28,6 +28,17 @@ struct OnlyControlSystemMonitorTests {
             $0.systemMonitor.isSampling = false
         }
         await store.finish()
+    }
+
+    @MainActor
+    @Test
+    func layoutUpdatesCannotRestartSamplingInAHiddenWindow() async {
+        let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .systemMonitor)) {
+            OnlyControlReducer()
+        }
+        await store.send(.updateModuleDemand)
+        await store.finish()
+        #expect(!store.state.systemMonitor.isSampling)
     }
 
     @MainActor

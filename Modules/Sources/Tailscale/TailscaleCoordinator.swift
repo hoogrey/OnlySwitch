@@ -29,14 +29,26 @@ actor TailscaleCoordinator {
         let ticket = revision
         let path = try await resolveExecutable()
         let accounts = try await readAccounts(path)
-        let connection = try await readConnection(path)
-        var devices: [TailscaleDevice] = []
-        var devicesAvailable = false
-        if includeDevices, connection.status == .running, accounts.contains(where: \.isActive) {
+        var fullStatus: Data?
+        var fullConnection: TailscaleConnection?
+        if includeDevices, accounts.contains(where: \.isActive) {
             do {
                 let result = try await run(path, ["status", "--json"], .seconds(15), { _ in })
                 guard result.exitCode == 0 else { throw TailscaleError.unavailable }
-                devices = try TailscaleCLI.decodeDevices(Data(result.stdout.utf8))
+                let data = Data(result.stdout.utf8)
+                fullConnection = try TailscaleCLI.decodeStatus(data)
+                fullStatus = data
+            } catch is CancellationError { throw CancellationError() }
+            catch { /* Fall back to connection-only status. */ }
+        }
+        let connection: TailscaleConnection
+        if let fullConnection { connection = fullConnection }
+        else { connection = try await readConnection(path) }
+        var devices: [TailscaleDevice] = []
+        var devicesAvailable = false
+        if let fullStatus, connection.status == .running {
+            do {
+                devices = try TailscaleCLI.decodeDevices(fullStatus)
                 devicesAvailable = true
             } catch is CancellationError { throw CancellationError() }
             catch { /* Account and connection controls remain usable. */ }

@@ -49,12 +49,12 @@ Prepare a UTF-8 release-notes file and run the release preparation script with a
 python3 Scripts/prepare-local-release.py \
   --app 'build/local/Only Switch Local.app' \
   --notes 'build/local/release-notes.txt' \
-  --output 'build/releases/3.11.0-prepared'
+  --output 'build/releases/3.12.0-prepared'
 ```
 
 The script checks that the bundle has the expected Local identity, pinned certificate, independent Sparkle configuration and both CPU architectures. It checks that the keychain account matches the public key, creates a version-specific ZIP and DMG, verifies their app copies, signs the ZIP and embedded-notes appcast with the Sparkle tools, verifies both signatures, and writes `SHA256SUMS.txt`. It stages work in a temporary directory and refuses an existing output directory. The feed and ZIP names and URLs use the bundle's stable version and build. Pass `--sparkle-bin` if the Sparkle 2.10.0 tools are in a different directory. These commands prepare files locally and do not publish them.
 
-After testing the update and receiving publication authorization, upload the prepared ZIP, DMG, `SHA256SUMS.txt`, and `appcast.xml` to the corresponding stable `v<version>` release in `hoogrey/OnlySwitch`. The versioned ZIP URL inside the feed must match its actual asset. The fixed feed URL points to the latest release's appcast, so every new latest stable release must carry the correctly signed appcast. Do not modify the signed appcast or the ZIP after signing. Verify the uploaded downloads and the complete upgrade from a lower Sparkle-enabled Local build. Version 3.10.1 has no Sparkle updater and requires a one-time manual replacement with 3.11.0.
+After testing the update and receiving publication authorization, upload the prepared ZIP, DMG, `SHA256SUMS.txt`, and `appcast.xml` to the corresponding stable `v<version>` release in `hoogrey/OnlySwitch`. The versioned ZIP URL inside the feed must match its actual asset. The fixed feed URL points to the latest release's appcast, so every new latest stable release must carry the correctly signed appcast. Do not modify the signed appcast or the ZIP after signing. Verify the uploaded downloads and the complete upgrade from a lower Sparkle-enabled Local build. Version 3.10.1 has no Sparkle updater and requires a one-time manual replacement with 3.11.0 or later.
 
 Starting with 3.9.2 (336), release builds use this self-signed identity. They are not notarized and Gatekeeper may warn or block the first launch. Users do not need to install the certificate. Switching from an older ad-hoc build or a personal development build can require granting access again in System Settings. A stable signature does not guarantee that macOS will retain every permission.
 

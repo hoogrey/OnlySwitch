@@ -144,10 +144,16 @@ actor MacSystemMonitorCollector {
                                 metrics: metrics,
                                 includeDetails: includeDetails
                             )
-                            let enriched = await SystemMonitorProcessActivation.enrich(
-                                sampled.snapshot,
-                                sampledIdentities: sampled.processIdentities
-                            )
+                            guard Task.isCancelled == false else { break }
+                            let enriched: SystemMonitorSnapshot
+                            if sampled.processIdentities.isEmpty {
+                                enriched = sampled.snapshot
+                            } else {
+                                enriched = await SystemMonitorProcessActivation.enrich(
+                                    sampled.snapshot,
+                                    sampledIdentities: sampled.processIdentities
+                                )
+                            }
                             guard Task.isCancelled == false else { break }
                             continuation.yield(enriched)
 

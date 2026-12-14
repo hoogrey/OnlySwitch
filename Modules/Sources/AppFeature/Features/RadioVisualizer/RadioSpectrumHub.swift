@@ -5,7 +5,15 @@ import Foundation
 /// host has a subscriber and stops as soon as the final host closes or hides the effect.
 @MainActor
 final class RadioSpectrumHub {
-    static let shared = RadioSpectrumHub()
+    static let shared = RadioSpectrumHub { value in
+        (PlayerManager.shared.player as? HostedAudioPlayer)?.setSpectrumDemand(value)
+    }
+    private let setDemand: @MainActor (Bool) -> Void
+
+    init(setDemand: @escaping @MainActor (Bool) -> Void) {
+        self.setDemand = setDemand
+    }
+
     private var subscriptions: [UUID: AsyncStream<SpectrumFrame>.Continuation] = [:]
 
     var hasDemand: Bool { !subscriptions.isEmpty }
@@ -27,9 +35,5 @@ final class RadioSpectrumHub {
     func publish(_ frame: SpectrumFrame) {
         guard frame.isValid else { return }
         for continuation in subscriptions.values { continuation.yield(frame) }
-    }
-
-    private func setDemand(_ value: Bool) {
-        (PlayerManager.shared.player as? HostedAudioPlayer)?.setSpectrumDemand(value)
     }
 }

@@ -156,7 +156,7 @@ class SettingsVM: ObservableObject {
 
     lazy var permissionsHealthStore = Store(initialState: PermissionsHealthFeature.State()) { PermissionsHealthFeature() }
 
-    var evolutionStore = Store(
+    lazy var evolutionStore = Store(
         initialState: EvolutionReducer.State()) {
             EvolutionReducer()
         } withDependencies: {
@@ -174,13 +174,13 @@ class SettingsVM: ObservableObject {
         ShortcutsSettingsReducer()
     }
 
-    var keyLightStore = Store(
+    lazy var keyLightStore = Store(
         initialState: KeyLightFeature.State()) {
             KeyLightFeature()
                 ._printChanges()
         }
 
-    var remoteAccessStore = Store(
+    lazy var remoteAccessStore = Store(
         initialState: RemoteAccessSettingsFeature.State(
             preferences: RemoteAccessPreferencesClient.liveValue.load()
         )

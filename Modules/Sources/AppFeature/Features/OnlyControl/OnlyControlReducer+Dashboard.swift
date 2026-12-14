@@ -15,18 +15,24 @@ extension OnlyControlReducer {
         .run { @MainActor send in
             let switches = client.fetchSwitchList()
             for switchControl in switches {
+                guard !Task.isCancelled else { return }
                 if switchControl.switchType == .tailscale {
                     await switchControl.refresh()
                 } else {
                     let isOn = await switchControl.switchOperator.currentStatus()
+                    guard !Task.isCancelled else { return }
                     switchControl.isOn = isOn
                 }
             }
+            guard !Task.isCancelled else { return }
             let shortcuts = client.fetchShortcutsList()
             let evolutions = client.fetchEvolutionList()
             for evolutionControl in evolutions {
+                guard !Task.isCancelled else { return }
                 await evolutionControl.refresh()
             }
+
+            guard !Task.isCancelled else { return }
 
             let allUnits: [BarProvider] = switches + shortcuts + evolutions
 

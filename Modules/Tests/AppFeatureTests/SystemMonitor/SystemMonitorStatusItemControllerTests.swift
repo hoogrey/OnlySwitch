@@ -41,6 +41,29 @@ struct SystemMonitorStatusItemControllerTests {
     }
 
     @Test
+    func unchangedPresentationKeepsTheExistingImage() throws {
+        _ = NSApplication.shared
+        let item = NSStatusBar.system.statusItem(withLength: 64)
+        defer { NSStatusBar.system.removeStatusItem(item) }
+        let button = try #require(item.button)
+        let handle = AppKitSystemMonitorStatusItem(metric: .cpu, item: item)
+        let presentation = SystemMonitorStatusItemPresentation(
+            symbolName: "cpu", title: "42%", accessibilityLabel: "CPU 42%", visualStyle: .standard
+        )
+
+        handle.update(presentation)
+        let image = try #require(button.image)
+        handle.update(presentation)
+
+        #expect(button.image === image)
+        let changedLabel = SystemMonitorStatusItemPresentation(
+            symbolName: "cpu", title: "42%", accessibilityLabel: "Updated label", visualStyle: .standard
+        )
+        handle.update(changedLabel)
+        #expect(button.accessibilityLabel() == "Updated label")
+    }
+
+    @Test
     func enablingCPUAndNetworkCreatesOnlyThoseIndicatorsInStableOrder() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(

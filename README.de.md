@@ -39,6 +39,10 @@ Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungs
 - „Verbindung prüfen“ testet ein Gerät etwa einmal pro Sekunde. Die Zeile zeigt den Verbindungsweg (direkt oder über ein DERP-Relay), den Latenzverlauf sowie Minimum, Mittelwert und Maximum der letzten 30 Messungen. Ausbleibende Antworten erscheinen als Lücken und zählen für die Statistik nicht mit. Beim manuellen Stoppen bleibt das letzte Ergebnis sichtbar. Beim Verlassen des Gerätetabs, beim Kontowechsel oder beim Trennen der Verbindung endet der Test ebenfalls.
 - **Dock Preview:** Fahre mit dem Zeiger über eine Dock-App, um deren Fenster anzusehen und auszuwählen; die Vorschaubreite ist einstellbar. Local verbessert die Fensterzuordnung über Spaces hinweg und verwirft transparente Aufnahmen. Die Verfügbarkeit hängt von Berechtigungen und Fensterzustand ab.
 
+### Hintergrundaktivität und Leistung
+
+Ab 3.12.0 wird das Fenster des Desktop-Haustiers erst beim ersten Aktivieren erstellt. Beim Schließen eines Panels enden dessen Aktualisierungen für Schalterliste, Systemmonitor und Lautstärkemixer. Menüleistenanzeigen und Radiowiedergabe laufen weiter. Night Shift, Keep Awake und die automatische Abdunklung verwenden Timer nur bei Bedarf. Die Dock-Vorschau prüft seltener, wenn der Zeiger abseits des Docks ruht. Beim regulären Aktualisieren der Tailscale-Geräte liefert eine Statusabfrage sowohl den Verbindungsstatus als auch die Geräteliste.
+
 ### Berechtigungen und Start
 
 Die Seite „Funktionen und Berechtigungen“ zeigt den vom System gemeldeten Status für Bedienungshilfen und Bildschirmaufnahme bei Bildschirmtest und -reinigung sowie Dock Preview und verlinkt zu den Systemeinstellungen. Sie kann Berechtigungen nicht erteilen und die Funktion nicht in jedem Fall garantieren. Bluetooth-Geräte werden erst abgefragt, wenn Bluetooth bereit ist, um Blockierungen beim Start zu reduzieren.
@@ -66,7 +70,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.11.0 (Build 342)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.12.0 (Build 343)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.

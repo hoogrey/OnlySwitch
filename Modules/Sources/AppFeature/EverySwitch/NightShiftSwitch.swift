@@ -6,7 +6,6 @@
 //
 
 import AppKit
-import Combine
 import Switches
 import OnlySwitchObjC
 
@@ -20,8 +19,7 @@ final class NightShiftSwitch: SwitchProvider, @unchecked Sendable {
     private var endDate = Preferences.shared.nightShiftEndDate
     private var isNightShiftScheduleOn = Preferences.shared.isNightShiftScheduleOn
 
-    private let secondTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
-    private var cancellable = Set<AnyCancellable>()
+    private var secondTimer = SwitchSecondTimer()
 
     init() {
         NotificationCenter.default.addObserver(forName: .changeNightShiftSetting, object: nil, queue: .main) { [weak self] _ in
@@ -35,8 +33,9 @@ final class NightShiftSwitch: SwitchProvider, @unchecked Sendable {
             self.startDate = Preferences.shared.nightShiftStartDate
             self.endDate = Preferences.shared.nightShiftEndDate
             self.isNightShiftScheduleOn = Preferences.shared.isNightShiftScheduleOn
+            self.updateTimer()
         }
-        setTimer()
+        updateTimer()
     }
 
     func isVisible() -> Bool {
@@ -75,16 +74,13 @@ final class NightShiftSwitch: SwitchProvider, @unchecked Sendable {
         NightShiftTool.strength = nightshiftStrength
     }
 
-    private func setTimer() {
-        secondTimer.sink { [weak self] _ in
-            guard let self else { return }
-            if self.isNightShiftScheduleOn {
-                Task {
-                    await self.scheduleTask()
-                }
+    private func updateTimer() {
+        secondTimer.update(active: isNightShiftScheduleOn) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, self.isNightShiftScheduleOn else { return }
+                self.scheduleTask()
             }
         }
-        .store(in: &cancellable)
     }
 
     @MainActor private func scheduleTask() {

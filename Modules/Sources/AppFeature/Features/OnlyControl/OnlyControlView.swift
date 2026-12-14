@@ -29,8 +29,8 @@ import Utilities
 struct OnlyControlView: View {
     let store: StoreOf<OnlyControlReducer>
     @ObservedObject private var playerItem = RadioStationSwitch.shared.playerItem
-    @ObservedObject private var authenticatorStore = AuthenticatorStore.shared
-    @ObservedObject private var soundMixerVM = SoundMixerVM.shared
+    @AppStorage(UserDefaults.Key.authenticatorEnabled) private var authenticatorEnabled = false
+    @AppStorage(UserDefaults.Key.soundMixerEnabled) private var soundMixerEnabled = false
     @ObservedObject private var languageManager = LanguageManager.sharedManager
     @State private var aphroditeStore: StoreOf<AphroditeReducer>
     private let screenshotSectionRevealStore = SettingsVM.shared.screenshotSectionRevealStore
@@ -110,7 +110,7 @@ struct OnlyControlView: View {
             .padding(10)
             .task {
                 store.send(.availableSectionsChanged(sections))
-                store.send(.task)
+                await store.send(.task).finish()
             }
             .onChange(of: sections) { availableSections in
                 store.send(.availableSectionsChanged(availableSections))
@@ -196,7 +196,7 @@ struct OnlyControlView: View {
 
     private var soundMixerPage: some View {
         VStack(spacing: 0) {
-            SoundMixerPanelView().padding(.vertical, 8)
+            SoundMixerPanelView(isHostVisible: store.isWindowVisible).padding(.vertical, 8)
         }
     }
 
@@ -274,8 +274,8 @@ struct OnlyControlView: View {
 
     private var sections: [SectionBar.Section] {
         SectionBar.sections(
-            authenticator: authenticatorStore.enabled,
-            soundMixer: soundMixerVM.enabled,
+            authenticator: authenticatorEnabled,
+            soundMixer: soundMixerEnabled,
             systemMonitor: showSystemMonitorTab,
             codexUsage: showCodexUsageTab,
             claudeUsage: showClaudeUsageTab,
