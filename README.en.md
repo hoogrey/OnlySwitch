@@ -39,6 +39,12 @@ During playback, the panel shows the active stream, connection status, measured 
 - Select **Check Connection** to sample one device about once a second. The row shows the direct or DERP relay path, a latency graph and the minimum, average and maximum over the last 30 samples. Missing replies appear as gaps and are excluded from the statistics. Stop the check to keep the latest result. Leaving Devices, switching accounts or disconnecting also stops sampling.
 - **Dock Preview:** hover over a Dock app to view and select its windows, with an adjustable preview width. Local improves window matching across Spaces and rejects transparent captures. Availability depends on permissions and window state.
 
+### A second row for hidden menu bar icons
+
+On macOS 15 or later, Local 3.13.0 adds **Show hidden icons in a second row** under Settings → Hide Menu Bar Icons. Allow Accessibility, then right-click the divider to hide icons on its left. Left-click the divider to toggle the row. Select an icon to open its menu, press Esc to close the panel, or right-click the main OnlySwitch icon to reveal all icons. Use the pencil to reorder the row without changing the system menu bar.
+
+The row uses app icons by default. **Use original menu bar icons** requires Screen Recording. Reveal and hide the icons once after enabling it. On macOS 27, the row uses snapshots taken before collapse and can include system items such as Sound and Wi-Fi. If the main icon or divider stays missing, OnlySwitch reveals the icons and pauses automatic hiding until you hide them manually.
+
 ### Background activity and performance
 
 In 3.12.0, the desktop pet window is created when you first enable the pet. Closing a panel stops its switch list, System Monitor and Sound Mixer refreshes. Menu bar indicators and radio playback continue. Night Shift, Keep Awake and automatic dimming run timers only when needed. Dock Preview checks less often when the pointer rests away from the Dock. A normal Tailscale device refresh uses a single status query for both the connection and the device list.
@@ -70,7 +76,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.12.0 (Build 343)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.13.0 (Build 344)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.

@@ -22,6 +22,8 @@ public extension Notification.Name {
     static let volumeChange = Notification.Name("volumeChange")
     static let soundWaveToggle = Notification.Name("soundWaveToggleNotification")
     static let changeSettings = Notification.Name("changeSettingNotification")
+    static let menuBarExpansionStyleChanged = Notification.Name("menuBarExpansionStyleChanged")
+    static let liveMenuBarIconsChanged = Notification.Name("liveMenuBarIconsChanged")
     static let spectra = Notification.Name(rawValue: "com.springradio.spectrabuffer")
     static let menubarCollapsable = Notification.Name(rawValue: "menubarCollapsableNotificationName")
     static let changeAutoMenubarCollapseTime = Notification.Name(rawValue: "changeAutoMenubarCollapseTime")

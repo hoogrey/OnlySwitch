@@ -42,6 +42,10 @@ public extension UserDefaults {
         public static let allowNotificationChangingStation = "allowNotificationChangingStationKey"
         public static let allowNotificationTrack = "allowNotificationTrack"
         public static let radioEnable = "radioEnable"
+        public static let menuBarExpansionStyle = "menuBarExpansionStyleKey"
+        // Local opt-in and ordering are deliberately omitted from exported settings.
+        public static let showLiveMenuBarIcons = "showLiveMenuBarIconsKey"
+        public static let menuBarSecondRowOrder = "menuBarSecondRowOrderKey"
         //Hidden menubar
         public static let isMenubarCollapse = "isMenubarCollapseKey"
         public static let autoCollapseMenubarTime = "autoCollapseMenubarTimeKey"
@@ -173,7 +177,7 @@ public extension UserDefaults {
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,
-            isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable,
+            isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable, menuBarExpansionStyle,
             SwitchState, reverseScrollDirectionEnabled,
             shortcutsDic,
             orderWeight, onlyControlOrderWeight, onlyControlLayout, onlyControlLayouts,

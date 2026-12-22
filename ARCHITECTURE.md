@@ -47,6 +47,14 @@ Asset catalogs and string catalogs remain in the targets and are read via `Bundl
 
 Test targets live in `Modules/Tests` and run from the app schemes' Test actions. The `Modules-Package` scheme cannot be tested as a whole on macOS because `OnlyRemoteFeature` is iOS-only, so `OnlySwitch.xcscheme` is the single macOS test entry point and lists every macOS package test target; add new macOS test targets there. Remote tests (`OnlyRemoteFeatureTests`) run from the `OnlySwitchRemote` scheme on an iOS simulator. Known limitation: plain `swift build`/`swift test` in `Modules/` cannot resolve the package graph because `swift-issue-reporting` and `xctest-dynamic-overlay` both declare an `IssueReporting` target; build and test through the Xcode schemes.
 
+## Menu bar icon visibility
+
+`MenuBarIconHidingCoordinator` serializes permanent and temporary changes through the legacy spacer or the native macOS 27 visibility assertion. `HideMenubarIconsSwitch` owns the confirmed collapse preference and automatic hiding. If the native assertion leaves the main button or divider missing, the coordinator restores visibility. Two consecutive misses during monitoring also suspend automatic collapse until the next manual action. Expansion cancels checks for that generation.
+
+On macOS 15 and later, the optional second row discovers eligible items on the divider's display before collapse. The AppKit panel uses a TCA feature for presentation and editing. Accessibility references stay in the reader actor. Activation requires a fresh, unique match for the process and display. On macOS 27 the controller can open a menu while icons remain hidden. System items require a temporary reveal. An ambiguous response never triggers a second press. After a temporary reveal, the controller only collapses again when it has observed the menu close. Changing Spaces dismisses the panel and preserves the inventory.
+
+The presentation style is included in settings backups. Custom ordering and the original-icon preference stay on the device. Editing the row never moves system menu bar items. Only the explicit preview setting may request Screen Recording. ScreenCaptureKit reads verified icon regions before collapse on macOS 27. Independent status windows on earlier systems can refresh once a second while the panel is open. Previews stay in memory, reject stale frames and fall back to application artwork when capture is unavailable.
+
 ## Panel and background work
 
 The menu-bar list uses its own NSPopover show and close notifications. The shared show notification also fires for Only Control and cannot identify a visible list. Closing the popover cancels its switch reads and releases its mixer and monitor demand. Only Control owns its dashboard effects and monitor visibility in the reducer, including when a hidden window retains the monitor tab. Each independent menu-bar indicator subscription and audio playback session keeps its own lifetime.
