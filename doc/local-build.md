@@ -24,6 +24,20 @@ python3 Scripts/package-local-onlyswitch.py --ad-hoc \
   --output 'build/local/Only Switch Local.app'
 ```
 
+## Build on GitHub Actions and sign on your Mac
+
+Use the **Local unsigned build** workflow on `main` in `hoogrey/OnlySwitch`. It runs only on manual dispatch. Two standard macOS runners run the AppFeature tests and build an unsigned universal Release. Each uses a fresh workspace with Xcode 27.3. The unsigned ZIP, revision and checksum expire after one day. The workflow has read-only repository access and does not need signing secrets.
+
+From a clean checkout of the trusted revision on `main`, use an authenticated GitHub CLI to start the workflow. Copy the run ID from the resulting URL. Wait for both jobs to pass before packaging on the maintainer Mac.
+
+```sh
+gh workflow run local-build.yml --repo hoogrey/OnlySwitch --ref main
+gh run watch RUN_ID --repo hoogrey/OnlySwitch --exit-status
+Scripts/package-cloud-build.sh RUN_ID /path/to/notes.txt build/cloud/RUN_ID
+```
+
+Replace `RUN_ID` with the numeric ID. The output directory must be new. The script checks the workflow, repository, commit, result, archive checksum and CPU architectures. It retrieves the official Sparkle 2.10.0 tools separately and checks their pinned checksum. The signing identity and update key stay in the local keychain. Temporary files are removed on exit. Keep the generated DMG, ZIP, appcast and checksums together. This step neither installs the app nor publishes a release. Keep trial builds separate from published assets and never upload a rebuild under an existing version.
+
 ## Maintainer signing
 
 For a release or a matching maintainer installation, omit `--ad-hoc` from either command above. The default path requires the private key for **OnlySwitch Local Release Signing** in the maintainer’s keychain. The packaging script signs nested components before the app, verifies the bundle and checks the leaf certificate and identifier before writing the output. It fails if the identity is missing. Never publish the ad-hoc build.

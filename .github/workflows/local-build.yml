@@ -1,0 +1,74 @@
+name: Local unsigned build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [test, release]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_dir="$(mktemp -d /private/tmp/onlyswitch.XXXXXXXX)"
+          git archive HEAD | tar -x -C "$source_dir"
+          echo "SOURCE_DIR=$source_dir" >> "$GITHUB_ENV"
+          echo "DERIVED_DATA=$RUNNER_TEMP/onlyswitch-derived" >> "$GITHUB_ENV"
+      - name: Check target structure
+        run: '"$SOURCE_DIR/Scripts/check-thin-targets.sh"'
+        working-directory: ${{ env.SOURCE_DIR }}
+      - name: Test
+        if: matrix.task == 'test'
+        working-directory: ${{ env.SOURCE_DIR }}
+        run: |
+          xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath "$DERIVED_DATA" \
+            -skipMacroValidation -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO \
+            -configuration Debug ONLY_ACTIVE_ARCH=YES -only-testing:AppFeatureTests test
+      - name: Build and package
+        if: matrix.task == 'release'
+        working-directory: ${{ env.SOURCE_DIR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath "$DERIVED_DATA" \
+            -skipMacroValidation -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO \
+            -configuration Release ONLY_ACTIVE_ARCH=NO build
+          app="$DERIVED_DATA/Build/Products/Release/OnlySwitch.app"
+          executable=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Contents/Info.plist")
+          case "$(lipo -archs "$app/Contents/MacOS/$executable")" in
+            "arm64 x86_64"|"x86_64 arm64") ;;
+            *) echo "Expected a universal macOS app" >&2; exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/artifact"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/artifact/OnlySwitch.zip"
+          cd "$RUNNER_TEMP/artifact"
+          shasum -a 256 OnlySwitch.zip > SHA256SUMS.txt
+          printf '%s\n' "$GITHUB_SHA" > commit.txt
+      - name: Upload unsigned app
+        if: matrix.task == 'release'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: onlyswitch-unsigned-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/artifact/OnlySwitch.zip
+            ${{ runner.temp }}/artifact/SHA256SUMS.txt
+            ${{ runner.temp }}/artifact/commit.txt
+          if-no-files-found: error
+          retention-days: 1
