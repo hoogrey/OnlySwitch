@@ -32,6 +32,14 @@ During playback, the panel shows the active stream, connection status, measured 
 
 *Idle player in Local 3.9.0. During playback, 3.9.3 also shows the active stream, audio details and sleep timer menu.*
 
+In 3.14.0, **Settings → General → Sound Wave Effect** controls Radio, Apple Music and Spotify. Your previous setting carries over. Radio takes priority while playing. Live analysis of external players requires macOS 14.4 or later and system audio access. Simulated waves appear when audio is unavailable. On macOS 26 or later, Accessibility access also enables a glow behind the Dock during playback. Reduce Transparency hides the Dock effect.
+
+### Screen Guide
+
+On macOS 26 or later, enable **Settings → Screen Guide**, choose a model that accepts images and assign a keyboard shortcut. Press the shortcut or right-click the desktop pet and choose **Ask About Screen**. Check the capture area and enter your question. The guide can answer in text and highlight a control. It never clicks or types for you.
+
+Screen Guide starts off. Capture requires Screen Recording access, and Accessibility improves targeting. The front window is selected by default. If no window is available, the picker shows **Whole display**. Confirm the provider and host before the first upload to that destination. Submitting a question sends it and the screenshot to the selected model. Local does not store screenshots or include enablement and consent in backups.
+
 ### Tailscale and Dock Preview
 
 - **Tailscale** uses the configured official client in CLI mode, including when launched from the graphical app. The connection switch and local IP copy action remain available. In 3.10.0, Settings → Tailscale → Devices lists other devices visible to the active account and their online status. Copy a peer’s Tailscale IP or pin it to the top. Pins stay on this Mac, separate for each account and excluded from settings backups.
@@ -76,7 +84,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.13.0 (Build 344)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.14.0 (Build 345)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.

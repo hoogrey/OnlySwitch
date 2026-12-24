@@ -19,6 +19,7 @@ import Tailscale
 import DisplayBrightness
 import RadioBrowser
 import Scheduler
+import ScreenGuide
 import WebBrowser
 
 enum SettingsItem: String, CaseIterable {
@@ -27,6 +28,7 @@ enum SettingsItem: String, CaseIterable {
     case Customize = "Customize"
     case Tabs = "Tabs"
     case DesktopPet = "Desktop Pet"
+    case ScreenGuide = "Screen Guide"
     case Shortcuts = "Shortcuts"
     case Evolution = "Evolution"
     case Schedules = "Schedules"
@@ -54,7 +56,12 @@ enum SettingsItem: String, CaseIterable {
 
     /// Recently added pages that show a "New" sidebar badge until first opened.
     /// Add every new Settings page here (see AGENTS.md).
-    static let newItems: Set<SettingsItem> = [.DesktopPet, .PermissionsHealth]
+    static let newItems: Set<SettingsItem> = [.DesktopPet, .PermissionsHealth, .ScreenGuide]
+
+    /// Pages that need the model layer are hidden where it is unavailable.
+    static func available(supportsModels: Bool) -> [SettingsItem] {
+        supportsModels ? allCases : allCases.filter { ![.ModelProviders, .ScreenGuide].contains($0) }
+    }
 
     var titleLocalizationKey: String {
         switch self {
@@ -76,6 +83,7 @@ enum SettingsItem: String, CaseIterable {
         case .Customize: "square.grid.2x2"
         case .Tabs: "rectangle.stack"
         case .DesktopPet: "pawprint"
+        case .ScreenGuide: "questionmark.bubble"
         case .Shortcuts: "command"
         case .Evolution: "wand.and.stars"
         case .Schedules: "calendar.badge.clock"
@@ -110,6 +118,7 @@ enum SettingsItem: String, CaseIterable {
         case .Customize: .blue
         case .Tabs: .indigo
         case .DesktopPet: .orange
+        case .ScreenGuide: .teal
         case .Shortcuts: .pink
         case .Evolution: .purple
         case .Schedules: .red
@@ -168,6 +177,14 @@ class SettingsVM: ObservableObject {
         DesktopPetSettingsFeature()
     } withDependencies: {
         $0.scheduleExecutor = .app
+    }
+
+    lazy var screenGuideStore = Store(initialState: ScreenGuideSettingsFeature.State()) {
+        ScreenGuideSettingsFeature()
+    } withDependencies: {
+        $0.screenGuideModel = .app
+        $0.screenGuideScreen = .app
+        $0.screenGuidePreferences = .app
     }
 
     lazy var shortcutsStore = Store(initialState: ShortcutsSettingsReducer.State()) {
@@ -250,11 +267,10 @@ class SettingsVM: ObservableObject {
 
     init() {
         seenNewItems = newBadgeTracker.seenItems()
-        settingItems = SettingsItem.allCases
-        if #available(macOS 26.0, *) {} else {
-            if let index = settingItems.firstIndex(of: .ModelProviders) {
-                settingItems.remove(at: index)
-            }
+        if #available(macOS 26.0, *) {
+            settingItems = SettingsItem.available(supportsModels: true)
+        } else {
+            settingItems = SettingsItem.available(supportsModels: false)
         }
     }
 

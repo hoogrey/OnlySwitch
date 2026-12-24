@@ -23,6 +23,11 @@ public extension UserDefaults {
         public static let seenNewSettingsItems = "seenNewSettingsItemsKey"
         public static let dockPreviewEnabled = "dockPreviewEnabledKey"
         public static let dockPreviewWidth = "dockPreviewWidthKey"
+        // Screen Guide
+        public static let screenGuideEnabled = "screenGuideEnabledKey"
+        public static let screenGuideScope = "screenGuideScopeKey"
+        /// Destinations the user agreed to send screenshots to; deliberately not exported.
+        public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
         public static let evolutionIDs = "evolutionIDsKey"
         //PomodoroTimer
@@ -174,6 +179,7 @@ public extension UserDefaults {
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
             dockPreviewWidth,
+            screenGuideScope,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

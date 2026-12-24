@@ -47,6 +47,8 @@ jobs:
           row=AppFeatureTests/MenuBarSecondRowTests
           xcodebuild "${options[@]}" -only-testing:"$row" test
           xcodebuild "${options[@]}" -only-testing:AppFeatureTests -skip-testing:"$row" test-without-building
+          xcodebuild "${options[@]}" -only-testing:ScreenGuideTests -only-testing:AudioVisualizerTests \
+            -only-testing:ModulesTests test
       - name: Build and package
         if: matrix.task == 'release'
         working-directory: ${{ env.SOURCE_DIR }}

@@ -92,6 +92,14 @@ class GeneralVM: ObservableObject {
         }
     }
 
+    var soundWaveEffectDisplay: Bool {
+        get { preferences.soundWaveEffectDisplay }
+        set {
+            objectWillChange.send()
+            preferences.soundWaveEffectDisplay = newValue
+        }
+    }
+
     var showDesktopPet: Bool {
         get {
             preferences.showDesktopPet
@@ -280,6 +288,7 @@ extension GeneralVM {
 
     private func restore(_ backup: SettingsBackup, includeEvolution: Bool) throws {
         SettingsBackup.replace(backup.preferences, in: .standard, isAllowed: SettingsBackup.isExportablePreference)
+        _ = SoundWavePreference.read()
         PlayerAvailabilityPreferences().migrateLegacyAvailability()
         if let sharedDefaults = Self.sharedDefaults {
             SettingsBackup.replace(backup.sharedPreferences, in: sharedDefaults, isAllowed: SettingsBackup.isSharedPreference)

@@ -59,9 +59,9 @@
 		<string>SetDarkModeIntent</string>
 	</array>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Only Switch needs system audio access to mute and set the volume of individual apps</string>
+	<string>Only Switch uses system audio to control individual app volumes and animate sound waves for Apple Music and Spotify.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>Dock Preview requires Accessibility and Screen Recording permissions.</string>
+	<string>OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Only Switch requests Notifications usage to show radio status</string>
 	<key>SUEnableAutomaticChecks</key>

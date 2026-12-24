@@ -172,6 +172,10 @@ struct SettingsView: View {
                 DesktopPetSettingsView(store: settingVM.desktopPetStore)
                     .id(langManager.currentLang)
 
+            case .ScreenGuide:
+                ScreenGuideSettingsView(store: settingVM.screenGuideStore) { settingVM.selection = .ModelProviders }
+                    .id(langManager.currentLang)
+
             case .HideMenubarIcons:
                 HideMenubarIconsSettingView()
 

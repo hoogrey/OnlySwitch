@@ -17,6 +17,7 @@ import FirebaseCore
 import Extensions
 import DesktopPet
 import DesktopPetSkinKit
+import ScreenGuide
 import UserNotifications
 import OnlySwitchPersistence
 import OSLog
@@ -42,12 +43,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             .currentAppearance
     }
     private lazy var updateCheckScheduler = UpdateCheckScheduler.live()
-    private var desktopPetController: DesktopPetController?
+    private(set) var desktopPetController: DesktopPetController?
+    var screenGuideCoordinator: ScreenGuideCoordinator?
     private var desktopPetSkinTask: Task<Void, Never>?
     private var desktopPetPomodoroRefreshTask: Task<Void, Never>?
     private let remoteAccessController = RemoteAccessController()
     private lazy var crashReportPrompt = CrashReportPrompt()
     let dockPreviewController = DockPreviewController()
+    private let dockSoundWave = DockSoundWaveController()
     private lazy var dockPreviewPanelController = DockPreviewPanelController(
         store: dockPreviewController.store,
         updatePreviewFrame: dockPreviewController.updatePreviewFrame
@@ -66,6 +69,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         //for issue #11
         closeWindow()
         switchVM.observeVisibility(of: popover)
+        _ = SoundWavePreference.read()
         let contentView = OnlySwitchListView(
             onPanelSizeChange: { [weak self] size in
                 guard let self, self.popover.contentSize != size else { return }
@@ -89,6 +93,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         SettingsVM.shared.screenshotsStore.send(.task)
         SettingsVM.shared.schedulesStore.send(.task)
         setupDesktopPet()
+        setupScreenGuide()
         setupDockPreview()
         NotchCoverController.shared.start()
 
@@ -97,6 +102,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
         blManager = BluetoothDevicesManager.shared
         RadioStationSwitch.shared.setDefaultRadioStations()
+        if #available(macOS 26, *) { dockSoundWave.start() }
         Bundle.setLanguage(lang: LanguageManager.sharedManager.currentLang)
 
         if AppEntry.didUpdate {
@@ -172,6 +178,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         ReverseScrollDirectionController.shared.suspendForTermination()
         dockPreviewPanelController.stop()
         dockPreviewController.stop()
+        dockSoundWave.stop()
+        NotificationCenter.default.removeObserver(self, name: .screenGuideEnabledChanged, object: nil)
         stopDesktopPetPomodoroRefresh()
         desktopPetSkinTask?.cancel()
         OnlyControlWindow.existing?.onVisibilityChanged = nil
@@ -245,8 +253,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             onClose: {
                 Preferences.shared.showDesktopPet = false
             },
+            onAskAboutScreen: askAboutScreenAction,
             playbackClient: .appLive
         )
+        controller.setScreenGuideEnabled(ScreenGuidePreferencesClient.app.isEnabled())
         desktopPetController = controller
         onlyControlWindow.outsideClickExclusionWindowNumbers = [controller.windowNumber]
         onlyControlWindow.onVisibilityChanged = { [weak controller] isPresented in

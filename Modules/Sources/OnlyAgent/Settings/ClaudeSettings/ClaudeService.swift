@@ -37,7 +37,7 @@ final class ClaudeLive: Sendable {
     }
 
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.claudeAPIKey) var apiKeyShared: String = ""
         let apiKey: String = apiKeyShared
 
@@ -55,7 +55,7 @@ final class ClaudeLive: Sendable {
             "model": model,
             "max_tokens": maximumOutputTokens,
             "system": systemInstructions,
-            "messages": [["role": "user", "content": prompt]],
+            "messages": [["role": "user", "content": Self.userContent(prompt: prompt, images: images)]],
             "stream": true
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -65,9 +65,17 @@ final class ClaudeLive: Sendable {
             let worker = Task { [requestToSend] in
                 do {
                     let (asyncBytes, response) = try await URLSession.shared.bytes(for: requestToSend)
-                    guard let httpResponse = response as? HTTPURLResponse,
-                          httpResponse.statusCode == 200 else {
+                    guard let httpResponse = response as? HTTPURLResponse else {
                         continuation.finish(throwing: ClaudeError.invalidResponse)
+                        return
+                    }
+                    guard httpResponse.statusCode == 200 else {
+                        // Bounded: only used to classify the failure, never shown or logged.
+                        var body = Data()
+                        for try await byte in asyncBytes.prefix(4096) { body.append(byte) }
+                        continuation.finish(throwing: ClaudeError.requestFailed(
+                            status: httpResponse.statusCode, body: String(decoding: body, as: UTF8.self)
+                        ))
                         return
                     }
 
@@ -99,6 +107,16 @@ final class ClaudeLive: Sendable {
         }
     }
 
+    static func userContent(prompt: String, images: [ModelGenerationImage]) -> Any {
+        guard !images.isEmpty else { return prompt }
+        let blocks: [[String: Any]] = images.map { image in
+            ["type": "image", "source": [
+                "type": "base64", "media_type": image.mimeType, "data": image.data.base64EncodedString(),
+            ]]
+        }
+        return blocks + [["type": "text", "text": prompt]]
+    }
+
     @Sendable
     func test() async -> Bool {
         do {
@@ -113,4 +131,5 @@ final class ClaudeLive: Sendable {
 public enum ClaudeError: Error {
     case uninitialized
     case invalidResponse
+    case requestFailed(status: Int, body: String)
 }

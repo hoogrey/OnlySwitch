@@ -110,9 +110,10 @@ final class Preferences: @unchecked Sendable {
         }
     }
 
-    @UserDefaultValue(key: UserDefaults.Key.soundWaveEffectDisplay, defaultValue: true)
-    var soundWaveEffectDisplay:Bool{
-        didSet {
+    var soundWaveEffectDisplay: Bool {
+        get { SoundWavePreference.read() }
+        set {
+            UserDefaults.standard.set(newValue, forKey: UserDefaults.Key.soundWaveEffectDisplay)
             NotificationCenter.default.post(name: .soundWaveToggle, object: nil)
             NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.radioStation)
             NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.backNoises)

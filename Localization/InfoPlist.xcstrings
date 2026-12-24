@@ -154,6 +154,131 @@
         }
       }
     },
+    "NSAudioCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch využívá systémový zvuk k ovládání hlasitosti jednotlivých aplikací a animaci zvukových vln z Apple Music a Spotify."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch nutzt Systemaudio, um die Lautstärke einzelner Apps zu regeln und Schallwellen für Apple Music und Spotify zu animieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch uses system audio to control individual app volumes and animate sound waves for Apple Music and Spotify."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa el audio del sistema para controlar el volumen de cada app y animar las ondas sonoras de Apple Music y Spotify."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit ng Only Switch ang audio ng system para kontrolin ang lakas ng tunog ng bawat app at ipakita ang gumagalaw na sound wave ng Apple Music at Spotify."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch utilise l’audio du système pour régler le volume de chaque app et animer les ondes sonores d’Apple Music et de Spotify."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch upotrebljava zvuk sustava za podešavanje glasnoće pojedinih aplikacija i animaciju zvučnih valova za Apple Music i Spotify."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa l’audio di sistema per regolare il volume delle singole app e animare le onde sonore di Apple Music e Spotify."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch はシステムオーディオを使用して、アプリごとの音量を調整し、Apple Music と Spotify の音に合わせて波形を表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch는 시스템 오디오를 사용해 앱별 음량을 조절하고 Apple Music과 Spotify의 소리에 따라 파형을 표시합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch gebruikt systeemaudio om het volume per app te regelen en geluidsgolven voor Apple Music en Spotify te animeren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch używa dźwięku systemowego do regulacji głośności poszczególnych aplikacji i animowania fal dźwiękowych z Apple Music i Spotify."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Only Switch usa o áudio do sistema para controlar o volume de cada app e animar as ondas sonoras do Apple Music e do Spotify."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch использует системный звук для регулировки громкости отдельных приложений и анимации звуковых волн в Apple Music и Spotify."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používa systémový zvuk na ovládanie hlasitosti jednotlivých apiek a animáciu zvukových vĺn z Apple Music a Spotify."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch waxay codka nidaamka u isticmaashaa hagaajinta codka ab kasta iyo muujinta hirarka codka dhaqaaqaya ee Apple Music iyo Spotify."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch, uygulamaların ses düzeyini ayrı ayrı ayarlamak ve Apple Music ile Spotify için ses dalgalarını canlandırmak üzere sistem sesini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch використовує системний звук для регулювання гучності окремих програм і анімації звукових хвиль Apple Music і Spotify."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 需要访问系统音频，以调节各个 App 的音量，并为 Apple Music 和 Spotify 显示动态声波。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 需要取用系統音訊，以調整各個 App 的音量，並為 Apple Music 和 Spotify 顯示動態聲波。"
+          }
+        }
+      }
+    },
     "NSBluetoothAlwaysUsageDescription" : {
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",
@@ -196,121 +321,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Náhled oken v Docku vyžaduje oprávnění Zpřístupnění a Záznam obrazovky."
+            "value" : "OnlySwitch snímá okna pro náhledy v Docku, ikony v řádku nabídek a otázky, které pokládáte funkci Screen Guide."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Dock-Fenstervorschau benötigt Bedienungshilfen und Bildschirmaufnahme."
+            "value" : "OnlySwitch nimmt Fenster auf – für Dock-Vorschauen, Menüleistensymbole und die Fragen, die du Screen Guide stellst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock Preview requires Accessibility and Screen Recording permissions."
+            "value" : "OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La vista previa del Dock requiere permisos de Accesibilidad y Grabación de pantalla."
+            "value" : "OnlySwitch captura ventanas para las vistas previas del Dock, los iconos de la barra de menús y las preguntas que haces a Screen Guide."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kailangan ng Preview sa Dock ang pahintulot sa Accessibility at Pag-record ng Screen."
+            "value" : "Kinukunan ng OnlySwitch ang mga window para sa mga preview sa Dock, mga icon sa menu bar at mga tanong mo sa Screen Guide."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’aperçu du Dock nécessite les autorisations Accessibilité et Enregistrement de l’écran."
+            "value" : "OnlySwitch capture des fenêtres pour les aperçus du Dock, les icônes de la barre des menus et les questions que vous posez à Screen Guide."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregled prozora u Docku zahtijeva dopuštenja za pristupačnost i snimanje zaslona."
+            "value" : "OnlySwitch snima prozore za preglede u Docku, ikone na traci izbornika i pitanja koja postavljate značajci Screen Guide."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteprima Dock richiede le autorizzazioni Accessibilità e Registrazione schermo."
+            "value" : "OnlySwitch acquisisce le finestre per le anteprime del Dock, le icone della barra dei menu e le domande che fai a Screen Guide."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dockプレビューにはアクセシビリティと画面収録の許可が必要です。"
+            "value" : "OnlySwitchは、Dockプレビュー、メニューバーアイコン、およびScreen Guideへの質問のためにウインドウを取り込みます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock 미리보기에는 손쉬운 사용 및 화면 기록 권한이 필요합니다."
+            "value" : "OnlySwitch는 Dock 미리보기, 메뉴 막대 아이콘, Screen Guide에 하는 질문을 위해 윈도우를 캡처합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock-voorvertoning vereist toegang tot Toegankelijkheid en Schermopname."
+            "value" : "OnlySwitch legt vensters vast voor Dock-voorvertoningen, menubalksymbolen en de vragen die je aan Screen Guide stelt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podgląd Docka wymaga uprawnień Dostępność i Nagrywanie ekranu."
+            "value" : "OnlySwitch przechwytuje okna na potrzeby podglądów w Docku, ikon na pasku menu i pytań zadawanych w Screen Guide."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Prévia do Dock requer permissões de Acessibilidade e Gravação de Tela."
+            "value" : "O OnlySwitch captura janelas para as prévias do Dock, os ícones da barra de menus e as perguntas que você faz ao Screen Guide."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для предпросмотра Dock нужен доступ к Универсальному доступу и записи экрана."
+            "value" : "OnlySwitch снимает окна для предпросмотра в Dock, значков в строке меню и вопросов, которые вы задаёте Screen Guide."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Náhľad okien v Docku vyžaduje prístup k Prístupnosti a Nahrávaniu obrazovky."
+            "value" : "OnlySwitch sníma okná pre náhľady v Docku, ikony na lište a otázky, ktoré kladiete funkcii Screen Guide."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hordhaca Dock wuxuu u baahan yahay oggolaanshaha Helitaanka iyo Duubista Shaashadda."
+            "value" : "OnlySwitch wuxuu qabtaa daaqadaha loogu talagalay hordhaca Dock, astaamaha baarka menu-ga iyo su'aalaha aad weydiiso Screen Guide."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock Önizlemesi için Erişilebilirlik ve Ekran Kaydı izinleri gerekir."
+            "value" : "OnlySwitch; Dock önizlemeleri, menü çubuğu simgeleri ve Screen Guide'a sorduğunuz sorular için pencereleri yakalar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для перегляду Dock потрібні дозволи Універсального доступу та запису екрана."
+            "value" : "OnlySwitch знімає вікна для попереднього перегляду в Dock, значків у смузі меню та запитань, які ви ставите Screen Guide."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "程序坞预览需要辅助功能和屏幕录制权限。"
+            "value" : "OnlySwitch 会截取窗口，用于程序坞预览、菜单栏图标以及你向“屏幕向导”（Screen Guide）提出的问题。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock 預覽需要輔助使用和螢幕錄製權限。"
+            "value" : "OnlySwitch 會擷取視窗，用於 Dock 預覽、選單列圖像以及你向 Screen Guide 提出的問題。"
           }
         }
       }

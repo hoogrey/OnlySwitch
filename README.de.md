@@ -32,6 +32,14 @@ Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungs
 
 *Radio vor dem Start in Local 3.9.0. Während der Wiedergabe zeigt 3.9.3 zusätzlich den aktiven Stream, die Audiodaten und das Menü für den Abschalttimer.*
 
+Ab 3.14.0 gilt **Einstellungen → Allgemein → Schallwelleneffekt** für Radio, Apple Music und Spotify. Die bisherige Einstellung bleibt erhalten. Während der Wiedergabe hat das Radio Vorrang. Für das tatsächliche Spektrum externer Player sind macOS 14.4 oder neuer und Zugriff auf das Systemaudio erforderlich. Ohne Audiosignal erscheinen simulierte Wellen. Ab macOS 26 leuchtet bei erteiltem Zugriff auf die Bedienungshilfen auch das Dock. „Transparenz reduzieren“ blendet diesen Effekt aus.
+
+### Screen Guide
+
+Aktiviere unter macOS 26 oder neuer **Einstellungen → Screen Guide**, wähle ein Modell mit Bildunterstützung und lege einen Tastaturkurzbefehl fest. Drücke den Kurzbefehl oder wähle per Rechtsklick auf das Desktop-Haustier **Zum Bildschirm fragen**. Prüfe den Aufnahmebereich und gib deine Frage ein. Der Assistent antwortet mit Text und kann Bedienelemente markieren. Er führt keine Klicks oder Tastatureingaben aus.
+
+Screen Guide ist anfangs deaktiviert. Die Aufnahme erfordert Zugriff auf die Bildschirmaufnahme. Bedienungshilfen verbessern die Positionsbestimmung. Standardmäßig wird das vorderste Fenster erfasst. Ist kein Fenster verfügbar, zeigt die Auswahl „Ganzer Bildschirm“ an. Bestätige Anbieter und Host vor der ersten Übertragung an dieses Ziel. Beim Absenden erhält das Modell die Frage und das Bildschirmfoto. Local speichert die Bilder nicht. Aktivierung und Zustimmung sind von der Sicherung ausgenommen.
+
 ### Tailscale und Dock Preview
 
 - **Tailscale** nutzt den eingerichteten offiziellen Client auch beim Start aus der grafischen App im CLI-Modus. Der Verbindungsschalter und das Kopieren der lokalen IP bleiben verfügbar. Ab 3.10.0 zeigt „Einstellungen → Tailscale → Geräte“ die für das aktive Konto sichtbaren anderen Geräte und ihren Onlinestatus. Du kannst die Tailscale-IP kopieren oder Geräte oben anheften. Die Auswahl wird pro Konto auf diesem Mac gespeichert und ist von der Einstellungssicherung ausgeschlossen.
@@ -76,7 +84,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.13.0 (Build 344)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.14.0 (Build 345)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.

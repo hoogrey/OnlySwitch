@@ -11,7 +11,22 @@ import CodexKit
 import Foundation
 import Networking
 
-public enum ModelGenerationPurpose: String, Codable, Sendable { case chat, aphrodite, agent }
+public enum ModelGenerationPurpose: String, Codable, Sendable {
+    case chat, aphrodite, agent, screenGuide
+
+    /// Screen Guide sends screenshots, which must never reach CodexKit's on-disk thread store.
+    var usesTransientCodexRuntime: Bool { self == .screenGuide }
+}
+
+public struct ModelGenerationImage: Equatable, Sendable {
+    public var data: Data
+    public var mimeType: String
+
+    public init(data: Data, mimeType: String) {
+        self.data = data
+        self.mimeType = mimeType
+    }
+}
 
 public enum ModelProviderServiceError: Error, Sendable {
     case unsupportedPlatform
@@ -25,11 +40,15 @@ public struct ModelGenerationRequest: Equatable, Sendable {
     public var prompt: String
     public var maximumOutputTokens: Int
     public var conversationID: UUID?
+    public var images: [ModelGenerationImage]
+    public let authorizedDestinationID: String?
 
-    public init(provider: ModelProvider, model: String, purpose: ModelGenerationPurpose, systemInstructions: String, prompt: String, maximumOutputTokens: Int, conversationID: UUID? = nil) {
+    public init(provider: ModelProvider, model: String, purpose: ModelGenerationPurpose, systemInstructions: String, prompt: String, maximumOutputTokens: Int, conversationID: UUID? = nil, images: [ModelGenerationImage] = [], authorizedDestinationID: String? = nil) {
         self.provider = provider; self.model = model; self.purpose = purpose
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.maximumOutputTokens = maximumOutputTokens
         self.conversationID = conversationID
+        self.images = images
+        self.authorizedDestinationID = authorizedDestinationID
     }
 }
 
@@ -142,15 +161,16 @@ extension ModelProviderService: DependencyKey {
             }
             return accumulatedContent
         } generateApp: { request in
+            guard request.purpose != .screenGuide else { throw ModelRequestFailure.other }
             if request.provider == .codex {
                 return try await codexClient.generateApp(request)
             }
             let stream: AsyncThrowingStream<ModelStreamEvent, Error>
             switch request.provider {
-            case .ollama: stream = try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions)
-            case .openai: stream = try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
-            case .gemini: stream = try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
-            case .claude: stream = try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
+            case .ollama: stream = try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images)
+            case .openai: stream = try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .gemini: stream = try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .claude: stream = try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
             case .codex: fatalError("handled above")
             }
             var result = ""
@@ -160,12 +180,14 @@ extension ModelProviderService: DependencyKey {
             }
             return result
         } instructedChatStream: { request in
+            let host = try request.authorizedScreenGuideHost()
+            try Task.checkCancellation()
             switch request.provider {
-            case .ollama: return try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions)
-            case .openai: return try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
+            case .ollama: return try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images, pinnedHost: host)
+            case .openai: return try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images, pinnedHost: host)
             case .codex: return try await codexClient.instructedChatStream(request)
-            case .gemini: return try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
-            case .claude: return try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens)
+            case .gemini: return try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .claude: return try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
             }
         } test: { provider in
             switch provider {

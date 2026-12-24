@@ -42,6 +42,15 @@ struct GeneralView: View, EmailProvider {
                         .monospacedDigit()
                         .accessibilityHidden(true)
                 }
+
+                Toggle(isOn: $generalVM.soundWaveEffectDisplay) {
+                    Text("Sound Wave Effect".localized())
+                    if #available(macOS 26, *) {
+                        Text("Showing sound waves in the Dock requires Accessibility access.".localized())
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 
                 Picker("Language:".localized(), selection: Binding(
                     get: { langManager.currentLang },

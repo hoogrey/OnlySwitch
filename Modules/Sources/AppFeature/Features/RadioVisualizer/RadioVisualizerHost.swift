@@ -1,34 +1,48 @@
 import AudioVisualizer
+import Dependencies
 import Extensions
 import SwiftUI
 
-/// Decorative spectrum glow, subscribed only while this host is visible and radio is playing.
+/// Radio owns the display while playing. Visible hosts otherwise share the external music tap.
 struct RadioVisualizerHost: View {
     let isHostVisible: Bool
     @ObservedObject private var item = RadioStationSwitch.shared.playerItem
-    @AppStorage(UserDefaults.Key.soundWaveEffectDisplay) private var enabledData = Data()
+    @Dependency(\.musicVisualizer) private var music
+    @AppStorage(UserDefaults.Key.soundWaveEffectDisplay) private var enabled = true
     @State private var model = WaveformRenderModel()
+    @State private var external: MusicVisualizerInput?
 
     private struct SubscriptionID: Equatable {
-        let active: Bool
-        let stationID: UUID
-    }
-
-    private var active: Bool {
-        VisualizerActivity.isActive(enabled: RadioVisualizerPreference.isEnabled(enabledData),
-                                    isPlaying: item.isPlaying, isHostVisible: isHostVisible)
+        var visible: Bool
+        var stationID: UUID?
     }
 
     var body: some View {
-        AmbientGlowView(model: model, forceIdle: !item.isPlaying, isAnimating: active)
-            .task(id: SubscriptionID(active: active, stationID: item.id)) {
+        let station = item.isPlaying ? item.id : nil
+        let visible = enabled && isHostVisible
+        let active = VisualizerActivity.isActive(enabled: enabled, isPlaying: station != nil || external != nil,
+                                                 isHostVisible: isHostVisible)
+        AmbientGlowView(model: model, forceIdle: false, isAnimating: active)
+            .opacity(active ? 1 : 0)
+            .task(id: SubscriptionID(visible: visible, stationID: station)) {
+                external = nil
                 model.reset()
-                guard active else { return }
-                for await frame in RadioSpectrumHub.shared.frames() {
-                    guard !Task.isCancelled else { break }
-                    model.receive(frame)
+                guard visible else { return }
+                if station != nil {
+                    for await frame in RadioSpectrumHub.shared.frames() {
+                        guard !Task.isCancelled else { break }
+                        model.receive(frame)
+                    }
+                } else {
+                    for await update in music.updates() {
+                        guard !Task.isCancelled else { break }
+                        if external != update.input {
+                            model.reset()
+                            external = update.input
+                        }
+                        if let frame = update.frame { model.receive(frame) }
+                    }
                 }
             }
-            .isHidden(!active, remove: true)
     }
 }

@@ -4,6 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class DesktopPetPresentation {
+    var isScreenGuideEnabled = false
     var isActive = false
     var isDragging = false
     var isControlPresented = false

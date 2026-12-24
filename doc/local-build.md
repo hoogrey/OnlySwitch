@@ -26,7 +26,7 @@ python3 Scripts/package-local-onlyswitch.py --ad-hoc \
 
 ## Build on GitHub Actions and sign on your Mac
 
-Use the **Local unsigned build** workflow on `main` in `hoogrey/OnlySwitch`. It runs only on manual dispatch. Two standard macOS runners run the AppFeature tests and build an unsigned universal Release. Each uses a fresh workspace with Xcode 27.3. The unsigned ZIP, revision and checksum expire after one day. The workflow has read-only repository access and does not need signing secrets.
+Use the **Local unsigned build** workflow on `main` in `hoogrey/OnlySwitch`. It runs only on manual dispatch. Two standard macOS runners run AppFeature, ScreenGuide, AudioVisualizer and Modules tests and build an unsigned universal Release. Each uses a fresh workspace with Xcode 27.3. The unsigned ZIP, revision and checksum expire after one day. The workflow has read-only repository access and does not need signing secrets.
 
 From a clean checkout of the trusted revision on `main`, use an authenticated GitHub CLI to start the workflow. Copy the run ID from the resulting URL. Wait for both jobs to pass before packaging on the maintainer Mac.
 

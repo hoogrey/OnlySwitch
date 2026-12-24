@@ -13,17 +13,18 @@ import Ollama
 
 @available(macOS 26.0, *)
 final class OllamaLive: Sendable {
-    private let client = LockIsolated<Client?>(nil)
+    private let client = LockIsolated<(host: URL, client: Client)?>(nil)
     
     @MainActor
-    private func getOrCreateClient() -> Client {
-        if let existing = client.value {
-            return existing
-        }
+    private func getOrCreateClient(pinnedHost: String? = nil) -> Client {
         @Shared(.ollamaUrl) var ollamaUrl: String
-        let url = URL(string: ollamaUrl) ?? URL(string: "http://localhost:11434")!
+        let url = URL(string: pinnedHost ?? ollamaUrl) ?? URL(string: "http://localhost:11434")!
+        // An imported settings backup changes the host without `setHost`.
+        if let existing = client.value, existing.host == url {
+            return existing.client
+        }
         let newClient = Client(host: url)
-        client.setValue(newClient)
+        client.setValue((url, newClient))
         return newClient
     }
     
@@ -34,7 +35,7 @@ final class OllamaLive: Sendable {
         Task { @MainActor in
             let url = URL(string: host) ?? URL(string: "http://localhost:11434")!
             let newClient = Client(host: url)
-            client.setValue(newClient)
+            client.setValue((url, newClient))
         }
     }
     
@@ -63,16 +64,22 @@ final class OllamaLive: Sendable {
         return finalText
     }
     
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
-        let client = await MainActor.run { getOrCreateClient() }
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, images: [ModelGenerationImage] = [], pinnedHost: String? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+        let client = await MainActor.run { getOrCreateClient(pinnedHost: pinnedHost) }
+        let modelID = Model.ID(rawValue: model) ?? "gpt-oss"
+        if !images.isEmpty, let info = try? await client.showModel(modelID), !info.capabilities.contains(.vision) {
+            throw ModelRequestFailure.imageUnsupported
+        }
+        try Task.checkCancellation()
         let stream = try await MainActor.run {
             try client.chatStream(
-                model: Model.ID(rawValue: model) ?? "gpt-oss",
+                model: modelID,
                 messages: [
                     .system(systemInstructions),
-                    .user(prompt)
+                    .user(prompt, images: images.isEmpty ? nil : images.map(\.data))
                 ],
-                think: true
+                // Models without thinking support reject `think`, and vision models often lack it.
+                think: images.isEmpty ? true : nil
             )
         }
         
