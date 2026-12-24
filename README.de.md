@@ -34,6 +34,8 @@ Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungs
 
 Ab 3.14.0 gilt **Einstellungen → Allgemein → Schallwelleneffekt** für Radio, Apple Music und Spotify. Die bisherige Einstellung bleibt erhalten. Während der Wiedergabe hat das Radio Vorrang. Für das tatsächliche Spektrum externer Player sind macOS 14.4 oder neuer und Zugriff auf das Systemaudio erforderlich. Ohne Audiosignal erscheinen simulierte Wellen. Ab macOS 26 leuchtet bei erteiltem Zugriff auf die Bedienungshilfen auch das Dock. „Transparenz reduzieren“ blendet diesen Effekt aus.
 
+Version 3.14.1 behebt einen Absturz beim Laden von Albumcovern aus Apple Music in Only Control. Fehlt das Cover oder lässt es sich nicht lesen, zeigt die Karte eine Musiknote an. Titelinformationen und Wiedergabesteuerung bleiben verfügbar.
+
 ### Screen Guide
 
 Aktiviere unter macOS 26 oder neuer **Einstellungen → Screen Guide**, wähle ein Modell mit Bildunterstützung und lege einen Tastaturkurzbefehl fest. Drücke den Kurzbefehl oder wähle per Rechtsklick auf das Desktop-Haustier **Zum Bildschirm fragen**. Prüfe den Aufnahmebereich und gib deine Frage ein. Der Assistent antwortet mit Text und kann Bedienelemente markieren. Er führt keine Klicks oder Tastatureingaben aus.
@@ -84,7 +86,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.14.0 (Build 345)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.14.1 (Build 346)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.

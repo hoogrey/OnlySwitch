@@ -1,4 +1,5 @@
 #pragma once
+#import "AppleMusicArtwork.h"
 #import "CBBlueLightClient.h"
 #import "CBTrueToneClient.h"
 #import "BrightnessControl.h"

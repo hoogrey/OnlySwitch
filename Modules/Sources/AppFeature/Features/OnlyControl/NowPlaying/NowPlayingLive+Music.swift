@@ -1,6 +1,7 @@
 import AppKit
 import Extensions
 import OnlyControl
+import OnlySwitchObjC
 
 /// Apple Music and Spotify. Polling never launches a player and never shows the Automation prompt;
 /// only `requestAccess` (a "Grant Access" tap) may ask.
@@ -87,7 +88,7 @@ enum NowPlayingMusicLive {
             )
             let key = "\(title ?? "")|\(artist ?? "")|\(track?.album ?? "")"
             if appleMusicArtwork?.key != key {
-                let data = (track?.artworks?().firstObject as? iTunesArtwork)?.rawData
+                let data = OnlySwitchAppleMusicArtworkData(track)
                 appleMusicArtwork = CachedArtwork(key: key, artwork: data.map(NowPlayingArtwork.image))
             }
             artwork = appleMusicArtwork?.artwork
