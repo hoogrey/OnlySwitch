@@ -233,13 +233,17 @@ struct ScreenGuideFeatureTests {
             $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.hasAccessibility = { false }
+            $0.screenGuideVoice.microphone = { .denied }
+            $0.screenGuideVoice.supportedLocales = { [] }
         }
         await store.send(.refresh) {
             $0.captureScope = .display
             $0.destination = Self.destination
             $0.hasConsent = true
             $0.hasScreenRecording = true
+            $0.microphone = .denied
         }
+        await store.receive(\.speechLocalesLoaded)
         await store.send(.resetConsentTapped) { $0.hasConsent = false }
     }
 }
