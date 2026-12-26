@@ -227,7 +227,14 @@ struct ScreenGuideFeatureTests {
         let consent = LockIsolated(true)
         let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
             $0.screenGuideModel.destination = { Self.destination }
+            $0.screenGuideModel.selected = { nil }
             $0.screenGuidePreferences.isEnabled = { false }
+            $0.screenGuidePreferences.actModel = { nil }
+            $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
+            $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.scope = { .display }
             $0.screenGuidePreferences.hasConsent = { _ in consent.value }
             $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }

@@ -535,13 +535,19 @@ struct RemoteCatalogMonitorTests {
     @Test(.timeLimit(.minutes(1)))
     func overlappingRefreshCannotPublishOlderCatalogAsNewerRevision() async throws {
         let provider = SuspendedCatalogProvider(initial: [.darkModeDescriptor])
-        let monitor = RemoteCatalogMonitor(provider: await provider.provider, observeNotifications: false)
+        let coalesced = CoalescedRefreshProbe()
+        let monitor = RemoteCatalogMonitor(
+            provider: await provider.provider,
+            observeNotifications: false,
+            refreshCoalescedObserver: { coalesced.record() }
+        )
 
         #expect(try await monitor.current().revision == 1)
         async let first = monitor.requestRefresh()
         async let second = monitor.requestRefresh()
 
         await provider.waitUntilSuspendedCalls(1)
+        await coalesced.waitUntilCount(1)
         await provider.resumeOldest(with: [.hideDesktopDescriptor])
         await provider.waitUntilSuspendedCalls(2)
         await provider.resumeNewest(with: [.muteDescriptor])
@@ -595,6 +601,7 @@ struct RemoteCatalogMonitorTests {
                 throw CancellationError()
             }
         )
+        var changes = monitor.changes.makeAsyncIterator()
         _ = try await monitor.current()
         await source.failNextLoad()
         await monitor.setAuthenticatedSessionCount(1)
@@ -605,7 +612,11 @@ struct RemoteCatalogMonitorTests {
         continuation.yield(())
         await source.waitUntilCalls(3)
 
-        #expect(try await monitor.current().revision == 2)
+        // The provider's call can return before the monitor publishes the changed snapshot.
+        let published = try #require(await changes.next())
+        #expect(published.revision == 2)
+        #expect(published.controls == [Self.descriptor(id: .init(kind: .builtIn, value: "1"), available: false)])
+        #expect(try await monitor.current() == published)
         continuation.finish()
         await monitor.stop()
     }
