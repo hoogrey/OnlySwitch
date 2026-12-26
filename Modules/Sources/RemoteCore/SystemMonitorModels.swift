@@ -40,7 +40,7 @@ public enum SystemMonitorMetric: String, CaseIterable, Codable, Hashable, Sendab
         case .cpu, .memory, .network: true
         case .gpu, .disk: false
         #if os(macOS)
-        case .battery: false
+        case .battery: true
         #endif
         }
     }
@@ -327,15 +327,31 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
 public struct SystemMonitorHistory: Equatable, Sendable {
     public static let maximumSampleCount = 60
     public private(set) var snapshots: [SystemMonitorSnapshot]
+    /// Indices into `snapshots` that start a new segment, including duplicate timestamps.
+    public private(set) var segmentStartIndices: Set<Int> = []
+    private var pendingDiscontinuity = false
 
     public init(snapshots: [SystemMonitorSnapshot] = []) {
         self.snapshots = Array(snapshots.suffix(Self.maximumSampleCount))
     }
 
+    /// Stop connecting power samples across a paused or failed stream.
+    public mutating func markDiscontinuity() {
+        if snapshots.last?.battery?.value?.health?.netPowerWatts != nil {
+            pendingDiscontinuity = true
+        }
+    }
+
     public mutating func append(_ snapshot: SystemMonitorSnapshot) {
+        if pendingDiscontinuity {
+            segmentStartIndices.insert(snapshots.count)
+            pendingDiscontinuity = false
+        }
         snapshots.append(snapshot)
         if snapshots.count > Self.maximumSampleCount {
-            snapshots.removeFirst(snapshots.count - Self.maximumSampleCount)
+            let removedCount = snapshots.count - Self.maximumSampleCount
+            snapshots.removeFirst(removedCount)
+            segmentStartIndices = Set(segmentStartIndices.compactMap { $0 >= removedCount ? $0 - removedCount : nil })
         }
     }
 }

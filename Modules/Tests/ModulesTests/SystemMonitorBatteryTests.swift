@@ -28,6 +28,36 @@ struct SystemMonitorBatteryTests {
         #expect(try JSONDecoder().decode(RemoteMessage.self, from: JSONEncoder().encode(message)) == message)
     }
 
+    @Test func healthStaysLocalAndOldPayloadsRemainCompatible() throws {
+        let health = SystemMonitorBatteryHealth(estimatedMaximumCapacity: 1, cycleCount: 19)
+        let old = SystemMonitorBattery(charge: 0.8, state: .charging)
+        #expect(old.health == nil)
+        let battery = SystemMonitorBattery(charge: 0.8, state: .charging, minutesRemaining: 30, health: health)
+        let data = try JSONEncoder().encode(battery)
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        #expect(object["health"] == nil)
+        let decoded = try JSONDecoder().decode(SystemMonitorBattery.self, from: data)
+        #expect(decoded.health == nil)
+        #expect(decoded.charge == battery.charge)
+        #expect(decoded.state == battery.state)
+        #expect(decoded.minutesRemaining == battery.minutesRemaining)
+        let future = Data(#"{"charge":0.8,"state":"charging","minutesRemaining":30,"health":{"cycleCount":99}}"#.utf8)
+        #expect(try JSONDecoder().decode(SystemMonitorBattery.self, from: future) == decoded)
+    }
+
+    @Test func healthRejectsInvalidValuesAndPreservesRealZero() {
+        let invalid = SystemMonitorBatteryHealth(estimatedMaximumCapacity: .nan, cycleCount: -1, netPowerWatts: .infinity, adapterPowerWatts: 0, temperatureCelsius: -.infinity)
+        #expect(invalid == SystemMonitorBatteryHealth())
+        let bounded = SystemMonitorBatteryHealth(estimatedMaximumCapacity: 1.2, cycleCount: 0, netPowerWatts: 0, adapterPowerWatts: 65, temperatureCelsius: -2)
+        #expect(bounded.estimatedMaximumCapacity == 1)
+        #expect(bounded.cycleCount == 0)
+        #expect(bounded.netPowerWatts == 0)
+        #expect(bounded.adapterPowerWatts == 65)
+        #expect(bounded.temperatureCelsius == -2)
+        #expect(SystemMonitorBatteryHealth(estimatedMaximumCapacity: -1, netPowerWatts: -12).estimatedMaximumCapacity == 0)
+        #expect(SystemMonitorBatteryHealth(netPowerWatts: -12).netPowerWatts == -12)
+    }
+
     @Test func aStateFromANewerMacDecodesAsUnknown() throws {
         let json = Data(#"{"charge":0.05,"state":"limited","minutesRemaining":30}"#.utf8)
         let battery = try JSONDecoder().decode(SystemMonitorBattery.self, from: json)
@@ -83,7 +113,12 @@ struct SystemMonitorBatteryTests {
         let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
         let languages = ["cs", "de", "en", "es", "fil", "fr", "hr", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "sk", "so", "tr", "uk", "zh-Hans", "zh-Hant"]
-        for key in ["Battery", "Battery %@", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full"] {
+        for key in [
+            "Battery", "Battery %@", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full",
+            "Battery Health", "Estimated Maximum Capacity", "Cycle Count", "Net Battery Power", "Adapter Power",
+            "Battery Temperature", "Battery power history", "Positive values mean charging, negative values mean discharging.",
+            "Power reported by the adapter, not the current draw.",
+        ] {
             let entry = try #require(strings[key], "Missing \(key)")
             #expect(entry["extractionState"] as? String == "manual")
             let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
@@ -100,7 +135,7 @@ struct SystemMonitorBatteryTests {
         // SystemStatusModuleView converts by raw value and falls back to CPU.
         #expect(OnlyControlStatusMetric.allCases.map(\.rawValue) == SystemMonitorMetric.allCases.map(\.rawValue))
         #expect(SystemMonitorMetric.allCases.last == .battery)
-        #expect(SystemMonitorMetric.battery.supportsDisclosure == false)
+        #expect(SystemMonitorMetric.battery.supportsDisclosure)
     }
 
     @Test func batteryIsOfferedOnlyWhenTheMacReportsOne() {

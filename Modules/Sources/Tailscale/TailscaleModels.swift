@@ -155,7 +155,8 @@ public enum TailscaleStrings {
         "Tailscale Relayed", "Tailscale No Connection", "Tailscale Checking",
         "Tailscale Local IP", "Tailscale Stop Check", "Tailscale Copied", "Tailscale Minimum",
         "Tailscale Average", "Tailscale Maximum", "Tailscale Latency",
-        "Tailscale Diagnostics", "Tailscale Probe Result", "Tailscale Probe Timeout", "Tailscale Probe CLI Failure",
+        "Tailscale Diagnostics", "Tailscale Probe Result", "Tailscale Probe Timeout", "Tailscale High Latency",
+        "Tailscale Probe CLI Failure",
         "Tailscale Probe Window", "Tailscale Probe Timeouts", "Tailscale Direct Replies", "Tailscale DERP Region",
         "Tailscale Current", "Tailscale Jitter", "Tailscale Probe Explanation", "Tailscale Copy Diagnostics", "Tailscale Restart Check"
     ]

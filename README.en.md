@@ -60,16 +60,27 @@ Press ⌘F in Settings, type a search, then choose a result or press Return to o
 
 On Macs with a built-in battery, System Monitor, menu bar metrics and Only Control can show charge, charging state and the system’s estimated time remaining.
 
+### Battery health in 3.17.0
+
+Open System Monitor in the menu bar panel or Only Control and expand **Battery → Battery Health**. This also works in compact mode. If the card is hidden, enable Battery under Settings → System Monitor → Dashboard.
+
+- **Estimated Maximum Capacity** compares the battery’s reported capacity with its design capacity. The estimate is capped at 100% and may differ from System Settings. The card also shows cycle count, battery temperature and the available power reported by the adapter.
+- **Net Battery Power** is positive when charging and negative when discharging. The chart keeps the latest 60 monitor samples in memory and shows gaps for pauses or missing readings. Total Mac power use cannot be inferred from either the battery or adapter value alone.
+
+Only Macs with a built-in battery show the card. Missing readings appear as Unavailable. Health data stays on this Mac. The standalone menu bar battery indicator does not trigger extra monitoring.
+
+![Compact battery health card and net power history with sample readings](doc/images/local/en/battery-health.png)
+
 ### Tailscale and Dock Preview
 
 - **Tailscale** uses the configured official client in CLI mode, including when launched from the graphical app. The connection switch and local IP copy action remain available. In 3.10.0, Settings → Tailscale → Devices lists other devices visible to the active account and their online status. Copy a peer’s Tailscale IP or pin it to the top. Pins stay on this Mac, separate for each account and excluded from settings backups.
 - **3.10.1** organizes Tailscale settings into Devices, Accounts and Network Settings. Click a local or peer IP to copy it. Devices refreshes every 10 seconds, with pinned devices first and online devices first within each group. The Tailscale tab in the menu bar and Only Control also lets you view devices, copy IPs, pin devices and check connections. It is visible by default. Hide or reorder it in Settings → Tabs without disconnecting the VPN.
-- **Check Connection** probes one device about once a second. The client reports the node’s online status. Actual replies establish reachability, latency and the direct or relayed path, including the DERP region in that reply. A missing reply after one second marks that probe as timed out. CLI failures appear separately.
+- **Check Connection** probes one device at a time. It aims for one sample per second and waits for each check to finish before starting the next. Tailscale reports whether the device is online. Replies identify the direct or relayed path and any DERP region. Version 3.17.0 extends the per-probe timeout from one to three seconds. Replies of 1,000 ms or more are marked **High latency** and count in full. A timeout applies only to that probe. CLI errors appear separately.
 - The last 30 probes count replies and timeouts. The timeout rate divides timeouts by that count, excluding CLI errors. The direct rate uses all replies as its denominator. The graph and current, average, minimum and maximum latencies use valid replies. Jitter averages absolute latency differences between consecutive replies, breaking the sequence at a timeout. **This check cannot measure Moonlight video packet loss.**
 - **Stop Test** keeps the results. **Restart check** starts a fresh window. Leaving Devices, switching accounts or disconnecting stops the check. **Copy redacted diagnostics** includes status, statistics and the current relay region. It omits names, accounts, IP addresses and command output.
 - **Dock Preview:** hover over a Dock app to view and select its windows, with an adjustable preview width. Local improves window matching across Spaces and rejects transparent captures. Availability depends on permissions and window state.
 
-![Single-device Tailscale diagnostics with latency and timeout statistics](doc/images/local/en/tailscale.png)
+![Tailscale shows a 2821 ms relay reply and two timeout gaps in sample data](doc/images/local/en/tailscale.png)
 
 ### Smart disk ejection
 
@@ -120,7 +131,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.16.0 (Build 348)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.17.0 (Build 349)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
@@ -136,7 +147,7 @@ Starting with 3.9.2, releases use a fixed self-signed certificate without Apple 
 
 ![OnlySwitch Local About page](doc/images/local/en/about.png)
 
-*About in Local 3.16.0 (Build 348) shows the installed version and the release history available when the screenshot was taken, before publication.*
+*About in Local 3.17.0 (Build 349) shows the installed version and the release history available when the screenshot was taken, before publication.*
 
 ## Data and migration
 

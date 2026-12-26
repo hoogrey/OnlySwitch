@@ -19,10 +19,13 @@ struct MacBatteryReader: Sendable {
     }
 
     /// `nil` when there is no battery. A failed read counts as unavailable only on a Mac known to have one.
-    func read(isBatteryKnown: Bool = false) -> MetricAvailability<SystemMonitorBattery>? {
+    func read(
+        isBatteryKnown: Bool = false,
+        health: ([String: Any]) -> SystemMonitorBatteryHealth? = { _ in nil }
+    ) -> MetricAvailability<SystemMonitorBattery>? {
         guard let sources = powerSources() else { return isBatteryKnown ? .unavailable : nil }
         guard let source = Self.internalBattery(in: sources) else { return nil }
-        return Self.battery(from: source).map(MetricAvailability.available) ?? .unavailable
+        return Self.battery(from: source, health: health).map(MetricAvailability.available) ?? .unavailable
     }
 
     private static func internalBattery(in sources: [[String: Any]]) -> [String: Any]? {
@@ -32,7 +35,10 @@ struct MacBatteryReader: Sendable {
         }
     }
 
-    private static func battery(from source: [String: Any]) -> SystemMonitorBattery? {
+    private static func battery(
+        from source: [String: Any],
+        health: ([String: Any]) -> SystemMonitorBatteryHealth?
+    ) -> SystemMonitorBattery? {
         guard let current = source[kIOPSCurrentCapacityKey] as? Int,
               let maximum = source[kIOPSMaxCapacityKey] as? Int, maximum > 0, current >= 0 else { return nil }
         let state = state(of: source)
@@ -42,7 +48,7 @@ struct MacBatteryReader: Sendable {
         case .full, .pluggedIn, .unknown: nil
         }
         return SystemMonitorBattery(
-            charge: Double(current) / Double(maximum), state: state, minutesRemaining: minutes
+            charge: Double(current) / Double(maximum), state: state, minutesRemaining: minutes, health: health(source)
         )
     }
 

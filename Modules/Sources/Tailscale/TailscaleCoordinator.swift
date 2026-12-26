@@ -79,17 +79,12 @@ actor TailscaleCoordinator {
         let active = try await readAccounts(path).first(where: \.isActive)?.id
         try Task.checkCancellation()
         guard !mutationInFlight, ticket == revision, active == accountID else { throw TailscaleError.busy }
-        let result = try await run(path, ["ping", "--c", "1", "--timeout", "1s", address], .seconds(5), { _ in })
+        let result = try await run(path, TailscalePingCommand.arguments(address: address), .seconds(5), { _ in })
         try Task.checkCancellation()
         let confirmed = try await readAccounts(path).first(where: \.isActive)?.id
         try Task.checkCancellation()
         guard !mutationInFlight, ticket == revision, confirmed == accountID else { throw TailscaleError.busy }
-        if let pong = TailscaleCLI.decodePing(result.stdout) { return pong }
-        let lines = (result.stdout + "\n" + result.stderr).split(whereSeparator: \.isNewline)
-        if lines.contains(where: { $0 == "no reply" || ($0.hasPrefix("ping ") && $0.hasSuffix(" timed out")) }) {
-            return nil
-        }
-        throw result.exitCode == 0 ? TailscaleError.invalidResponse : TailscaleError.commandFailed
+        return try TailscalePingCommand.reply(from: result, address: address)
     }
 
     func perform(_ operation: TailscaleOperation) async throws {

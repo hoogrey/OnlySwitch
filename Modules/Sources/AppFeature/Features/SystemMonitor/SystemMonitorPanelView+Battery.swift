@@ -1,15 +1,25 @@
+import ComposableArchitecture
 import SwiftUI
 import SystemMonitor
 
 extension SystemMonitorPanelView {
-    func batteryCard(_ battery: MetricAvailability<SystemMonitorBattery>?) -> some View {
-        SystemMonitorBatteryCard(battery: battery?.value)
+    func batteryDetails(
+        _ battery: MetricAvailability<SystemMonitorBattery>?,
+        store: Bindable<StoreOf<SystemMonitorReducer>>
+    ) -> SystemMonitorBatteryHealthView? {
+        guard battery != nil else { return nil }
+        return SystemMonitorBatteryHealthView(
+            health: battery?.value?.health,
+            history: store.wrappedValue.history,
+            isExpanded: expansionBinding(for: .battery, store: store)
+        )
     }
 }
 
 struct SystemMonitorBatteryCard: View {
     /// `nil` when the battery could not be read.
     let battery: SystemMonitorBattery?
+    var batteryDetails: SystemMonitorBatteryHealthView?
 
     private var tint: Color { battery?.isLow == true ? .red : .green }
 
@@ -38,6 +48,7 @@ struct SystemMonitorBatteryCard: View {
             } else {
                 Text("Unavailable".localized()).foregroundStyle(.secondary)
             }
+            batteryDetails
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .metricCardSurface()

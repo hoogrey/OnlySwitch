@@ -2,6 +2,9 @@
 import Foundation
 
 extension TailscaleProbe {
+    // A slow pong is still a reply. This threshold only affects its label.
+    var isHighLatency: Bool { milliseconds.map { $0 >= 1_000 } ?? false }
+
     var milliseconds: Double? {
         let units: [(String, Double)] = [
             ("ms", 1), ("µs", 0.001), ("us", 0.001), ("ns", 0.000001), ("s", 1_000)

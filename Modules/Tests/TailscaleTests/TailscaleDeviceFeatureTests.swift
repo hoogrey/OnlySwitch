@@ -222,6 +222,50 @@ struct TailscaleDeviceFeatureTests {
         await store.finish()
     }
 
+    @Test func manuallyProbingOfflinePeerPreservesStatusOnlineValue() async {
+        let clock = TestClock()
+        var initial = fixture()
+        initial.snapshot?.devices[1] = .init(id: "b", name: "Second", ipAddress: "100.64.0.2", online: false)
+        let store = TestStore(initialState: initial) { TailscaleFeature() } withDependencies: {
+            $0.continuousClock = clock
+            $0.date.now = Date(timeIntervalSince1970: 0)
+            $0.tailscaleClient.probe = { _, _, _ in .init(route: .direct, latency: "2.821s") }
+        }
+        store.exhaustivity = .off
+        await store.send(.probeDevice("b"))
+        await store.receive(\.probeResponse)
+        #expect(store.state.snapshot?.devices.last?.online == false)
+        #expect(store.state.histories["b"]?.samples == [2821])
+        await store.send(.stopProbe)
+        await store.finish()
+    }
+
+    @Test func runnerTimeoutDoesNotEnterProbeHistory() async throws {
+        let clock = TestClock()
+        let snapshot = try #require(fixture().snapshot)
+        let calls = LockIsolated(0)
+        let store = TestStore(initialState: fixture()) { TailscaleFeature() } withDependencies: {
+            $0.continuousClock = clock
+            $0.date.now = Date(timeIntervalSince1970: 0)
+            $0.tailscaleClient.snapshot = { snapshot }
+            $0.tailscaleClient.probe = { _, _, _ in
+                let call = calls.withValue { $0 += 1; return $0 }
+                if call == 1 { return .init(route: .relay, latency: "2.821s", relayRegion: "sfo") }
+                throw TailscaleError.timedOut
+            }
+        }
+        store.exhaustivity = .off
+        await store.send(.probeDevice("b"))
+        await store.receive(\.probeResponse)
+        await clock.advance(by: .seconds(1))
+        await store.receive(\.probeResponse)
+        await store.receive(\.snapshotResponse)
+        #expect(store.state.probeResults["b"] == .failed(.timedOut))
+        #expect(store.state.histories["b"]?.samples == [2821])
+        #expect(store.state.histories["b"]?.timeoutRate == 0)
+        await store.finish()
+    }
+
     @Test func slowTimeoutDoesNotOverlapAndSamplingResumesUntilACommandFails() async throws {
         let clock = TestClock()
         let calls = LockIsolated(0)

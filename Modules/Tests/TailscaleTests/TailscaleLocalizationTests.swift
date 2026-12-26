@@ -15,6 +15,7 @@ struct TailscaleLocalizationTests {
         let strings = try #require(catalog["strings"] as? [String: [String: Any]])
         let languages = ["cs", "de", "en", "es", "fil", "fr", "hr", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "sk", "so", "tr", "uk", "zh-Hans", "zh-Hant"]
         #expect(Set(TailscaleStrings.keys).count == TailscaleStrings.keys.count)
+        #expect(TailscaleStrings.keys.contains("Tailscale High Latency"))
         for key in TailscaleStrings.keys {
             let entry = try #require(strings[key], "Missing Tailscale string: \(key)")
             let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
@@ -24,6 +25,10 @@ struct TailscaleLocalizationTests {
                 #expect(unit["state"] == "translated", "Untranslated \(language) string: \(key)")
                 let value = try #require(unit["value"])
                 #expect(value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
+                if key == "Tailscale Probe Timeout" {
+                    #expect(value.contains("3"), "Expected three seconds in \(language) timeout text")
+                    #expect(value.contains("1") == false, "Old one-second timeout remains in \(language)")
+                }
             }
         }
     }

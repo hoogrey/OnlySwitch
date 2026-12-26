@@ -6,6 +6,8 @@ struct SystemMonitorCompactMetricView: View {
     let metric: SystemMonitorMetric
     let snapshot: SystemMonitorSnapshot
     var fitsControlTile = false
+    // Fixed-size dashboard tiles keep their original single row.
+    var batteryDetails: SystemMonitorBatteryHealthView?
 
     var body: some View {
         VStack(spacing: 8) {
@@ -58,6 +60,7 @@ struct SystemMonitorCompactMetricView: View {
                     detail: battery.flatMap { SystemMonitorBatteryPresentation.compactDetail($0) },
                     fullDetail: battery.flatMap { SystemMonitorBatteryPresentation.detail($0) }
                 )
+                batteryDetails
             }
         }
         .font(.caption)

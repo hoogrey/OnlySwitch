@@ -81,10 +81,12 @@ public struct SystemMonitorReducer {
                 return .none
 
             case let .streamFailed(message):
+                state.history.markDiscontinuity()
                 state.lastFailure = message
                 return .none
 
             case .streamEnded:
+                state.history.markDiscontinuity()
                 state.isSampling = false
                 guard state.requiresSampling else { return .none }
                 return scheduleRestart()
@@ -119,6 +121,7 @@ public struct SystemMonitorReducer {
 
     private func samplingEffect(wasSampling: Bool, state: inout State) -> Effect<Action> {
         if wasSampling, !state.requiresSampling {
+            state.history.markDiscontinuity()
             state.isSampling = false
             return .merge(
                 .cancel(id: CancelID.sampling),

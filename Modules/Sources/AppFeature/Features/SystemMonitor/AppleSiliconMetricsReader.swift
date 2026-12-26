@@ -36,6 +36,14 @@ enum SMCTemperatureCodec {
         }
     }
 
+    static func batteryCelsius(_ value: Double?) -> Double? {
+        value.flatMap { $0.isFinite && (-20...100).contains($0) ? $0 : nil }
+    }
+
+    static func decodeBattery(dataType: UInt32, bytes: [UInt8]) -> Double? {
+        batteryCelsius(decode(dataType: dataType, bytes: bytes))
+    }
+
     static func isPlausible(_ celsius: Double) -> Bool {
         celsius.isFinite && (10 ..< 125).contains(celsius)
     }
@@ -117,6 +125,18 @@ struct PrivateAppleSiliconMetricsReader {
             cpuTemperatureCelsius: temperatures.cpu,
             gpuTemperatureCelsius: temperatures.gpu
         )
+    }
+
+    /// Battery keys are queried directly, without discovering CPU/GPU sensors.
+    mutating func batteryTemperatureCelsius() -> Double? {
+        guard Self.isAppleSilicon, openSMCIfNeeded() else { return nil }
+        for key in ["TB0T", "TB1T"] {
+            guard let value = readValue(key: Self.fourCharacterCode(key)),
+                  let temperature = SMCTemperatureCodec.decodeBattery(dataType: value.dataType, bytes: value.bytes)
+            else { continue }
+            return temperature
+        }
+        return nil
     }
 
     static func usage() -> Double? {

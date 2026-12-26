@@ -1,4 +1,4 @@
-# OnlySwitch Local 3.16.0 validation
+# OnlySwitch Local 3.17.0 validation
 
 The macOS scheme targets macOS 14. Use Xcode 27.3 from the repository root. The focused tests below use the scheme's package graph and a separate build directory. They do not install the app.
 
@@ -7,9 +7,19 @@ Scripts/check-thin-targets.sh
 python3 -m unittest discover -s Scripts -p 'test_*local*.py'
 xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
   -configuration Debug -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath build/validation-316 -skipMacroValidation \
+  -derivedDataPath build/validation-317 -skipMacroValidation \
   -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES \
   -only-testing:TailscaleTests -only-testing:RadioBrowserTests \
+  -only-testing:AppFeatureTests/MacBatteryReaderTests \
+  -only-testing:AppFeatureTests/MacBatteryHealthReaderTests \
+  -only-testing:AppFeatureTests/MacSystemMonitorCollectorTests \
+  -only-testing:AppFeatureTests/SystemMonitorBatteryCardTests \
+  -only-testing:AppFeatureTests/SystemMonitorBatteryHealthPresentationTests \
+  -only-testing:ModulesTests/SystemMonitorBatteryTests \
+  -only-testing:ModulesTests/SystemMonitorReducerTests \
+  -only-testing:AppFeatureTests/SystemMonitorBatteryPresentationTests \
+  -only-testing:AppFeatureTests/SystemMonitorPreferencesTests \
+  -only-testing:AppFeatureTests/SystemMonitorStatusItemControllerTests \
   -only-testing:AppFeatureTests/EjectDisksTests \
   -only-testing:AppFeatureTests/EjectDiskFeatureTests \
   -only-testing:AppFeatureTests/SettingsSearchTests \
@@ -23,7 +33,8 @@ xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
 
 | Area | Checks |
 | --- | --- |
-| Tailscale | Parse real pong syntax, reject malformed durations and untrusted regions, verify one-second timeout gaps and the 30-result limit. Check jitter across adjacent replies, stale generations, address changes, account isolation and the redacted pasteboard payload. |
+| Tailscale | Parse real pong syntax, reject malformed durations and untrusted regions, verify three-second probe timeout gaps, CLI deadline failures, latency at or above 1000 ms and the 30-result limit. Check jitter across adjacent replies, stale generations, address changes, account isolation and the redacted pasteboard payload. |
+| Battery | Inject power sources and check charging, discharging, full, unavailable and absent internal batteries. Verify capacity estimates, cycle count, adapter and signed battery power, temperature fallback, gaps in the 60-sample chart, local-only collection and compatibility with the existing remote format. |
 | Settings | Match fixed labels in the current language and English, distinguish available controls by build and OS, repeat a jump on the same page and reject stale highlight completions. Resolve station data only on explicit navigation. |
 | Permissions | Inject system versions, enabled features, optional capabilities and authorization states. Verify refresh performs passive checks and a button press is required to open a system pane. |
 | Disk ejection | Inject the enumerator, preference store and operation. Cover APFS grouping, root snapshots, duplicate IDs, device-number reuse during a hardware query, changed membership, unreadable exclusions, cancellation and partial failure. |
@@ -31,13 +42,15 @@ xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
 
 ## Reading the results
 
-For Tailscale, use a direct reply at 10 ms, a one-second timeout and a DERP reply at 30 ms. The timeout rate should be 1/3, direct replies 1/2 and average latency 20 ms. Jitter should be unavailable because the timeout separates the two replies. It becomes the mean absolute difference of adjacent replies as more samples arrive. Only the latest 30 replies and timeouts count. A CLI failure stops the run and clears the current reading. A probe timeout cannot establish the video packet loss rate in Moonlight.
+For Tailscale, use a direct reply at 10 ms, a three-second probe timeout and a DERP reply at 30 ms. The timeout rate should be 1/3, direct replies 1/2 and average latency 20 ms. Jitter should be unavailable because the timeout separates the two replies. It becomes the mean absolute difference of adjacent replies as more samples arrive. Only the latest 30 replies and timeouts count. A three-second ping timeout is a sample gap; the five-second outer CLI deadline is a command failure, which stops the run and clears the current reading. Replies at or above 1000 ms remain valid latency samples. A probe timeout cannot establish the video packet loss rate in Moonlight.
 
 The radio test times a request until the first nonempty body callback for a successful HTTP response. A server can leave the connection open. A response with no body must fail. If the server omits its content type, macOS can buffer short chunks for format detection. These measurements cover startup latency only. They do not predict sustained audio quality or bitrate.
 
 ## Local observations
 
-The 15 new screenshots show the compiled SwiftUI settings views on macOS in Chinese, English and German. They were captured in an isolated preview bundle, including an offscreen rendering of the German radio panel. The preview supplies sample device, permission, disk and station data. Its test clients cannot eject media or switch the user's VPN. The About page shows the build and the public release history available before publication.
+In 3.17.0, the Chinese, English and German battery and Tailscale screenshots show the compiled views with sample readings. The About screenshots show the new build and the public history as it stood before publication. The battery reader was checked on an Apple silicon Mac while charging. The device sampler was checked with a live peer over DERP, including replies above 1000 ms. The timing tests also cover cancellation, delayed replies and the cleanup of a CLI process that ignores the initial termination signal.
+
+For 3.16.0, the 15 screenshots showed the compiled SwiftUI settings views on macOS in Chinese, English and German. They were captured in an isolated preview bundle, including an offscreen rendering of the German radio panel. The preview supplies sample device, permission, disk and station data. Its test clients cannot eject media or switch the user's VPN. The About page shows the build and the public release history available before publication.
 
 The disk integration check used only dedicated temporary HFS+ and APFS DMGs. With two APFS volumes on one backing image the read-only inventory produced one eligible disk. Excluding a sibling reduced the count to zero. Only the temporary images were detached during cleanup. The eject operation itself was exercised through injected clients.
 
@@ -47,4 +60,4 @@ The live tests for menu bar timing, audio devices and catalog notifications run 
 
 ## Device checks
 
-Hardware and OS behavior still merit checks on target machines. With an explicitly chosen test peer, check switching accounts during a probe and compare the displayed path with a real pong. With a disposable test station, check recovery during a network change and verify media keys, Apple Music and background audio. Check the permission links, VoiceOver announcements, reduced motion and the older macOS layouts. Never use a disk containing user data for an ejection trial.
+Hardware and OS behavior still merit checks on target machines. On a portable Mac, verify battery charge, charging and discharging states, estimates when available, menu-bar display and VoiceOver against macOS; on a desktop without an internal battery, verify the battery metric is absent. Injected tests do not establish behavior on physical batteries, UPS devices or every macOS version. With an explicitly chosen test peer, check switching accounts during a probe and compare the displayed path with a real pong. With a disposable test station, check recovery during a network change and verify media keys, Apple Music and background audio. Check the permission links, VoiceOver announcements, reduced motion and the older macOS layouts. Never use a disk containing user data for an ejection trial.

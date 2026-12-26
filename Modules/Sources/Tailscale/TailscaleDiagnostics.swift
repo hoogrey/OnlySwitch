@@ -11,15 +11,21 @@ extension TailscaleProbeResult {
 
 extension TailscaleProbe {
     var status: String {
-        route == .unknown ? "Tailscale Connected".localized() + " · " + route.localizationKey.localized()
+        let path = route == .unknown ? "Tailscale Connected".localized() + " · " + route.localizationKey.localized()
             : route.localizationKey.localized()
+        return isHighLatency ? path + " · " + "Tailscale High Latency".localized() : path
+    }
+
+    var displayedLatency: String {
+        guard isHighLatency else { return latency }
+        return TailscaleDiagnostics.number(milliseconds) + " ms"
     }
 }
 
 /// The report deliberately never receives a device, account, address or CLI output.
 enum TailscaleDiagnostics {
     static func number(_ value: Double?) -> String {
-        value.map { $0.formatted(.number.precision(.fractionLength(0...1))) } ?? "—"
+        value.map { $0.formatted(.number.grouping(.never).precision(.fractionLength(0...1))) } ?? "—"
     }
 
     static func percentage(_ value: Double?) -> String {

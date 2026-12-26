@@ -30,7 +30,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     private let onlyControlStore: StoreOf<OnlyControlReducer> = .init(initialState: .init()) {
         OnlyControlReducer()
     } withDependencies: {
-        $0.systemMonitor = MacSystemMonitorCollector.liveClient()
+        $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
         $0.nowPlaying = .appLive
     }
     var preventsOutsideClickDismissal: Bool {

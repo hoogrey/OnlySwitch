@@ -39,6 +39,43 @@ public struct TailscaleProbe: Equatable, Sendable {
     }
 }
 
+/// The exact read-only probe accepted by the runner's early-completion path.
+enum TailscalePingCommand {
+    static func arguments(address: String) -> [String] {
+        ["ping", "--c", "1", "--timeout", "3s", "--until-direct=false", address]
+    }
+
+    static func matches(_ arguments: [String]) -> Bool {
+        guard arguments.first == "ping", let address = arguments.last,
+              TailscaleConnection.validatedIPAddress(address) != nil else { return false }
+        return arguments == self.arguments(address: address)
+    }
+
+    static func reply(from result: TailscaleCommandResult, address: String) throws -> TailscaleProbe? {
+        let failure: TailscaleError = result.exitCode == 0 ? .invalidResponse : .commandFailed
+        var pong: TailscaleProbe?
+        var timedOut = false
+        for output in [result.stdout, result.stderr] {
+            for line in output.split(whereSeparator: \.isNewline) {
+                let text = line.trimmingCharacters(in: .whitespaces)
+                if text.isEmpty || text.hasPrefix("Warning: client version ") { continue }
+                if let reply = TailscaleCLI.decodePing(text) {
+                    pong = reply
+                } else if text == "no reply" || text == "ping \"\(address)\" timed out" || text == "ping \(address) timed out" {
+                    timedOut = true
+                } else if text != "direct connection not established" {
+                    throw failure
+                }
+            }
+        }
+        // A relay pong may be followed by a nonzero exit or our own early termination.
+        // The direct-connection diagnostic on its own is not evidence of a reply.
+        if let pong { return pong }
+        if timedOut { return nil }
+        throw failure
+    }
+}
+
 public extension TailscaleCLI {
     static func decodeDevices(_ data: Data) throws -> [TailscaleDevice] {
         struct Node: Decodable {

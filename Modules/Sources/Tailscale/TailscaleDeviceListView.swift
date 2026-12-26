@@ -139,8 +139,9 @@ struct TailscaleDeviceListView: View {
             Label("Tailscale Probe Timeout".localized(), systemImage: "clock.badge.exclamationmark")
                 .font(.caption).foregroundStyle(.orange)
         case .connected(let probe):
-            Label("\(probe.status) · \(probe.latency)", systemImage: "checkmark.circle")
+            Label("\(probe.status) · \(probe.displayedLatency)", systemImage: "checkmark.circle")
                 .font(.caption.weight(.medium))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

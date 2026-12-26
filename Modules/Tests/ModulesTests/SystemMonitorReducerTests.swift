@@ -23,6 +23,85 @@ struct SystemMonitorReducerTests {
         #expect(history.snapshots.first?.timestamp == Date(timeIntervalSinceReferenceDate: 1))
     }
 
+    @Test func historyKeepsDiscontinuitiesByIndexAndPrunesThem() {
+        let time = Date(timeIntervalSince1970: 0)
+        var history = SystemMonitorHistory()
+        history.append(batteryFixture(time, power: -12))
+        history.markDiscontinuity()
+        history.append(batteryFixture(time, power: 8))
+        #expect(history.segmentStartIndices == [1])
+        for second in 1 ... 59 {
+            history.append(batteryFixture(Date(timeIntervalSince1970: Double(second)), power: 0))
+        }
+        #expect(history.snapshots.count == 60)
+        #expect(history.segmentStartIndices == [0])
+        history.append(batteryFixture(Date(timeIntervalSince1970: 60), power: 0))
+        #expect(history.segmentStartIndices.isEmpty)
+    }
+
+    @MainActor
+    @Test func hidingAndReopeningStartsANewBatteryPowerSegment() async {
+        let first = batteryFixture(Date(timeIntervalSince1970: 1), power: -12)
+        let next = batteryFixture(first.timestamp, power: 8)
+        let store = TestStore(initialState: .init(isVisible: true, history: .init(snapshots: [first]), isSampling: true)) {
+            SystemMonitorReducer()
+        } withDependencies: {
+            $0.systemMonitor.snapshots = { AsyncThrowingStream { _ in } }
+        }
+        await store.send(.visibilityChanged(false)) {
+            $0.isVisible = false
+            $0.isSampling = false
+            $0.history.markDiscontinuity()
+        }
+        await store.send(.visibilityChanged(true)) {
+            $0.isVisible = true
+            $0.isSampling = true
+        }
+        await store.send(.snapshotReceived(next)) {
+            $0.snapshot = next
+            $0.history.append(next)
+        }
+        #expect(store.state.history.segmentStartIndices == [1])
+        await store.send(.visibilityChanged(false)) {
+            $0.isVisible = false
+            $0.isSampling = false
+            $0.history.markDiscontinuity()
+        }
+        await store.finish()
+    }
+
+    @MainActor
+    @Test(arguments: [false, true])
+    func failureAndEndStartANewBatteryPowerSegment(failed: Bool) async {
+        let first = batteryFixture(Date(timeIntervalSince1970: 1), power: -12)
+        let next = batteryFixture(Date(timeIntervalSince1970: 2), power: 0)
+        let store = TestStore(initialState: .init(history: .init(snapshots: [first]))) {
+            SystemMonitorReducer()
+        }
+        if failed {
+            await store.send(.streamFailed("failed")) {
+                $0.lastFailure = "failed"
+                $0.history.markDiscontinuity()
+            }
+            // Completion following a failure must preserve the same pending break.
+            await store.send(.streamEnded)
+        } else {
+            await store.send(.streamEnded) {
+                $0.history.markDiscontinuity()
+            }
+        }
+        await store.send(.snapshotReceived(next)) {
+            $0.snapshot = next
+            $0.lastFailure = nil
+            $0.history.append(next)
+        }
+        #expect(store.state.history.segmentStartIndices == [1])
+    }
+
+    private func batteryFixture(_ timestamp: Date, power: Double) -> SystemMonitorSnapshot {
+        SystemMonitorSnapshot(timestamp: timestamp, battery: .available(.init(charge: 0.5, state: .charging, health: .init(netPowerWatts: power))))
+    }
+
     @MainActor
     @Test func visibleMonitorStartsSamplingAndTrimsHistory() async {
         let clock = TestClock()

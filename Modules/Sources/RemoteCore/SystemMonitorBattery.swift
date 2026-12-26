@@ -27,9 +27,13 @@ public struct SystemMonitorBattery: Codable, Equatable, Sendable {
     /// Until empty while discharging, until full while charging; otherwise, or while macOS is still calculating, `nil`.
     public let minutesRemaining: Int?
 
-    public init(charge: Double, state: State, minutesRemaining: Int? = nil) {
+    /// Local measurements are never encoded in the remote protocol.
+    public let health: SystemMonitorBatteryHealth?
+
+    public init(charge: Double, state: State, minutesRemaining: Int? = nil, health: SystemMonitorBatteryHealth? = nil) {
         self.charge = charge.isFinite ? min(max(charge, 0), 1) : 0
         self.state = state
+        self.health = health
         let hasEstimate = state == .charging || state == .discharging
         self.minutesRemaining = minutesRemaining.flatMap {
             hasEstimate && (1 ... Self.maximumMinutes).contains($0) ? $0 : nil

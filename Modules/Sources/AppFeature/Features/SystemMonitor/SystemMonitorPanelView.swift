@@ -10,7 +10,7 @@ struct SystemMonitorPanelContainer: View {
     @StateObject private var store = Store(initialState: SystemMonitorReducer.State()) {
         SystemMonitorReducer()
     } withDependencies: {
-        $0.systemMonitor = MacSystemMonitorCollector.liveClient()
+        $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
     }
 
     var body: some View {
@@ -36,7 +36,11 @@ struct SystemMonitorPanelView: View {
             if let snapshot = store.snapshot {
                 ForEach(preferences.panelMetrics(for: snapshot), id: \.self) { metric in
                     if preferences.isCompactMode {
-                        SystemMonitorCompactMetricView(metric: metric, snapshot: snapshot)
+                        SystemMonitorCompactMetricView(
+                            metric: metric,
+                            snapshot: snapshot,
+                            batteryDetails: metric == .battery ? batteryDetails(snapshot.battery, store: $store) : nil
+                        )
                     } else {
                         metricCard(metric, snapshot: snapshot, store: $store)
                     }
@@ -121,7 +125,10 @@ struct SystemMonitorPanelView: View {
         case .network:
             networkCard(snapshot, store: store)
         case .battery:
-            batteryCard(snapshot.battery)
+            SystemMonitorBatteryCard(
+                battery: snapshot.battery?.value,
+                batteryDetails: batteryDetails(snapshot.battery, store: store)
+            )
         }
     }
 

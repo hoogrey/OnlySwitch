@@ -65,6 +65,101 @@ struct TailscaleCommandRunnerTests {
         }
     }
 
+    @Test(arguments: [false, true])
+    func pingCompletesAfterFragmentedPongAndReapsTheCLI(ignoresTermination: Bool) async throws {
+        let fixture = try TailscaleProcessFixture(script: (ignoresTermination ? "trap '' TERM\n" : "") + #"""
+        printf '%s\n' "$$" >&2
+        printf 'pong from peer via DERP(sfo) in '
+        /bin/sleep 0.1
+        printf '2.821s\n'
+        exec /bin/sleep 5
+        """#)
+        defer { fixture.remove() }
+        // Time the post-pong wait independently of process launch and scheduling.
+        let (arrivals, timestamps) = AsyncStream<ContinuousClock.Instant>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        let result = try await TailscaleCommandRunner.run(
+            executable: fixture.executable,
+            arguments: ["ping", "--c", "1", "--timeout", "3s", "--until-direct=false", "100.1.2.3"],
+            timeout: .seconds(3)
+        ) { _ in timestamps.yield(.now) }
+        let finished = ContinuousClock.now
+        timestamps.finish()
+        let lastOutput = await arrivals.first { _ in true }
+        let delivered = try #require(lastOutput)
+        #expect(delivered.duration(to: finished) < .milliseconds(900))
+        let child = try #require(Int32(result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)))
+        defer { if kill(child, 0) == 0 { kill(child, SIGKILL) } }
+        #expect(result.exitCode == (ignoresTermination ? SIGKILL : SIGTERM))
+        #expect(result.stdout == "pong from peer via DERP(sfo) in 2.821s\n")
+        #expect(TailscaleCLI.decodePing(result.stdout) == .init(route: .relay, latency: "2.821s", relayRegion: "sfo"))
+        #expect(kill(child, 0) == -1, "The CLI must be reaped before the runner returns")
+    }
+
+    @Test func cancellationAfterPongReapsTheCLI() async throws {
+        let fixture = try TailscaleProcessFixture(script: #"""
+        printf '%s\npong from peer via DERP(sfo) in 2.821s\n' "$$"
+        exec /bin/sleep 5
+        """#)
+        defer { fixture.remove() }
+        let (stream, signal) = AsyncStream<String>.makeStream()
+        let gate = PongOutputGate(signal: signal)
+        let task = Task {
+            defer { signal.finish() }
+            return try await TailscaleCommandRunner.run(
+                executable: fixture.executable,
+                arguments: ["ping", "--c", "1", "--timeout", "3s", "--until-direct=false", "100.1.2.3"],
+                timeout: .seconds(5), onOutput: { gate.receive($0) }
+            )
+        }
+        defer { task.cancel(); gate.release(); signal.finish() }
+        var captured = ""
+        for await output in stream { captured = output; break }
+        let child = try #require(captured.split(whereSeparator: \.isNewline).compactMap { Int32($0) }.first)
+        defer { if kill(child, 0) == 0 { kill(child, SIGKILL) } }
+        task.cancel()
+        gate.release()
+        do {
+            _ = try await task.value
+            Issue.record("Cancellation after a pong must win over early completion")
+        } catch is CancellationError {
+            #expect(kill(child, 0) == -1, "Cancellation must reap the CLI before returning")
+        } catch {
+            Issue.record("Expected cancellation, got \(error)")
+        }
+    }
+
+    @Test(arguments: [
+        "printf 'pong from peer via DERP(sfo) in 2.821s'",
+        "printf 'pong from peer via DERP(sfo) in invalid\\n'"
+    ])
+    func incompleteOrInvalidPongDoesNotCompletePing(output: String) async throws {
+        let fixture = try TailscaleProcessFixture(script: output + "\nexec /bin/sleep 5")
+        defer { fixture.remove() }
+        await #expect(throws: TailscaleError.timedOut) {
+            try await TailscaleCommandRunner.run(
+                executable: fixture.executable,
+                arguments: ["ping", "--c", "1", "--timeout", "3s", "--until-direct=false", "100.1.2.3"],
+                timeout: .seconds(1)
+            )
+        }
+    }
+
+    @Test(arguments: [
+        ["status", "--json"],
+        ["ping", "--c", "2", "--timeout", "3s", "--until-direct=false", "100.1.2.3"],
+        ["ping", "--c", "1", "--timeout", "3s", "--until-direct=false", "not-an-address"]
+    ])
+    func pongOutputDoesNotCompleteOtherCommands(arguments: [String]) async throws {
+        let fixture = try TailscaleProcessFixture(script: #"""
+        printf 'pong from peer via DERP(sfo) in 2.821s\n'
+        exec /bin/sleep 5
+        """#)
+        defer { fixture.remove() }
+        await #expect(throws: TailscaleError.timedOut) {
+            try await TailscaleCommandRunner.run(executable: fixture.executable, arguments: arguments, timeout: .seconds(1))
+        }
+    }
+
     @Test func timeoutTerminatesAChildThatDoesNotExit() async throws {
         let fixture = try TailscaleProcessFixture(script: "while :; do :; done")
         defer { fixture.remove() }
@@ -125,5 +220,29 @@ struct TailscaleCommandRunnerTests {
             #expect(kill(child, 0) == -1, "The command must reap its owned child before returning cancellation")
         }
     }
+}
+// Keep the output callback open until the test cancels, so early completion cannot
+// race ahead of cancellation even if the test task is delayed by the scheduler.
+private final class PongOutputGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private let semaphore = DispatchSemaphore(value: 0)
+    private let signal: AsyncStream<String>.Continuation
+    private var output = ""
+    private var signaled = false
+
+    init(signal: AsyncStream<String>.Continuation) { self.signal = signal }
+    func receive(_ chunk: String) {
+        let completed: String? = lock.withLock {
+            output += chunk
+            guard !signaled, output.contains("pong from peer via DERP(sfo) in 2.821s\n") else { return nil }
+            signaled = true
+            return output
+        }
+        if let completed {
+            signal.yield(completed)
+            _ = semaphore.wait(timeout: .now() + 5)
+        }
+    }
+    func release() { semaphore.signal() }
 }
 #endif

@@ -89,15 +89,24 @@ actor MacSystemMonitorCollector {
     private var hardware: SystemMonitorHardware?
     private let publicIPAddressProvider: PublicIPAddressProvider
     private let batteryReader: MacBatteryReader
+    private let batteryHealthReader: MacBatteryHealthReader
+    private let includeBatteryHealth: Bool
+    private let batteryTemperature: (@Sendable () -> Double?)?
     /// Once seen, a failed read means "unavailable" instead of "no battery".
     private var isBatteryKnown = false
 
     init(
         publicIPAddressProvider: PublicIPAddressProvider = PublicIPAddressProvider(),
-        batteryReader: MacBatteryReader = .live
+        batteryReader: MacBatteryReader = .live,
+        batteryHealthReader: MacBatteryHealthReader = .live,
+        includeBatteryHealth: Bool = false,
+        batteryTemperature: (@Sendable () -> Double?)? = nil
     ) {
         self.publicIPAddressProvider = publicIPAddressProvider
         self.batteryReader = batteryReader
+        self.batteryHealthReader = batteryHealthReader
+        self.includeBatteryHealth = includeBatteryHealth
+        self.batteryTemperature = batteryTemperature
         let source = DispatchSource.makeMemoryPressureSource(eventMask: .all, queue: .global(qos: .utility))
         memoryPressureSource = source
         source.setEventHandler { [weak self, weak source] in
@@ -118,9 +127,10 @@ actor MacSystemMonitorCollector {
     nonisolated static func liveClient(
         refreshInterval: TimeInterval = 1,
         metrics: Set<SystemMonitorMetric> = Set(SystemMonitorMetric.allCases),
-        includeDetails: Bool = true
+        includeDetails: Bool = true,
+        includeBatteryHealth: Bool = false
     ) -> SystemMonitorClient {
-        let collector = Self()
+        let collector = Self(includeBatteryHealth: includeBatteryHealth)
         return SystemMonitorClient(
             activateProcess: { target in
                 SystemMonitorProcessActivation.activate(target)
@@ -201,10 +211,16 @@ actor MacSystemMonitorCollector {
         sampleForStream(metrics: metrics, includeDetails: includeDetails).snapshot
     }
 
-    private func readBattery() -> MetricAvailability<SystemMonitorBattery>? {
-        let battery = batteryReader.read(isBatteryKnown: isBatteryKnown)
-        if battery != nil { isBatteryKnown = true }
-        return battery
+    private func readBattery(includeDetails: Bool) -> MetricAvailability<SystemMonitorBattery>? {
+        let result = batteryReader.read(isBatteryKnown: isBatteryKnown) { source in
+            guard includeBatteryHealth, includeDetails else { return nil }
+            return batteryHealthReader.read(source: source) {
+                if let batteryTemperature { return batteryTemperature() }
+                return privateMetricsReader.batteryTemperatureCelsius()
+            }
+        }
+        if result != nil { isBatteryKnown = true }
+        return result
     }
 
     private func sampleForStream(
@@ -294,7 +310,7 @@ actor MacSystemMonitorCollector {
                 .map(MetricAvailability.available) ?? .unavailable,
             disks: metrics.contains(.disk) ? readDisks() : [],
             network: network.map(MetricAvailability.available) ?? .unavailable,
-            battery: metrics.contains(.battery) ? readBattery() : nil,
+            battery: metrics.contains(.battery) ? readBattery(includeDetails: includeDetails) : nil,
             processes: topProcesses
         )
         state.lastCollectedUptime = uptime

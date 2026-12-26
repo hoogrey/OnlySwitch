@@ -60,16 +60,27 @@ Drücke in den Einstellungen ⌘F, gib einen Suchbegriff ein und wähle einen Tr
 
 Auf Macs mit eingebauter Batterie zeigen Systemmonitor, Menüleistenanzeigen und Only Control den Ladestand, den Ladezustand und die vom System geschätzte Restzeit.
 
+### Batteriezustand in 3.17.0
+
+Öffne den Systemmonitor im Menüleistenfenster oder in Only Control und klappe **Batterie → Batteriezustand** auf. Das geht auch im Kompaktmodus. Falls die Karte fehlt, aktiviere „Batterie“ unter Einstellungen → Systemmonitor → Übersicht.
+
+- **Geschätzte maximale Kapazität** vergleicht die von der Batterie gemeldete Kapazität mit der Auslegungskapazität. Der Wert ist auf 100 % begrenzt und kann von den Systemeinstellungen abweichen. Die Karte zeigt auch Ladezyklen, Batterietemperatur und die vom Netzteil gemeldete verfügbare Leistung an.
+- **Nettoleistung der Batterie** ist beim Laden positiv und beim Entladen negativ. Das Diagramm hält die letzten 60 Messwerte im Arbeitsspeicher. Pausen und fehlende Messwerte erscheinen als Lücken. Aus der Batterie- oder Netzteilleistung allein lässt sich der Gesamtverbrauch des Mac nicht ablesen.
+
+Die Karte erscheint nur auf Macs mit eingebauter Batterie. Fehlende Messwerte werden als „Nicht verfügbar“ angezeigt. Die Daten bleiben auf diesem Mac. Die separate Batterieanzeige in der Menüleiste löst keine zusätzlichen Messungen aus.
+
+![Batteriezustand und Nettoleistung im Kompaktmodus mit Beispieldaten](doc/images/local/de/battery-health.png)
+
 ### Tailscale und Dock Preview
 
 - **Tailscale** nutzt den eingerichteten offiziellen Client auch beim Start aus der grafischen App im CLI-Modus. Der Verbindungsschalter und das Kopieren der lokalen IP bleiben verfügbar. Ab 3.10.0 zeigt „Einstellungen → Tailscale → Geräte“ die für das aktive Konto sichtbaren anderen Geräte und ihren Onlinestatus. Du kannst die Tailscale-IP kopieren oder Geräte oben anheften. Die Auswahl wird pro Konto auf diesem Mac gespeichert und ist von der Einstellungssicherung ausgeschlossen.
 - **Ab 3.10.1** sind die Tailscale-Einstellungen in Geräte, Konten und Netzwerkeinstellungen unterteilt. Ein Klick auf die IP dieses Macs oder eines anderen Geräts kopiert die Adresse. Die Geräteliste wird alle 10 Sekunden aktualisiert. Angeheftete Geräte stehen oben, innerhalb jeder Gruppe kommen Onlinegeräte zuerst. Im Tailscale-Tab der Menüleiste und von Only Control kannst du Geräte anzeigen und anheften, IP-Adressen kopieren und Verbindungen prüfen. Der Tab ist standardmäßig sichtbar. Unter „Einstellungen → Tabs“ kannst du ihn verschieben oder ausblenden. Die VPN-Verbindung bleibt bestehen.
-- „Verbindung prüfen“ testet jeweils ein Gerät etwa einmal pro Sekunde. Der Client meldet den Onlinestatus. Erst eine Antwort bestätigt Erreichbarkeit, Latenz und den direkten oder vermittelten Verbindungsweg. Die DERP-Region stammt aus dieser Antwort. Bleibt sie eine Sekunde lang aus, gilt der einzelne Versuch als Zeitüberschreitung. CLI-Fehler erscheinen separat.
+- „Verbindung prüfen“ testet jeweils ein Gerät möglichst einmal pro Sekunde. Die nächste Messung beginnt erst, wenn die vorige abgeschlossen ist. Tailscale meldet den Onlinestatus. Die Antwort zeigt, ob die Verbindung direkt oder über ein Relay läuft, und nennt gegebenenfalls die DERP-Region. In 3.17.0 steigt das Zeitlimit pro Messung von einer auf drei Sekunden. Antworten ab 1000 ms werden als „Hohe Latenz“ markiert und vollständig mitgezählt. Eine Zeitüberschreitung betrifft nur die jeweilige Messung. CLI-Fehler erscheinen separat.
 - Die letzten 30 Versuche umfassen Antworten und Zeitüberschreitungen. Ihr Anteil an Zeitüberschreitungen berücksichtigt keine CLI-Fehler. Der Direktanteil bezieht sich auf alle Antworten. Der Verlauf sowie aktuelle, mittlere, niedrigste und höchste Latenz beruhen auf gültigen Antworten. Jitter ist der Mittelwert der absoluten Latenzunterschiede aufeinanderfolgender Antworten. Eine Zeitüberschreitung unterbricht die Reihe. **Dieser Test kann den Videopaketverlust von Moonlight nicht messen.**
 - „Test stoppen“ behält die Ergebnisse. „Prüfung neu starten“ beginnt eine neue Messreihe. Beim Verlassen des Gerätetabs, beim Kontowechsel oder beim Trennen der Verbindung endet der Test. „Anonymisierte Diagnose kopieren“ übernimmt Status, Statistik und aktuelle Relay-Region. Namen, Konten, IP-Adressen und Befehlsausgaben bleiben außen vor.
 - **Dock Preview:** Fahre mit dem Zeiger über eine Dock-App, um deren Fenster anzusehen und auszuwählen; die Vorschaubreite ist einstellbar. Local verbessert die Fensterzuordnung über Spaces hinweg und verwirft transparente Aufnahmen. Die Verfügbarkeit hängt von Berechtigungen und Fensterzustand ab.
 
-![Tailscale-Diagnose für ein Gerät mit Latenzverlauf und Zeitüberschreitungen](doc/images/local/de/tailscale.png)
+![Tailscale mit einer Relay-Antwort nach 2821 ms und zwei Zeitüberschreitungen in den Beispieldaten](doc/images/local/de/tailscale.png)
 
 ### Datenträger gezielt auswerfen
 
@@ -120,7 +131,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.16.0 (Build 348)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.17.0 (Build 349)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -136,7 +147,7 @@ Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-
 
 ![Über-Seite von OnlySwitch Local](doc/images/local/de/about.png)
 
-*Die Über-Seite in Local 3.16.0 (Build 348) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
+*Die Über-Seite in Local 3.17.0 (Build 349) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
 
 ## Daten und Migration
 

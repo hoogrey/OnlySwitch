@@ -18,6 +18,24 @@ private final class TailscaleOwnedProcess: @unchecked Sendable {
     private var bytes = 0
     private var finishedPipes = 0
     private var ownedGroup: pid_t?
+    private var pongAt: ContinuousClock.Instant?
+    private var terminatedAt: ContinuousClock.Instant?
+    func foundPong() { lock.withLock { if pongAt == nil { pongAt = .now } } }
+    func finishPingIfReady() {
+        lock.withLock {
+            guard reason == nil, process.isRunning, let pongAt else { return }
+            let now = ContinuousClock.now
+            if let terminatedAt {
+                if now >= terminatedAt.advanced(by: .milliseconds(100)) {
+                    kill(process.processIdentifier, SIGKILL)
+                }
+            } else if now >= pongAt.advanced(by: .milliseconds(50)) {
+                // Signal only this invocation, never the client or its daemon.
+                kill(process.processIdentifier, SIGTERM)
+                terminatedAt = now
+            }
+        }
+    }
     func launch(executable: URL, arguments: [String], stdout: Pipe, stderr: Pipe) throws {
         try lock.withLock {
             if let reason { throw reason }
@@ -78,11 +96,13 @@ public enum TailscaleCommandRunner {
             }
             // Foundation has duplicated the write ends into the child.
             try? output.fileHandleForWriting.close(); try? errorPipe.fileHandleForWriting.close()
-            async let stdout = drain(output.fileHandleForReading, owned: owned, onOutput: onOutput)
-            async let stderr = drain(errorPipe.fileHandleForReading, owned: owned, onOutput: onOutput)
+            let earlyPing = TailscalePingCommand.matches(arguments)
+            async let stdout = drain(output.fileHandleForReading, owned: owned, earlyPing: earlyPing, onOutput: onOutput)
+            async let stderr = drain(errorPipe.fileHandleForReading, owned: owned, earlyPing: earlyPing, onOutput: onOutput)
             let deadline = ContinuousClock.now.advanced(by: timeout)
             while owned.running || !owned.pipesFinished {
                 if ContinuousClock.now >= deadline { owned.stop(TailscaleError.timedOut) }
+                else if earlyPing { owned.finishPingIfReady() }
                 do { try await Task.sleep(for: .milliseconds(15)) }
                 catch {
                     owned.stop(CancellationError())
@@ -101,11 +121,12 @@ public enum TailscaleCommandRunner {
         } onCancel: { owned.stop(CancellationError()) }
     }
 
-    private static func drain(_ handle: FileHandle, owned: TailscaleOwnedProcess, onOutput: @escaping @Sendable (String) -> Void) async -> String {
+    private static func drain(_ handle: FileHandle, owned: TailscaleOwnedProcess, earlyPing: Bool, onOutput: @escaping @Sendable (String) -> Void) async -> String {
         await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .utility).async {
                 defer { try? handle.close(); owned.pipeFinished() }
                 var data = Data()
+                var lineStart = 0
                 let descriptor = handle.fileDescriptor
                 let flags = fcntl(descriptor, F_GETFL)
                 guard flags >= 0, fcntl(descriptor, F_SETFL, flags | O_NONBLOCK) == 0 else {
@@ -132,7 +153,18 @@ public enum TailscaleCommandRunner {
                         }
                         let chunk = Data(buffer.prefix(count))
                         if owned.accept(chunk.count) {
+                            let previousCount = data.count
                             data.append(chunk)
+                            if earlyPing {
+                                // Scan each byte once; retain no separate unbounded line buffer.
+                                for index in previousCount..<data.count where data[index] == 10 {
+                                    if index - lineStart <= 8192,
+                                       TailscaleCLI.decodePing(String(decoding: data[lineStart..<index], as: UTF8.self)) != nil {
+                                        owned.foundPong()
+                                    }
+                                    lineStart = index + 1
+                                }
+                            }
                             onOutput(String(decoding: chunk, as: UTF8.self))
                         }
                     }
