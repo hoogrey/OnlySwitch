@@ -1,26 +1,26 @@
 import AppKit
+import AVFoundation
+import ScreenGuide
 import ApplicationServices
 import CoreGraphics
 import Dependencies
 import Extensions
 
-enum PermissionObservation: Equatable, Sendable {
-    case reportedAvailable, needsChecking
-    init(reportedAvailable: Bool) {
-        self = reportedAvailable ? .reportedAvailable : .needsChecking
-    }
-}
-
-struct PermissionsHealthSnapshot: Equatable, Sendable {
-    var accessibility: PermissionObservation
-    var screenRecording: PermissionObservation
-}
-
 enum PermissionSettingsDestination: Equatable, Sendable {
-    case accessibility, screenRecording
+    case accessibility, screenRecording, microphone
+
+    var buttonKey: String {
+        switch self {
+        case .accessibility: "Open Accessibility Settings"
+        case .screenRecording: "Open Screen Recording Settings"
+        case .microphone: "Open Microphone Settings"
+        }
+    }
+
     var url: URL {
         switch self {
         case .accessibility: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+        case .microphone: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!
         case .screenRecording: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!
         }
     }
@@ -39,9 +39,19 @@ extension PermissionsHealthClient: DependencyKey {
             SettingsWindow.shared.show()
         },
         inspect: {
-            PermissionsHealthSnapshot(
+            let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+            let guide = ScreenGuidePreferencesClient.app
+            let preferences = Preferences.shared
+            return PermissionsHealthSnapshot(
                 accessibility: .init(reportedAvailable: AXIsProcessTrusted()),
-                screenRecording: .init(reportedAvailable: CGPreflightScreenCaptureAccess())
+                screenRecording: .init(reportedAvailable: CGPreflightScreenCaptureAccess()),
+                microphone: major >= 26 ? .init(microphone: AVCaptureDevice.authorizationStatus(for: .audio)) : .needsChecking,
+                systemMajor: major,
+                dockEnabled: preferences.dockPreviewEnabled,
+                skywalkEnabled: guide.isEnabled(),
+                skywalkActEnabled: guide.allowsAct(),
+                secondRowEnabled: preferences.resolvedMenuBarStyle == .secondRow,
+                originalIconsEnabled: preferences.showLiveMenuBarIcons
             )
         },
         openSettings: { NSWorkspace.shared.open($0.url) }
@@ -56,21 +66,5 @@ extension DependencyValues {
     var permissionsHealth: PermissionsHealthClient {
         get { self[PermissionsHealthClient.self] }
         set { self[PermissionsHealthClient.self] = newValue }
-    }
-}
-
-extension PermissionsHealthSnapshot {
-    var reviewSummary: String {
-        let features = ["Screen Test".localized(), "Dock Preview".localized()].joined(separator: " · ")
-        if accessibility == .needsChecking {
-            let missing = screenRecording == .needsChecking
-                ? ["Accessibility".localized(), "Screen Recording".localized()]
-                : ["Accessibility".localized()]
-            return features + "\n" + "Permission needs checking".localized() + " · " + missing.joined(separator: " · ")
-        }
-        if screenRecording == .needsChecking {
-            return "Dock Preview".localized() + " · " + "Screen Recording".localized() + "\n" + "Permission needs checking".localized()
-        }
-        return features + "\n" + "Permission status explanation".localized()
     }
 }

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Extensions
 
 struct HideMenubarIconsSettingView: View {
     @StateObject var vm = HideMenubarIconsSettingVM()
@@ -13,6 +14,7 @@ struct HideMenubarIconsSettingView: View {
         ScrollView {
             settings
         }
+        .settingsScrollContainer()
     }
 
     private var settings: some View {
@@ -41,6 +43,7 @@ struct HideMenubarIconsSettingView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Toggle("Show hidden icons in a second row".localized(), isOn: $vm.usesSecondRow)
                         .toggleStyle(.switch)
+                        .settingsTarget("Show hidden icons in a second row")
                     Text("Second Row uses Accessibility to find and open menu bar icons.".localized())
                         .font(.callout)
                         .foregroundStyle(.secondary)
@@ -50,6 +53,11 @@ struct HideMenubarIconsSettingView: View {
                     }
                     if vm.usesSecondRow {
                         iconCaptureSettings
+                    } else {
+                        Text("Permission Optional Icon Capture".localized())
+                            .foregroundStyle(.secondary)
+                            .font(.callout)
+                            .settingsTarget("Use original menu bar icons")
                     }
                 }
                 .padding()
@@ -75,6 +83,7 @@ struct HideMenubarIconsSettingView: View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Use original menu bar icons".localized(), isOn: $vm.showLiveMenuBarIcons)
                 .toggleStyle(.switch)
+                .settingsTarget("Use original menu bar icons")
             Group {
                 if vm.showsNativeVisibilityLimitation {
                     Text("Screen Recording lets OnlySwitch capture icons just before hiding them. On macOS 27, only snapshots are available.".localized())

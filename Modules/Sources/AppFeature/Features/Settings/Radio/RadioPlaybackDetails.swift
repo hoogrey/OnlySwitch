@@ -14,7 +14,10 @@ struct RadioPlaybackDetails: View {
                 timer
             }
             VStack(alignment: .leading, spacing: 6) {
+                // Split view probes its minimum size at zero width. Without a
+                // readable width, localized details can wrap one glyph per line.
                 information
+                    .frame(minWidth: 160, alignment: .leading)
                 timer
             }
         }
@@ -35,6 +38,20 @@ struct RadioPlaybackDetails: View {
 
     private var timer: some View {
         HStack(spacing: 6) {
+            if !playback.routeHistory.isEmpty {
+                Menu {
+                    ForEach(playback.routeHistory.reversed()) { entry in
+                        let route = entry.routeIndex == 0 ? RadioStrings.text("Radio Primary")
+                            : String(format: RadioStrings.text("Radio Backup %lld"), Int64(entry.routeIndex))
+                        Text("\(entry.date.formatted(date: .omitted, time: .shortened)) · \(route) · \(RadioStrings.text(entry.manual ? "Radio Route Manual" : "Radio Route Automatic"))")
+                    }
+                } label: {
+                    Label(RadioStrings.text("Radio Route History"), systemImage: "clock.arrow.circlepath")
+                }
+                .labelStyle(.iconOnly)
+                .help(RadioStrings.text("Radio Route History"))
+                .controlSize(.small)
+            }
             if let deadline = playback.stopDeadline {
                 Text(timerInterval: min(.now, deadline)...deadline, countsDown: true)
                     .monospacedDigit()

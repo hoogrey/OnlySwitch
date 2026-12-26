@@ -247,7 +247,13 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         let continuingRadio = item.type == .Radio && currentPlayerItem === item
             && radioAudioActive && (musicMonitor != nil || playbackHooks != nil) && !explicitRadioStart
         pendingRadioUserIntent = false
-        let url = item.url
+        let resumed = radio.flatMap { radio in
+            radioSession.flatMap { $0.matches(radio.model) && $0.phase == .paused ? $0 : nil }
+        }
+        let routes = radio.map { [$0.streamUrl] + $0.model.backupURLs } ?? []
+        let savedRoute = resumed?.routeIndex ?? 0
+        let initialRoute = routes.indices.contains(savedRoute) ? savedRoute : 0
+        let url = routes.indices.contains(initialRoute) ? URL(string: routes[initialRoute]) : item.url
         let validURL = url.flatMap { url in
             url.absoluteString.utf8.count <= 8_192
                 && ["http", "https", "file"].contains(url.scheme?.lowercased() ?? "") ? url : nil
@@ -267,12 +273,14 @@ final class HostedAudioPlayer: NSObject, @preconcurrency AudioPlayer {
         radioReconnect.cancel()
         self.playbackID = playbackID
         if let radio {
-            radioReconnect.start(playbackID, routeCount: 1 + radio.model.backupURLs.count,
+            radioReconnect.start(playbackID, routeCount: 1 + radio.model.backupURLs.count, initialRoute: initialRoute,
                                  network: playbackHooks == nil ? RadioNetworkPath.availability() : nil)
         }
         radioSession = radio.map {
             .init(id: playbackID, stationID: $0.id, streamURL: $0.streamUrl, phase: .connecting)
         }
+        radioSession?.routeIndex = initialRoute
+        radioSession?.routeHistory = resumed?.routeHistory ?? []
         guard let url = validURL, ensurePlaybackHelper() else {
             if radio != nil { endRadioPlayback(at: .failed) } else { item.isPlaying = false }
             return

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Defines
 import Aphrodite
 import Authenticator
 import Utilities
@@ -64,7 +65,15 @@ struct SettingsView: View {
                 .navigationSplitViewColumnWidth(min: 200, ideal: 220)
         }, detail: {
             let selection = settingVM.selection ?? .General
+            let request = settingVM.searchReveal
             page(item: selection)
+                .environment(\.settingsReveal, request)
+                .onReceive(NotificationCenter.default.publisher(for: .settingsWindowClosed)) { _ in
+                    if let request { settingVM.endReveal(request) }
+                    if settingVM.selection == .Radio, settingVM.radioStationsStore.favorites.routes != nil {
+                        settingVM.radioStationsStore.send(.favorites(.routes(.presented(.disappeared))))
+                    }
+                }
                 .navigationTitle(selection.titleLocalizationKey.localized())
         })
     }
@@ -84,12 +93,27 @@ struct SettingsView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
 
-            List(selection: $settingVM.sidebarSelection) {
-                ForEach(results) { result in
-                    NavigationLink(value: result.item) {
-                        sidebarRow(item: result.item, currentLang: currentLang, matchedKeys: result.matchedKeys)
+            Group {
+                if settingVM.isSearching {
+                    List(results.flatMap(\.destinations)) { destination in
+                        Button {
+                            settingVM.openSearchResult(destination)
+                        } label: {
+                            sidebarRow(item: destination.item, currentLang: currentLang,
+                                       matchedKeys: destination.key.map { [$0] } ?? [])
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .tag(result.item)
+                } else {
+                    List(selection: $settingVM.sidebarSelection) {
+                        ForEach(results) { result in
+                            NavigationLink(value: result.item) {
+                                sidebarRow(item: result.item, currentLang: currentLang)
+                            }
+                            .tag(result.item)
+                        }
+                    }
                 }
             }
             .listStyle(.sidebar)
@@ -132,7 +156,7 @@ struct SettingsView: View {
                         .joined(separator: " · "))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(3)
                         .id(currentLang)
                 }
             }

@@ -18,6 +18,7 @@ public struct RadioLibraryClient: Sendable {
     public var stopPreview: @MainActor @Sendable () -> Void
     /// Retries the current stream only if the session shown by the caller still allows it.
     public var retryPlayback: @MainActor @Sendable (UUID) -> Void
+    public var selectRoute: @MainActor @Sendable (UUID, UUID, Int) -> Void
     public var setTimer: @MainActor @Sendable (RadioTimerRequest) -> Void
     public var playbackStatus: @MainActor @Sendable () -> RadioPlaybackStatus
     public var playbackUpdates: @Sendable () -> AsyncStream<RadioPlaybackStatus>
@@ -37,6 +38,7 @@ public struct RadioLibraryClient: Sendable {
         preview: @escaping @MainActor @Sendable (RadioBrowserStation) -> Void,
         stopPreview: @escaping @MainActor @Sendable () -> Void,
         retryPlayback: @escaping @MainActor @Sendable (UUID) -> Void = { _ in },
+        selectRoute: @escaping @MainActor @Sendable (UUID, UUID, Int) -> Void = { _, _, _ in },
         setTimer: @escaping @MainActor @Sendable (RadioTimerRequest) -> Void = { _ in },
         playbackStatus: @escaping @MainActor @Sendable () -> RadioPlaybackStatus,
         playbackUpdates: @escaping @Sendable () -> AsyncStream<RadioPlaybackStatus>,
@@ -47,6 +49,7 @@ public struct RadioLibraryClient: Sendable {
         self.favorites = favorites; self.add = add; self.update = update; self.delete = delete
         self.play = play; self.togglePlayback = togglePlayback; self.preview = preview; self.stopPreview = stopPreview
         self.retryPlayback = retryPlayback
+        self.selectRoute = selectRoute
         self.setTimer = setTimer
         self.playbackStatus = playbackStatus; self.playbackUpdates = playbackUpdates
         self.importStations = importStations; self.exportStations = exportStations; self.copyToPasteboard = copyToPasteboard

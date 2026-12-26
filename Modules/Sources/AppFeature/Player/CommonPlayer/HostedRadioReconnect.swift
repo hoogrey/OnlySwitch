@@ -42,11 +42,11 @@ final class HostedRadioReconnect {
         self.exhausted = exhausted
     }
 
-    func start(_ id: UUID, routeCount: Int = 1, network: AsyncStream<Bool>? = nil) {
+    func start(_ id: UUID, routeCount: Int = 1, initialRoute: Int = 0, network: AsyncStream<Bool>? = nil) {
         cancel()
         policy.reset()
         self.routeCount = max(1, routeCount)
-        routeIndex = 0
+        routeIndex = (0..<self.routeCount).contains(initialRoute) ? initialRoute : 0
         didRetry = false
         usedOfflineRecovery = false
         playbackID = id
@@ -58,6 +58,26 @@ final class HostedRadioReconnect {
                     self?.networkChanged(available: available)
                 }
             }
+        }
+    }
+
+    /// Switch within the current session while retaining the network observer.
+    func selectRoute(_ index: Int) {
+        guard playbackID != nil, (0..<routeCount).contains(index), index != routeIndex else { return }
+        retryTask?.cancel(); stableTask?.cancel(); connectionTask?.cancel()
+        retryTask = nil; stableTask = nil; connectionTask = nil
+        pending = nil; playingSince = nil
+        policy.resetAttempts(); usedOfflineRecovery = false; didRetry = false
+        routeIndex = index
+        let id = UUID()
+        playbackID = id
+        if networkAvailable {
+            phaseChanged(.connecting)
+            watchConnection(id: id)
+            retry(id, index)
+        } else {
+            pending = PendingRetry(route: index, attempt: 1, delay: .zero)
+            phaseChanged(.waitingForNetwork)
         }
     }
 

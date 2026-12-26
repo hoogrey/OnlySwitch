@@ -13,7 +13,7 @@ struct TailscaleDeviceTests {
         #expect(peers.first { $0.id == "stable-b" }?.ipAddress == nil)
     }
     @Test func pingRequiresActualPongAndUnderstandsRelay() throws {
-        #expect(TailscaleCLI.decodePing("pong from device (100.1.2.3) via DERP(sfo) in 12ms") == .init(route: .relay, latency: "12ms"))
+        #expect(TailscaleCLI.decodePing("pong from device (100.1.2.3) via DERP(sfo) in 12ms") == .init(route: .relay, latency: "12ms", relayRegion: "sfo"))
         #expect(TailscaleCLI.decodePing("pong from device (100.1.2.3) via 192.0.2.1:1234 in 3ms") == .init(route: .direct, latency: "3ms"))
         #expect(TailscaleCLI.decodePing("no reply; preferred DERP(sfo)") == nil)
         #expect(TailscaleCLI.decodePing("pong from device via mystery in 3ms") == .init(route: .unknown, latency: "3ms"))
@@ -23,7 +23,7 @@ struct TailscaleDeviceTests {
         let daemon = DeviceDaemon()
         let coordinator = TailscaleCoordinator(candidates: [URL(fileURLWithPath: "/fixture")], exists: { _ in true }, run: { _, args, _, _ in await daemon.response(args) })
         let result = try await coordinator.probe(accountID: "account", deviceID: "peer", expectedAddress: "100.1.2.3")
-        #expect(result == .init(route: .relay, latency: "12ms"))
+        #expect(result == .init(route: .relay, latency: "12ms", relayRegion: "sfo"))
         let calls = await daemon.calls
         #expect(calls.contains(["ping", "--c", "1", "--timeout", "1s", "100.1.2.3"]))
         #expect(!calls.contains { ["up", "down", "set", "login", "logout"].contains($0.first ?? "") })
@@ -79,6 +79,49 @@ struct TailscaleDeviceTests {
         #expect(history.minimum == nil)
         #expect(history.maximum == nil)
         #expect(history.average == nil)
+    }
+
+
+    @Test func diagnosticsWindowAndRedactedReport() {
+        let date = Date(timeIntervalSince1970: 0)
+        var history = TailscaleProbeHistory(updatedAt: date)
+        history.record(.init(route: .direct, latency: "10ms"), at: date)
+        history.record(nil, at: date)
+        history.record(.init(route: .relay, latency: "30ms", relayRegion: "hkg"), at: date)
+        #expect(history.total == 3)
+        #expect(history.timeoutCount == 1)
+        #expect(history.timeoutRate == 1.0 / 3.0)
+        #expect(history.average == 20)
+        #expect(history.directRate == 0.5)
+        #expect(history.jitter == nil)
+        #expect(history.currentRegion == "hkg")
+        #expect(history.samples == [10, nil, 30])
+        history.record(.init(route: .unknown, latency: "40ms"), at: date)
+        #expect(history.jitter == 10)
+        #expect(history.directRate == 1.0 / 3.0)
+        let report = TailscaleDiagnostics.report(history, result: .noConnection)
+        #expect(!report.contains("100.1.2.3"))
+        #expect(!report.contains("peer"))
+        #expect(!report.contains("pong from"))
+        let empty = TailscaleProbeHistory(updatedAt: date)
+        #expect(empty.timeoutRate == nil && empty.directRate == nil && empty.jitter == nil)
+        #expect(TailscaleCLI.decodePing("pong from peer via DERP(hkg) in 2ms")?.relayRegion == "hkg")
+        #expect(TailscaleCLI.decodePing("pong from peer via DERP(secret.example) in 2ms")?.relayRegion == nil)
+    }
+
+    @Test func diagnosticsDiscardInvalidRegionsAndDoNotShowStaleRepliesAfterCLIError() {
+        let ping = TailscaleProbe(route: .relay, latency: "16ms", relayRegion: "hkg")
+        for route in ["a@b.c", "device.local", "100.1.2.3", "hkg\nextra", String(repeating: "a", count: 33)] {
+            #expect(TailscaleProbe(route: .relay, latency: "1ms", relayRegion: route).relayRegion == nil)
+        }
+        #expect(TailscaleProbe(route: .direct, latency: "1ms", relayRegion: "hkg").relayRegion == nil)
+        var history = TailscaleProbeHistory(updatedAt: .distantPast)
+        history.record(ping, at: .distantPast)
+        history.record(.init(route: .direct, latency: "4ms"), at: .distantPast)
+        history.record(ping, at: .distantPast)
+        #expect(history.jitter == 12)
+        #expect(!TailscaleDiagnostics.report(history, result: .failed(.commandFailed)).contains("hkg"))
+        #expect(TailscaleDiagnostics.ratio(0, of: 0, rate: nil) == "—")
     }
 
     @Test func rejectsMissingAndDuplicateStableIDs() throws {

@@ -17,21 +17,24 @@ extension SettingsItem {
         switch self {
         case .General:
             [
-                "Launch at login", "Show Desktop Pet", "Sound Wave Effect", "Language:", "Appearance:",
+                "Launch at login", "Show Desktop Pet", "Dock Preview Size", "Sound Wave Effect", "Language:", "Appearance:",
             ] + SwitchListAppearance.allCases.map(\.rawValue) + [
                 "Menu", "Show More Apps", "Hide Menu after Running", "Menu Bar Icon", "Show List",
-                "Updates", "Check For Update...", "Check Updates on Launch", "Cache", "Clear Cache",
+                "Updates", "Check For Update...", "Check Updates on Launch",
+                "Automatically Download Updates", "Last Update Check", "Open Release Page", "Version History:", "Cache", "Clear Cache",
                 "Backup", "Export Settings", "Import Settings", "About", "Send Email to Jacklandrin",
                 "Quit Only Switch",
             ]
         case .PermissionsHealth:
             [
                 "Screen Test", "Dock Preview", "Accessibility", "Screen Recording", "Recheck permissions",
-                "Open Accessibility Settings", "Open Screen Recording Settings",
+                "Open Accessibility Settings", "Open Screen Recording Settings", "Open Microphone Settings",
+                "Screen Guide", "Screen Guide Microphone", "Show hidden icons in a second row", "Use original menu bar icons",
             ]
         case .Customize:
             BuiltInSwitchSection.allCases.filter { $0 != .other }.map(\.titleKey)
                 + Self.builtInSwitchTitleKeys
+                + ["Eject Disk Settings", "Only eject DMG disk images", "Exclude", "Eject eligible disks"]
         case .Tabs:
             ["Visible Tabs", "Reorder"] + SectionBar.Section.manageable.map(\.titleKey)
         case .DesktopPet:
@@ -76,7 +79,8 @@ extension SettingsItem {
             [
                 "Allow Notification:", "Changing Station", "Soundtrack", "Volume", "Radio Favorites",
                 "Radio Browse", "Radio Popular", "Radio Top Voted", "Radio Country", "Radio Tag",
-                "Radio Add Manually", "Radio Import", "Radio Export",
+                "Radio Add Manually", "Radio Import", "Radio Export", "Radio Backup URLs", "Radio Backup Routes",
+                "Radio Routes", "Radio Route Test", "Radio Route History", "Radio Route Select",
             ]
         case .Authenticator:
             ["Import"]
@@ -100,7 +104,7 @@ extension SettingsItem {
         case .Tailscale:
             [
                 "Tailscale Accounts", "Tailscale Add Account", "Tailscale Tailnet", "Tailscale Connection",
-                "Tailscale Network Settings",
+                "Tailscale Network Settings", "Tailscale Devices", "Tailscale Pin", "Tailscale Unpin", "Tailscale Check Connection",
             ] + TailscalePreference.allCases.map(\.localizationKey)
         case .PomodoroTimer:
             [

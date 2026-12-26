@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Extensions
 
 /// The user's saved stations.
 struct RadioFavoritesView: View {
@@ -12,6 +13,7 @@ struct RadioFavoritesView: View {
                 RadioSearchField(prompt: RadioStrings.text("Radio Search Favorites"), text: $store.filterText)
                 Button(RadioStrings.text("Radio Add Manually"), systemImage: "plus") { store.send(.addTapped) }
                     .help(RadioStrings.text("Radio Add Manually"))
+                    .settingsTarget("Radio Add Manually")
                 Menu {
                     Button(RadioStrings.text("Radio Import"), systemImage: "square.and.arrow.down") { store.send(.importTapped) }
                     Button(RadioStrings.text("Radio Export"), systemImage: "square.and.arrow.up") { store.send(.exportTapped) }
@@ -29,6 +31,9 @@ struct RadioFavoritesView: View {
             .padding(.vertical, 10)
 
             content
+        }
+        .sheet(item: $store.scope(state: \.routes, action: \.routes)) { routes in
+            RadioRouteView(store: routes)
         }
     }
 
@@ -101,6 +106,7 @@ private struct RadioFavoriteRow: View {
                         Text(verbatim: "·")
                     }
                     Text(favorite.host)
+                        .privacySensitive()
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -111,6 +117,8 @@ private struct RadioFavoriteRow: View {
             Spacer(minLength: 8)
 
             HStack(spacing: 2) {
+                Button(RadioStrings.text("Radio Routes"), systemImage: "point.3.connected.trianglepath.dotted") { send(.routesTapped(favorite.id)) }
+                    .help(RadioStrings.text("Radio Routes"))
                 if isHovering {
                     Button(RadioStrings.text("Radio Edit"), systemImage: "pencil") { send(.editTapped(favorite.id)) }
                         .help(RadioStrings.text("Radio Edit"))
@@ -141,6 +149,7 @@ private struct RadioFavoriteRow: View {
         .contextMenu {
             Button(RadioStrings.text(isPlaying ? "Radio Stop" : "Radio Play"), systemImage: isPlaying ? "stop.fill" : "play.fill") { send(.playTapped(favorite.id)) }
             Button(RadioStrings.text("Radio Edit"), systemImage: "pencil") { send(.editTapped(favorite.id)) }
+            Button(RadioStrings.text("Radio Routes"), systemImage: "point.3.connected.trianglepath.dotted") { send(.routesTapped(favorite.id)) }
             Button(RadioStrings.text("Radio Copy URL"), systemImage: "doc.on.doc") { send(.copyURLTapped(favorite.id)) }
             Divider()
             Button(RadioStrings.text("Radio Delete"), systemImage: "trash", role: .destructive) { send(.deleteTapped(favorite.id)) }
@@ -148,6 +157,7 @@ private struct RadioFavoriteRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
         .accessibilityAction(named: RadioStrings.text(isPlaying ? "Radio Stop" : "Radio Play")) { send(.playTapped(favorite.id)) }
+        .accessibilityAction(named: RadioStrings.text("Radio Routes")) { send(.routesTapped(favorite.id)) }
         .accessibilityAction(named: RadioStrings.text("Radio Edit")) { send(.editTapped(favorite.id)) }
         .accessibilityAction(named: RadioStrings.text("Radio Delete")) { send(.deleteTapped(favorite.id)) }
     }

@@ -13,6 +13,61 @@ struct RadioStationsFeatureTests {
         }
     }
 
+    @Test(arguments: ["Radio Backup URLs", "Radio Route Test", "Radio Route Select", "Radio Route History"])
+    func deepLinksUseTheSelectedStationWithoutStartingAnything(key: String) async {
+        let preferred = RadioBrowserFixtures.favorite(2)
+        let library = FakeRadioLibrary(favorites: [RadioBrowserFixtures.favorite(1), preferred])
+        library.status = RadioPlaybackStatus(currentID: preferred.id)
+        var state = RadioStationsFeature.State()
+        state.tab = .browse
+        let store = makeStore(library, state: state)
+        store.exhaustivity = .off
+        await store.send(.revealSetting(key))
+        await store.receive(\.revealStation)
+        if key == "Radio Backup URLs" {
+            await store.receive(\.favorites.editTapped)
+            #expect(store.state.favorites.editor?.editingID == preferred.id)
+        } else {
+            await store.receive(\.favorites.routesTapped)
+            #expect(store.state.favorites.routes?.favorite.id == preferred.id)
+            #expect(store.state.favorites.routes?.testing == false)
+        }
+        #expect(store.state.tab == .favorites)
+        #expect(library.played.isEmpty && library.updated.isEmpty && library.copied.isEmpty)
+    }
+
+    @Test func leavingPreviewRestoresSelectionBeforeOpeningRoutes() async {
+        let selected = RadioBrowserFixtures.favorite(2)
+        let library = FakeRadioLibrary(favorites: [RadioBrowserFixtures.favorite(1), selected])
+        library.status = RadioPlaybackStatus(currentID: UUID(), previewingStationID: "audition")
+        var initial = RadioStationsFeature.State()
+        initial.tab = .browse
+        var client = library.client
+        client.stopPreview = { library.status = .init(currentID: selected.id) }
+        let store = TestStore(initialState: initial) { RadioStationsFeature() } withDependencies: {
+            $0.radioLibraryClient = client
+        }
+        store.exhaustivity = .off
+        await store.send(.revealSetting("Radio Route History"))
+        await store.receive(\.favorites.routesTapped)
+        #expect(store.state.favorites.routes?.favorite.id == selected.id)
+        #expect(library.played.isEmpty)
+    }
+
+    @Test func playbackUpdatesReachOpenRoutes() async {
+        let favorite = RadioBrowserFixtures.favorite(1)
+        var state = RadioStationsFeature.State()
+        state.favorites.favorites = [favorite]
+        state.favorites.routes = .init(favorite: favorite, playback: .init())
+        let store = makeStore(FakeRadioLibrary(favorites: [favorite]), state: state)
+        store.exhaustivity = .off
+        let updated = RadioPlaybackStatus(currentID: favorite.id, isPlaying: true, sessionID: UUID(), routeIndex: 1)
+        await store.send(.playbackChanged(updated))
+        await store.receive(\.favorites.routePlaybackChanged)
+        await store.receive(\.favorites.routes.presented.playbackChanged)
+        #expect(store.state.favorites.routes?.playback == updated)
+    }
+
     @Test func addingABrowserStationKeepsItsArtworkAndMarksItSaved() async {
         let library = FakeRadioLibrary(favorites: [RadioBrowserFixtures.favorite(1)])
         let station = RadioBrowserFixtures.station("s9", name: "Lofi", favicon: "https://example.com/lofi.png")

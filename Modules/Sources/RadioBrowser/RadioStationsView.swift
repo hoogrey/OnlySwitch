@@ -1,8 +1,10 @@
 import ComposableArchitecture
 import SwiftUI
+import Extensions
 
 /// The station area of the Radio settings page: saved stations and the radio-browser.info catalog.
 public struct RadioStationsView: View {
+    @Environment(\.settingsReveal) private var reveal
     @Bindable var store: StoreOf<RadioStationsFeature>
 
     public init(store: StoreOf<RadioStationsFeature>) {
@@ -18,6 +20,7 @@ public struct RadioStationsView: View {
                 EmptyView()
             }
             .pickerStyle(.segmented)
+            .settingsTarget(store.tab == .browse ? "Radio Browse" : "Radio Favorites")
             .labelsHidden()
             .fixedSize()
             .padding(.top, 12)
@@ -42,6 +45,9 @@ public struct RadioStationsView: View {
         }
         .animation(.spring(duration: 0.3), value: store.message)
         .task { await store.send(.task).finish() }
+        .task(id: reveal) {
+            if let reveal { await store.send(.revealSetting(reveal.key)).finish() }
+        }
         .sheet(item: $store.scope(state: \.favorites.editor, action: \.favorites.editor)) { editor in
             RadioStationEditorView(store: editor)
         }

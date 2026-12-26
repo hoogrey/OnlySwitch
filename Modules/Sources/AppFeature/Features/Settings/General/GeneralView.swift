@@ -42,6 +42,7 @@ struct GeneralView: View, EmailProvider {
                         .monospacedDigit()
                         .accessibilityHidden(true)
                 }
+                .settingsTarget("Dock Preview Size")
 
                 Toggle(isOn: $generalVM.soundWaveEffectDisplay) {
                     Text("Sound Wave Effect".localized())
@@ -51,7 +52,8 @@ struct GeneralView: View, EmailProvider {
                             .foregroundStyle(.secondary)
                     }
                 }
-                
+                .settingsTarget("Sound Wave Effect")
+
                 Picker("Language:".localized(), selection: Binding(
                     get: { langManager.currentLang },
                     set: { newLang in
@@ -155,8 +157,10 @@ struct GeneralView: View, EmailProvider {
                         .controlSize(.small)
                         .isHidden(!generalVM.showProgress, remove: true)
                 }
+                .settingsTarget("Check For Update...")
 
                 Toggle("Check Updates on Launch".localized(), isOn: $generalVM.checkIfUpdateOnlaunch)
+                    .settingsTarget("Check Updates on Launch")
 
                 if LocalUpdatePolicy.current == .signed {
                     LocalUpdateSettings(checksEnabled: generalVM.checkIfUpdateOnlaunch)
@@ -219,6 +223,7 @@ struct GeneralView: View, EmailProvider {
             }
         }
         .formStyle(.grouped)
+        .settingsScrollContainer()
         .frame(minWidth: 500)
         .onAppear {
             generalVM.showCacheSize()
@@ -245,6 +250,7 @@ private struct LocalUpdateSettings: View {
     var body: some View {
         Toggle("Automatically Download Updates".localized(), isOn: $localUpdateState.automaticallyDownloads)
             .disabled(!checksEnabled)
+            .settingsTarget("Automatically Download Updates")
 
         if let progress = localUpdateState.downloadProgress {
             HStack {
@@ -263,9 +269,12 @@ private struct LocalUpdateSettings: View {
             }
         }
         .foregroundStyle(.secondary)
+        .settingsTarget("Last Update Check")
 
         Link("Version History:".localized(), destination: LocalReleaseClient.repositoryPage.appending(path: "releases"))
+            .settingsTarget("Version History:")
         Link("Open Release Page".localized(), destination: LocalReleaseClient.releasePage)
+            .settingsTarget("Open Release Page")
     }
 }
 

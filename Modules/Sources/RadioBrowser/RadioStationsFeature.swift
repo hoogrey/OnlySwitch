@@ -24,6 +24,8 @@ public struct RadioStationsFeature {
         case binding(BindingAction<State>)
         case task
         case browseTapped
+        case revealSetting(String)
+        case revealStation(edit: Bool, [RadioFavorite], RadioPlaybackStatus)
         case playbackChanged(RadioPlaybackStatus)
         case favoriteAdded(stationID: String, Result<RadioMessage, RadioLibraryError>)
         case messageExpired
@@ -57,6 +59,39 @@ public struct RadioStationsFeature {
                     }
                 )
 
+            case let .revealSetting(key):
+                guard state.favorites.editor == nil, state.favorites.routes == nil else { return .none }
+                switch key {
+                case "Radio Browse": state.tab = .browse
+                case "Radio Favorites", "Radio Add Manually": state.tab = .favorites
+                case "Radio Backup URLs", "Radio Routes", "Radio Route Test", "Radio Route Select", "Radio Route History":
+                    state.tab = .favorites
+                    // Resolve the selection only after an explicit jump, never while indexing or typing.
+                    return .run { @MainActor [library] send in
+                        do {
+                            try Task.checkCancellation()
+                            if library.playbackStatus().previewingStationID != nil { library.stopPreview() }
+                            send(.revealStation(edit: key == "Radio Backup URLs", try library.favorites(), library.playbackStatus()))
+                        } catch is CancellationError {
+                            return
+                        } catch {
+                            send(.favorites(.loadFailed(RadioLibraryError(error))))
+                        }
+                    }
+                default: break
+                }
+                return .none
+
+            case let .revealStation(edit, favorites, playback):
+                guard state.tab == .favorites, state.favorites.editor == nil, state.favorites.routes == nil else { return .none }
+                state.favorites.favorites = favorites
+                state.favorites.loadPhase = .loaded
+                state.favorites.playback = playback
+                guard let station = favorites.first(where: { $0.id == playback.currentID }) ?? favorites.first else {
+                    return .send(.favorites(.addTapped))
+                }
+                return .send(.favorites(edit ? .editTapped(station.id) : .routesTapped(station.id)))
+
             case .browseTapped:
                 state.tab = .browse
                 return .none
@@ -64,7 +99,8 @@ public struct RadioStationsFeature {
             case let .playbackChanged(status):
                 state.favorites.playback = status
                 state.browse.previewingStationID = status.previewingStationID
-                return .none
+                guard state.favorites.routes != nil else { return .none }
+                return .send(.favorites(.routePlaybackChanged(status)))
 
             case let .favorites(.delegate(.favoritesChanged(favorites))):
                 return .send(.browse(.favoriteURLsChanged(favorites.map(\.streamURL))))

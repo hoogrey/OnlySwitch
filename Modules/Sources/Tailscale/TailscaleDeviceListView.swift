@@ -4,15 +4,31 @@ import Extensions
 import SwiftUI
 
 struct TailscaleDeviceListView: View {
+    @Environment(\.settingsReveal) private var reveal
     let store: StoreOf<TailscaleFeature>
     let snapshot: TailscaleSnapshot
     let compact: Bool
     let openAccounts: @MainActor () -> Void
 
+    private var pinKey: String {
+        reveal?.key == "Tailscale Unpin" ? "Tailscale Unpin" : "Tailscale Pin"
+    }
+
+    private func deviceHeadingTarget(pinTarget: String?) -> String {
+        guard let key = reveal?.key, key == pinKey || key == "Tailscale Check Connection" else { return "Tailscale Devices" }
+        let available = store.activeAccountID != nil && store.displayedStatus == .running && snapshot.devicesAvailable
+        let hasTarget = key == pinKey ? pinTarget != nil : snapshot.devices.contains { $0.ipAddress != nil }
+        return available && hasTarget ? "Tailscale Devices" : key
+    }
+
     var body: some View {
+        let sortedDevices = store.sortedDevices
+        let pinTarget = TailscaleDevice.pinTarget(in: sortedDevices, pinnedIDs: store.pinnedDeviceIDs,
+                                                 unpin: pinKey == "Tailscale Unpin")
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Text("Tailscale Devices".localized()).font(.headline)
+                    .settingsTarget(deviceHeadingTarget(pinTarget: pinTarget))
                 Spacer()
                 if store.displayedStatus == .running && snapshot.devicesAvailable {
                     Text("\(snapshot.devices.filter { $0.online == true }.count) / \(snapshot.devices.count) \("Tailscale Online".localized())")
@@ -29,26 +45,26 @@ struct TailscaleDeviceListView: View {
             } else if snapshot.devices.isEmpty {
                 Text("Tailscale No Devices".localized()).foregroundStyle(.secondary)
             } else {
-                let sortedDevices = store.sortedDevices
+                let firstAddress = sortedDevices.first { $0.ipAddress != nil }?.id
                 ForEach(sortedDevices) { device in
-                    deviceRow(device)
+                    deviceRow(device, first: device.id == pinTarget, firstAddress: device.id == firstAddress)
                     if device.id != sortedDevices.last?.id { Divider() }
                 }
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func deviceRow(_ device: TailscaleDevice) -> some View {
+    private func deviceRow(_ device: TailscaleDevice, first: Bool, firstAddress: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 12) {
                     deviceIdentity(device)
                     Spacer(minLength: 8)
-                    deviceActions(device)
+                    deviceActions(device, first: first, firstAddress: firstAddress)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     deviceIdentity(device)
-                    deviceActions(device)
+                    deviceActions(device, first: first, firstAddress: firstAddress)
                 }
             }
             if store.probingDeviceID == device.id && store.probeResults[device.id] == nil {
@@ -58,7 +74,16 @@ struct TailscaleDeviceListView: View {
                 }.font(.caption).foregroundStyle(.secondary)
             }
             if let result = store.probeResults[device.id] { probeResult(result) }
-            if let history = store.histories[device.id] { TailscaleLatencyView(history: history) }
+            if let history = store.histories[device.id] {
+                TailscaleLatencyView(history: history, current: store.probeResults[device.id]?.reply)
+                let copied = store.copiedDiagnosticsID == device.id
+                Button((copied ? "Tailscale Copied" : "Tailscale Copy Diagnostics").localized(),
+                       systemImage: copied ? "checkmark" : "doc.on.doc") {
+                    store.send(.copyDiagnostics(device.id))
+                }
+                .font(.caption)
+                .disabled(store.isBusy)
+            }
         }.padding(.vertical, 4)
     }
 
@@ -77,17 +102,23 @@ struct TailscaleDeviceListView: View {
         }
     }
 
-    private func deviceActions(_ device: TailscaleDevice) -> some View {
+    private func deviceActions(_ device: TailscaleDevice, first: Bool, firstAddress: Bool) -> some View {
         HStack(spacing: 8) {
             if device.ipAddress != nil {
                 if store.probingDeviceID == device.id {
+                    Button("Tailscale Restart Check".localized(), systemImage: "arrow.clockwise") { store.send(.restartProbe(device.id)) }
+                        .modifier(TailscaleCompactLabel(compact: compact))
+                        .help("Tailscale Restart Check".localized())
+                        .settingsTarget("Tailscale Check Connection", enabled: !compact)
                     Button("Tailscale Stop Check".localized(), systemImage: "stop.circle") { store.send(.stopProbe) }
                         .modifier(TailscaleCompactLabel(compact: compact))
                         .help("Tailscale Stop Check".localized())
                 } else {
-                    Button("Tailscale Check Connection".localized(), systemImage: "waveform.path") { store.send(.probeDevice(device.id)) }
+                    let title = store.histories[device.id] == nil ? "Tailscale Check Connection" : "Tailscale Restart Check"
+                    Button(title.localized(), systemImage: "waveform.path") { store.send(.probeDevice(device.id)) }
                         .modifier(TailscaleCompactLabel(compact: compact))
-                        .help("Tailscale Check Connection".localized())
+                        .help(title.localized())
+                        .settingsTarget("Tailscale Check Connection", enabled: !compact && firstAddress && store.probingDeviceID == nil)
                         .disabled(store.isBusy || store.probingDeviceID != nil)
                 }
             }
@@ -96,18 +127,20 @@ struct TailscaleDeviceListView: View {
             }.help((store.pinnedDeviceIDs.contains(device.id) ? "Tailscale Unpin" : "Tailscale Pin").localized())
                 .accessibilityLabel((store.pinnedDeviceIDs.contains(device.id) ? "Tailscale Unpin" : "Tailscale Pin").localized())
                 .disabled(store.isBusy)
+                .settingsTarget(pinKey, enabled: !compact && first)
         }.fixedSize()
     }
 
     @ViewBuilder private func probeResult(_ result: TailscaleProbeResult) -> some View {
         switch result {
         case .failed(let error):
-            Text(error.localizationKey.localized()).font(.caption).foregroundStyle(.secondary)
+            Text("\("Tailscale Probe CLI Failure".localized()): \(error.localizationKey.localized())").font(.caption).foregroundStyle(.secondary)
         case .noConnection:
-            Text("Tailscale No Connection".localized()).font(.caption).foregroundStyle(.secondary)
+            Label("Tailscale Probe Timeout".localized(), systemImage: "clock.badge.exclamationmark")
+                .font(.caption).foregroundStyle(.orange)
         case .connected(let probe):
-            Text("\(probe.route.localizationKey.localized()) · \(probe.latency)")
-                .font(.caption).foregroundStyle(.secondary)
+            Label("\(probe.status) · \(probe.latency)", systemImage: "checkmark.circle")
+                .font(.caption.weight(.medium))
         }
     }
 

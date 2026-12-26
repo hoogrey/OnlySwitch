@@ -15,6 +15,7 @@ public struct TailscaleFeature {
         var probeGeneration = 0
         var histories: [String: TailscaleProbeHistory] = [:]
         var copiedAddress: String?
+        var copiedDiagnosticsID: String?
         var displayedStatus: TailscaleConnection.Status {
             snapshotFailed ? .unavailable : snapshot?.connection.status ?? .unavailable
         }
@@ -35,6 +36,7 @@ public struct TailscaleFeature {
             histories.removeAll()
             probeResults.removeAll()
             copiedAddress = nil
+            copiedDiagnosticsID = nil
         }
 
         // Results belong to the active account and the measured address, even
@@ -53,6 +55,7 @@ public struct TailscaleFeature {
                 return device.id
             })
             if let id = probingDeviceID, !retained.contains(id) { probingDeviceID = nil }
+            if let id = copiedDiagnosticsID, !retained.contains(id) { copiedDiagnosticsID = nil }
             histories = histories.filter { retained.contains($0.key) }
             probeResults = probeResults.filter { retained.contains($0.key) }
         }
@@ -87,7 +90,8 @@ public struct TailscaleFeature {
     public enum Action: Sendable {
         case appeared, disappeared, refresh, monitorDevices, pollDevices
         case tabChanged(Tab), stopProbe, copyLocalAddress, copied(String), clearCopy
-        case togglePin(String), copyDeviceAddress(String), probeDevice(String)
+        case diagnosticsCopied(String, String)
+        case togglePin(String), copyDeviceAddress(String), probeDevice(String), restartProbe(String), copyDiagnostics(String)
         case probeResponse(Int, String, String, Result<TailscaleProbe?, TailscaleError>)
         case selectAccount(String), connectChanged(Bool), addAccount, switchAccount
         case logout, confirmLogout, dismissLogout, renew, cancelLogin
@@ -151,11 +155,26 @@ public struct TailscaleFeature {
                 guard !state.isBusy, let address = state.localAddress else { return .none }
                 return copy(address)
             case .copied(let address):
+                state.copiedDiagnosticsID = nil
                 state.copiedAddress = address
+                return .none
+            case .diagnosticsCopied(let account, let id):
+                guard state.activeAccountID == account, state.histories[id] != nil else { return .none }
+                state.copiedAddress = nil
+                state.copiedDiagnosticsID = id
                 return .none
             case .clearCopy:
                 state.copiedAddress = nil
+                state.copiedDiagnosticsID = nil
                 return .none
+            case .copyDiagnostics(let id):
+                guard !state.isBusy, let account = state.activeAccountID, let history = state.histories[id], state.deviceAddress(id) != nil else { return .none }
+                let report = TailscaleDiagnostics.report(history, result: state.probeResults[id], online: state.snapshot?.devices.first(where: { $0.id == id })?.online)
+                return copy(report, diagnostics: (account, id))
+            case .restartProbe(let id):
+                guard state.probingDeviceID == id else { return .none }
+                state.probingDeviceID = nil
+                return .concatenate(.cancel(id: cancellation.probe), .send(.probeDevice(id)))
             case .probeDevice(let id):
                 guard state.tab == .devices, !state.isBusy, state.probingDeviceID == nil,
                       let address = state.deviceAddress(id), let account = state.activeAccountID else { return .none }
@@ -177,6 +196,7 @@ public struct TailscaleFeature {
                     state.histories[id, default: .init(updatedAt: date)].record(value, at: date)
                 case .failure(let error):
                     state.probingDeviceID = nil
+                    if state.histories[id] == nil { state.histories[id] = .init(updatedAt: now) }
                     state.probeResults[id] = .failed(error)
                     if !state.isBusy, !state.isPolling { return refresh(&state, silently: true) }
                 }
@@ -295,10 +315,11 @@ public struct TailscaleFeature {
         }
     }
 
-    private func copy(_ address: String) -> Effect<Action> {
+    private func copy(_ value: String, diagnostics: (String, String)? = nil) -> Effect<Action> {
         .run { [client, clock] send in
-            guard await client.copyAddress(address) else { return }
-            await send(.copied(address))
+            guard await client.copyAddress(value), !Task.isCancelled else { return }
+            if let (account, id) = diagnostics { await send(.diagnosticsCopied(account, id)) }
+            else { await send(.copied(value)) }
             try await clock.sleep(for: .milliseconds(1_500))
             await send(.clearCopy)
         }.cancellable(id: cancellation.copy, cancelInFlight: true)

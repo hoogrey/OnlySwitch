@@ -1,3 +1,4 @@
+import AVFoundation
 import ComposableArchitecture
 import Testing
 import Foundation
@@ -35,7 +36,7 @@ struct PermissionsHealthTests {
         await store.receive(.snapshotLoaded(second)) { $0.snapshot = second }
     }
 
-    @Test(arguments: [PermissionSettingsDestination.accessibility, .screenRecording])
+    @Test(arguments: [PermissionSettingsDestination.accessibility, .screenRecording, .microphone])
     func settingsFailureAndSuccessfulRetry(destination: PermissionSettingsDestination) async {
         let calls = LockIsolated<[PermissionSettingsDestination]>([])
         let store = TestStore(initialState: PermissionsHealthFeature.State()) {
@@ -53,6 +54,8 @@ struct PermissionsHealthTests {
     }
 
     @Test func settingsDestinationsAreFixed() {
+        #expect(PermissionSettingsDestination.microphone.url.absoluteString ==
+                "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")
         #expect(PermissionSettingsDestination.accessibility.url.absoluteString ==
                 "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
         #expect(PermissionSettingsDestination.screenRecording.url.absoluteString ==
@@ -109,5 +112,48 @@ extension PermissionsHealthTests {
         let snapshot = PermissionsHealthSnapshot(accessibility: .reportedAvailable, screenRecording: .needsChecking)
         #expect(snapshot.reviewSummary.contains("Dock Preview".localized()))
         #expect(!snapshot.reviewSummary.contains("Screen Test".localized()))
+    }
+}
+
+extension PermissionsHealthTests {
+    @Test func microphoneStatesAreNotInferredFromFeaturePreferences() {
+        #expect(PermissionObservation(microphone: .authorized) == .reportedAvailable)
+        #expect(PermissionObservation(microphone: .notDetermined) == .notDetermined)
+        #expect(PermissionObservation(microphone: .denied) == .denied)
+        #expect(PermissionObservation(microphone: .restricted) == .restricted)
+    }
+
+    @Test(arguments: [14, 15, 25, 26, 27])
+    func featuresRespectOSAndInactivePreferences(major: Int) {
+        var snapshot = PermissionsHealthSnapshot(
+            accessibility: .needsChecking, screenRecording: .needsChecking,
+            microphone: .denied, systemMajor: major, skywalkActEnabled: true, originalIconsEnabled: true
+        )
+        #expect(snapshot.supportsSkywalk == (major >= 26))
+        #expect(snapshot.supportsSecondRow == (major >= 15))
+        #expect(!snapshot.usesOriginalIcons)
+        #expect(!snapshot.requiresSkywalkAccessibility)
+        #expect(!snapshot.reviewSummary.contains("Screen Guide".localized()))
+        #expect(!snapshot.reviewSummary.contains("Show hidden icons in a second row".localized()))
+        snapshot.secondRowEnabled = true
+        snapshot.skywalkEnabled = true
+        #expect(snapshot.requiresSkywalkAccessibility == (major >= 26))
+        #expect(snapshot.usesOriginalIcons == (major >= 15))
+        #expect(snapshot.reviewSummary.contains("Screen Guide".localized()) == (major >= 26))
+        #expect(snapshot.reviewSummary.contains("Show hidden icons in a second row".localized()) == (major >= 15))
+    }
+
+    @Test func optionalAccessDoesNotTriggerUnrelatedWarnings() {
+        var snapshot = PermissionsHealthSnapshot(
+            accessibility: .reportedAvailable, screenRecording: .needsChecking,
+            microphone: .notDetermined, systemMajor: 27, skywalkEnabled: true, secondRowEnabled: true
+        )
+        #expect(!snapshot.reviewSummary.contains("Show hidden icons in a second row".localized()))
+        snapshot.screenRecording = .reportedAvailable
+        #expect(!snapshot.reviewSummary.contains("Permission needs checking".localized()))
+        snapshot.accessibility = .needsChecking
+        #expect(!snapshot.reviewSummary.contains("Screen Guide".localized()))
+        snapshot.skywalkActEnabled = true
+        #expect(snapshot.reviewSummary.contains("Screen Guide".localized()))
     }
 }

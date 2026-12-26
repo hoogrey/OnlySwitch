@@ -16,6 +16,7 @@ public struct RadioFavoritesFeature {
         public var loadPhase: LoadPhase = .loading
         public var playback = RadioPlaybackStatus()
         public var filterText = ""
+        @Presents public var routes: RadioRouteFeature.State?
         @Presents public var editor: RadioStationEditorFeature.State?
         @Presents public var alert: AlertState<Action.Alert>?
 
@@ -51,6 +52,9 @@ public struct RadioFavoritesFeature {
         case reload
         case favoritesLoaded([RadioFavorite])
         case loadFailed(RadioLibraryError)
+        case routesTapped(UUID)
+        case routePlaybackChanged(RadioPlaybackStatus)
+        case routes(PresentationAction<RadioRouteFeature.Action>)
         case addTapped
         case editTapped(UUID)
         case deleteTapped(UUID)
@@ -111,6 +115,18 @@ public struct RadioFavoritesFeature {
             case let .loadFailed(error):
                 state.loadPhase = .failed(error.message.text)
                 return .send(.delegate(.notify(error.message)))
+
+            case let .routesTapped(id):
+                guard let favorite = state.favorites.first(where: { $0.id == id }) else { return .none }
+                state.routes = RadioRouteFeature.State(favorite: favorite, playback: state.playback)
+                return .none
+
+            case let .routePlaybackChanged(playback):
+                guard state.routes != nil else { return .none }
+                return .send(.routes(.presented(.playbackChanged(playback))))
+
+            case .routes:
+                return .none
 
             case .addTapped:
                 state.editor = RadioStationEditorFeature.State(mode: .add, existing: state.favorites)
@@ -246,6 +262,7 @@ public struct RadioFavoritesFeature {
                 return .none
             }
         }
+        .ifLet(\.$routes, action: \.routes) { RadioRouteFeature() }
         .ifLet(\.$editor, action: \.editor) { RadioStationEditorFeature() }
         .ifLet(\.$alert, action: \.alert)
     }

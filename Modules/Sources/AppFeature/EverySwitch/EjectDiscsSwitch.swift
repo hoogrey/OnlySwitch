@@ -7,6 +7,8 @@
 
 import Foundation
 import Switches
+import ComposableArchitecture
+import Extensions
 
 final class EjectDiscsSWitch: SwitchProvider, @unchecked Sendable {
     var type: SwitchType = .ejectDiscs
@@ -26,7 +28,15 @@ final class EjectDiscsSWitch: SwitchProvider, @unchecked Sendable {
     @MainActor
     func operateSwitch(isOn: Bool) async throws {
         if isOn {
-            _ = try await ejectDiscs.runAppleScript()
+            @Dependency(\.ejectDisk) var client
+            let results = try await client.eject()
+            guard !results.isEmpty else { throw EjectDisksError(message: "No eligible disks".localized()) }
+            let failures = results.filter { $0.failure != nil }
+            if !failures.isEmpty {
+                throw EjectDisksError(message: failures.map {
+                    "\($0.displayName): \(($0.failure ?? "").localized())"
+                }.joined(separator: "\n"))
+            }
         }
     }
     
@@ -35,4 +45,9 @@ final class EjectDiscsSWitch: SwitchProvider, @unchecked Sendable {
     }
     
     
+}
+
+private struct EjectDisksError: LocalizedError {
+    let message: String
+    var errorDescription: String? { message }
 }

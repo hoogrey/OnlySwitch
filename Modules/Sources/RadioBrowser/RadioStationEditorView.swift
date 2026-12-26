@@ -1,12 +1,23 @@
 import ComposableArchitecture
 import SwiftUI
+import Extensions
 
 /// The sheet for adding or editing a station by hand.
 public struct RadioStationEditorView: View {
     @Bindable var store: StoreOf<RadioStationEditorFeature>
+    @Environment(\.settingsReveal) private var reveal
     @FocusState private var focusedField: Field?
 
-    private enum Field { case name, url }
+    private enum Field { case name, url, backups }
+
+    /// Route navigation opens the add sheet when the library is empty.
+    private var backupTarget: String {
+        if store.editingID == nil, let key = reveal?.key,
+           ["Radio Routes", "Radio Route Test", "Radio Route Select", "Radio Route History"].contains(key) {
+            return key
+        }
+        return "Radio Backup URLs"
+    }
 
     public init(store: StoreOf<RadioStationEditorFeature>) {
         self.store = store
@@ -35,6 +46,7 @@ public struct RadioStationEditorView: View {
                 TextField(RadioStrings.text("Radio Stream URL Placeholder"), text: $store.streamURL)
                     .textFieldStyle(.roundedBorder)
                     .font(.body.monospaced())
+                    .privacySensitive()
                     .focused($focusedField, equals: .url)
                     .onSubmit { store.send(.saveTapped) }
                 Group {
@@ -59,6 +71,9 @@ public struct RadioStationEditorView: View {
                     .frame(height: 72)
                     .border(.quaternary)
                     .accessibilityLabel(RadioStrings.text("Radio Backup URLs"))
+                    .privacySensitive()
+                    .focused($focusedField, equals: .backups)
+                    .settingsTarget(backupTarget)
             }
 
             HStack {
@@ -72,6 +87,6 @@ public struct RadioStationEditorView: View {
         }
         .padding(20)
         .frame(width: 420)
-        .onAppear { focusedField = .name }
+        .onAppear { focusedField = reveal?.key == backupTarget ? .backups : .name }
     }
 }

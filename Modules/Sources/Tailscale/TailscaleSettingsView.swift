@@ -48,7 +48,7 @@ public struct TailscaleSettingsView: View {
                         } else if store.isLoading {
                             ProgressView().frame(maxWidth: .infinity).padding(30)
                         } else {
-                            addAccountButton.disabled(store.isBusy)
+                            addAccountButton.disabled(store.isBusy).settingsTarget("Tailscale Add Account")
                         }
                     case .network:
                         if let snapshot = store.snapshot { preferences(snapshot) }
@@ -56,6 +56,7 @@ public struct TailscaleSettingsView: View {
                     }
                 }.padding(24).frame(maxWidth: 1000, alignment: .leading).frame(maxWidth: .infinity)
             }
+            .settingsScrollContainer()
         }
         .background(.background)
         .background(TailscaleWindowObserver { windowIsOpen = $0 }.frame(width: 0, height: 0))
@@ -86,17 +87,21 @@ public struct TailscaleSettingsView: View {
                     .disabled(store.isBusy)
             }
             TailscaleConnectionView(store: store)
+                .settingsTarget("Tailscale Connection")
             Picker("Tailscale".localized(), selection: Binding(get: { store.tab }, set: { store.send(.tabChanged($0)) })) {
                 Text("Tailscale Devices".localized()).tag(TailscaleFeature.Tab.devices)
                 Text("Tailscale Accounts".localized()).tag(TailscaleFeature.Tab.accounts)
                 Text("Tailscale Network Settings".localized()).tag(TailscaleFeature.Tab.network)
             }.pickerStyle(.segmented).labelsHidden()
+                .settingsTarget("Tailscale Devices", enabled: store.tab == .devices && store.snapshot == nil)
+                .settingsTarget("Tailscale Accounts", enabled: store.tab == .accounts && store.snapshot == nil)
+                .settingsTarget("Tailscale Network Settings", enabled: store.tab == .network && store.snapshot == nil)
         }.padding(.horizontal, 24).padding(.vertical, 14)
     }
 
     private func accounts(_ snapshot: TailscaleSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Tailscale Accounts".localized()).font(.headline)
+            Text("Tailscale Accounts".localized()).font(.headline).settingsTarget("Tailscale Accounts")
             if snapshot.accounts.isEmpty {
                 Text("Tailscale No Accounts".localized()).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -119,7 +124,7 @@ public struct TailscaleSettingsView: View {
                     .help(account.email + " · " + account.tailnet)
                     .accessibilityAddTraits(store.selectedAccountID == account.id ? .isSelected : [])
             }
-            addAccountButton.disabled(store.isBusy)
+            addAccountButton.disabled(store.isBusy).settingsTarget("Tailscale Add Account")
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -142,7 +147,7 @@ public struct TailscaleSettingsView: View {
                     }
                 }
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
-                    detailRow("Tailscale Tailnet", account.tailnet)
+                    detailRow("Tailscale Tailnet", account.tailnet).settingsTarget("Tailscale Tailnet")
                     detailRow("Tailscale Email", account.email)
                     if account.isActive, let connection = store.snapshot?.connection {
                         GridRow {
@@ -183,7 +188,7 @@ public struct TailscaleSettingsView: View {
 
     private func preferences(_ snapshot: TailscaleSnapshot) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Tailscale Network Settings".localized()).font(.headline)
+            Text("Tailscale Network Settings".localized()).font(.headline).settingsTarget("Tailscale Network Settings")
             if !snapshot.preferencesAvailable {
                 Text("Tailscale Preferences Unavailable".localized()).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
@@ -191,6 +196,7 @@ public struct TailscaleSettingsView: View {
                     if let value = snapshot.preferences[preference] {
                         Toggle(preference.localizationKey.localized(), isOn: Binding(get: { value }, set: { store.send(.preferenceChanged(preference, $0)) }))
                             .toggleStyle(.checkbox)
+                            .settingsTarget(preference.localizationKey)
                             .disabled(store.isBusy || snapshot.connection.requiresAuthentication)
                     }
                 }
@@ -216,7 +222,7 @@ public struct TailscaleSettingsView: View {
             HStack {
                 if error == .notInstalled { Button("Tailscale Install".localized()) { store.send(.openDownload) } }
                 else { Button("Tailscale Open App".localized()) { store.send(.openApplication) } }
-                if error == .authenticationRequired, store.snapshot != nil { addAccountButton.disabled(store.isBusy) }
+                if error == .authenticationRequired, store.snapshot != nil { addAccountButton.disabled(store.isBusy).settingsTarget("Tailscale Add Account") }
             }
         }.font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(.orange.opacity(0.08), in: .rect(cornerRadius: 12))
     }

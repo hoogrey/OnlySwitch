@@ -8,6 +8,7 @@
 import ComposableArchitecture
 import RadioBrowser
 import SwiftUI
+import Extensions
 
 struct RadioSettingView: View {
 
@@ -52,7 +53,9 @@ struct RadioSettingView: View {
             Text("Allow Notification:".localized())
                 .foregroundStyle(.secondary)
             Toggle("Changing Station".localized(), isOn: $radioSettingVM.allowNotificationChangingStation)
+                .settingsTarget("Changing Station")
             Toggle("Soundtrack".localized(), isOn: $radioSettingVM.allowNotificationTrack)
+                .settingsTarget("Soundtrack")
         }
         .toggleStyle(.checkbox)
         .fixedSize()
@@ -71,6 +74,7 @@ struct RadioSettingView: View {
                 .accessibilityHidden(true)
         }
         .help("Volume".localized())
+        .settingsTarget("Volume")
     }
 }
 

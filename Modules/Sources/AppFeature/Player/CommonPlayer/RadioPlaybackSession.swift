@@ -9,6 +9,7 @@ struct RadioPlaybackSession: Equatable {
     let streamURL: String
     var phase: RadioPlaybackPhase
     var routeIndex: Int = 0
+    var routeHistory: [RadioRouteChange] = []
     var audioInfo: RadioAudioInfo?
     var currentProgram = ""
 

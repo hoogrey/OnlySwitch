@@ -24,7 +24,15 @@ Your existing layout becomes the default on upgrade. Export Layout saves the cur
 
 Play and switch favorite stations and adjust volume from the Radio tab in the menu-bar list or Only Control. The app automatically attempts to reconnect after playback is interrupted or ends. An optional glow at the bottom follows the actual audio spectrum. Local coordinates Radio and Apple Music playback sessions and keeps Radio and background-noise enablement separate. Radio requires a network connection.
 
-In 3.9.3, edit a favorite in Settings → Radio and enter one backup stream URL per line, in playback order. When retries fail, the player moves to the next stream. It waits while the Mac is offline. If all streams fail, you can retry manually. Existing single-URL favorites and backups still work.
+Edit a favorite in Settings → Radio to add up to 32 backup URLs, one per line. The player tries them in order when reconnecting fails and waits for the network to return when offline. Existing single-URL favorites and backups still work.
+
+Open **Routes** next to a favorite and choose **Test routes**. The timer starts when the app sends a request and stops when macOS delivers the first byte of the response body to the app. If a server omits the content type, macOS may buffer some data to identify the format. A lower value means a faster response on that attempt. It cannot predict audio bitrate or sustained playback quality. You can cancel at any time.
+
+Tests skip URLs containing embedded usernames or passwords and leave favorites unchanged. Select a route for the current station without resetting the sleep timer. The session keeps the last 30 manual and automatic route changes in memory without storing playback URLs in the history.
+
+![Testing and choosing radio routes, with recent changes](doc/images/local/en/routes.png)
+
+*The new 3.16.0 screenshots show the interface running on a Mac with sample stations, devices, disks, permission states and measurements.*
 
 During playback, the panel shows the active stream, connection status, measured average audio bitrate and audio format. Missing values appear as “Unavailable”. Choose Sleep timer for 1, 5, 15, 30, 45, 60 or 90 minutes. You can see the remaining time or cancel the timer. Switching stations or closing the panel keeps the countdown running. Expiry stops only Radio and leaves Apple Music and background sounds alone.
 
@@ -48,14 +56,26 @@ Skywalk starts off. Capture requires Screen Recording, and voice requires Microp
 
 ### Settings search and battery status
 
-In 3.15.0, search for options in the Settings sidebar and jump to the matching page. On Macs with a built-in battery, System Monitor, menu bar metrics and Only Control can show charge, charging state and the system's estimated time remaining. This version also fixes a possible Sound Mixer hang when an audio device disconnects, stale settings controls and some Screen Recording permission prompts. OnlyRemote updates are excluded from this synchronization.
+Press ⌘F in Settings, type a search, then choose a result or press Return to open the first match. In 3.16.0, search for Automatically Download Updates, Last Update Check, Open Release Page, backup URLs, backup routes, Test routes, Tailscale devices, Pin, Unpin or Check Connection. Settings opens the relevant tab, scrolls to the control and briefly highlights it. Update options depend on the installed build. Search matches static labels in your interface language and English. Personal data stays out of the index.
+
+On Macs with a built-in battery, System Monitor, menu bar metrics and Only Control can show charge, charging state and the system’s estimated time remaining.
 
 ### Tailscale and Dock Preview
 
 - **Tailscale** uses the configured official client in CLI mode, including when launched from the graphical app. The connection switch and local IP copy action remain available. In 3.10.0, Settings → Tailscale → Devices lists other devices visible to the active account and their online status. Copy a peer’s Tailscale IP or pin it to the top. Pins stay on this Mac, separate for each account and excluded from settings backups.
 - **3.10.1** organizes Tailscale settings into Devices, Accounts and Network Settings. Click a local or peer IP to copy it. Devices refreshes every 10 seconds, with pinned devices first and online devices first within each group. The Tailscale tab in the menu bar and Only Control also lets you view devices, copy IPs, pin devices and check connections. It is visible by default. Hide or reorder it in Settings → Tabs without disconnecting the VPN.
-- Select **Check Connection** to sample one device about once a second. The row shows the direct or DERP relay path, a latency graph and the minimum, average and maximum over the last 30 samples. Missing replies appear as gaps and are excluded from the statistics. Stop the check to keep the latest result. Leaving Devices, switching accounts or disconnecting also stops sampling.
+- **Check Connection** probes one device about once a second. The client reports the node’s online status. Actual replies establish reachability, latency and the direct or relayed path, including the DERP region in that reply. A missing reply after one second marks that probe as timed out. CLI failures appear separately.
+- The last 30 probes count replies and timeouts. The timeout rate divides timeouts by that count, excluding CLI errors. The direct rate uses all replies as its denominator. The graph and current, average, minimum and maximum latencies use valid replies. Jitter averages absolute latency differences between consecutive replies, breaking the sequence at a timeout. **This check cannot measure Moonlight video packet loss.**
+- **Stop Test** keeps the results. **Restart check** starts a fresh window. Leaving Devices, switching accounts or disconnecting stops the check. **Copy redacted diagnostics** includes status, statistics and the current relay region. It omits names, accounts, IP addresses and command output.
 - **Dock Preview:** hover over a Dock app to view and select its windows, with an adjustable preview width. Local improves window matching across Spaces and rejects transparent captures. Availability depends on permissions and window state.
+
+![Single-device Tailscale diagnostics with latency and timeout statistics](doc/images/local/en/tailscale.png)
+
+### Smart disk ejection
+
+Open **Eject Disk Settings** at the bottom of Settings → Built-In, or search for `DMG`. Turn on **Only eject DMG disk images** to narrow the scope. Excluding one volume protects every volume on its physical disk, including after reconnection. You can remove saved exclusions while the disk is offline. Settings, the menu bar, Only Control and keyboard shortcuts share this policy. Failures such as a busy disk appear per disk. Ejection is never forced.
+
+![A DMG search highlights disk ejection settings and exclusions](doc/images/local/en/disk.png)
 
 ### A second row for hidden menu bar icons
 
@@ -73,13 +93,15 @@ In 3.12.0, the desktop pet window is created when you first enable the pet. Clos
 
 ### Permissions and startup
 
-The Features & Permissions page reports system-provided Accessibility and Screen Recording status for Screen Test & Clean and Dock Preview, with links to System Settings. It cannot grant access or guarantee that a feature works in every situation. Bluetooth device queries wait for Bluetooth readiness to reduce startup blocking.
+Settings → Features & Permissions still checks Screen Test & Clean and Dock Preview. It also shows which features are enabled and available on your macOS version. Skywalk (macOS 26+) uses Screen Recording. It needs Accessibility to operate apps and Microphone only for voice input. The second row of hidden menu bar icons (macOS 15+) needs Accessibility. Optional original icon previews also need Screen Recording.
+
+The page reads the access status reported by macOS. Recheck or use the buttons to open the corresponding System Settings pane. The check never requests access. Bluetooth queries wait for Bluetooth to become ready to reduce startup blocking.
 
 Version 3.9.2 fixes software dimming briefly dropping out during Space or full-screen transitions (#240) and restores the × when the pointer returns to the top-left corner during cleaning. On the first launch after an update, Local checks permissions without requesting access. Select the dismissible notice in the panel to review affected features and open System Settings to grant access again.
 
 On macOS 27 or later, menu-bar icon hiding uses the native system mechanism and requests Accessibility permission on the first collapse. This integration relies on a private API and may stop working after a macOS update. If access is denied or the integration is not available, the menu bar remains unchanged. While active, macOS also hides Now Playing and some other system icons; OnlySwitch cannot exempt them individually.
 
-![OnlySwitch Local Features and Permissions page, Chinese interface](doc/images/local/permissions.png)
+![OnlySwitch Local Features and Permissions page](doc/images/local/en/permissions.png)
 
 ## More features
 
@@ -98,7 +120,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.15.0 (Build 347)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.16.0 (Build 348)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
@@ -112,9 +134,9 @@ Automatic downloads are off by default. When enabled, Local verifies and caches 
 
 Starting with 3.9.2, releases use a fixed self-signed certificate without Apple notarization. The first upgrade from an older build may require granting permissions again. Subsequent releases use the same signing identity, but macOS decides whether to retain permissions. You do not need to install a certificate.
 
-![OnlySwitch Local About page, Chinese interface](doc/images/local/about.png)
+![OnlySwitch Local About page](doc/images/local/en/about.png)
 
-*About in Local 3.9.0 (Build 333). This page shows the installed version and build number.*
+*About in Local 3.16.0 (Build 348) shows the installed version and the release history available when the screenshot was taken, before publication.*
 
 ## Data and migration
 

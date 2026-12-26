@@ -7,6 +7,48 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct HostedRadioReconnectTests {
+    @Test func manualSelectionCancelsPendingRetryAndRejectsOldEvents() async {
+        let clock = TestClock()
+        var attempts: [(UUID, Int)] = []
+        let recovery = HostedRadioReconnect(clock: clock, phaseChanged: { _ in },
+                                             retry: { attempts.append(($0, $1)) }, exhausted: {})
+        let first = UUID()
+        recovery.start(first, routeCount: 2)
+        recovery.receive(.failed, id: first)
+        recovery.selectRoute(1)
+        #expect(attempts.count == 1)
+        #expect(attempts.first?.1 == 1)
+        #expect(attempts.first?.0 != first)
+        recovery.receive(.failed, id: first)
+        await Task.megaYield()
+        await clock.advance(by: .seconds(1))
+        #expect(attempts.count == 1)
+        recovery.selectRoute(2)
+        #expect(attempts.count == 1)
+        recovery.cancel()
+    }
+
+    @Test func manualSelectionWaitsForNetworkAndCannotOutliveCancellation() async {
+        let clock = TestClock()
+        var attempts: [(UUID, Int)] = []
+        var phases: [RadioPlaybackPhase] = []
+        let recovery = HostedRadioReconnect(clock: clock, phaseChanged: { phases.append($0) },
+                                             retry: { attempts.append(($0, $1)) }, exhausted: {})
+        recovery.start(UUID(), routeCount: 2)
+        recovery.networkChanged(available: false)
+        recovery.selectRoute(1)
+        #expect(phases.last == .waitingForNetwork)
+        #expect(attempts.isEmpty)
+        recovery.networkChanged(available: true)
+        await Task.megaYield()
+        await clock.advance(by: .zero)
+        #expect(attempts.last?.1 == 1)
+        recovery.cancel()
+        recovery.networkChanged(available: true)
+        await clock.advance(by: .seconds(30))
+        #expect(attempts.count == 1)
+    }
+
     @Test func repeatedFailuresAreDeduplicatedAndOldEventsIgnored() async {
         let clock = TestClock()
         var phases: [RadioPlaybackPhase] = []

@@ -23,6 +23,7 @@ enum SettingsSearch {
         items: [SettingsItem],
         query: String,
         locale: Locale,
+        availability: SettingsSearchAvailability = .init(),
         localize: Localize,
         localizeEnglish: Localize
     ) -> [SettingsSearchResult] {
@@ -42,7 +43,14 @@ enum SettingsSearch {
         for item in items {
             var seenTexts: Set<String> = []
             let matchedKeys = item.searchKeywordKeys.filter { key in
-                (matches(localize(key), locale) || matches(localizeEnglish(key), englishLocale))
+                guard availability.includes(key, on: item) else { return false }
+                // A localized device label omits the product name (e.g. “Devices”).
+                func matchesOption(_ text: String, _ locale: Locale) -> Bool {
+                    if matches(text, locale) { return true }
+                    guard item == .Tailscale, !matches("Tailscale", englishLocale) else { return false }
+                    return matches("Tailscale" + text, locale)
+                }
+                return (matchesOption(localize(key), locale) || matchesOption(localizeEnglish(key), englishLocale))
                     && seenTexts.insert(displayText(for: key, localize: localize)).inserted
             }
             let titleKey = item.titleLocalizationKey

@@ -187,6 +187,13 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
                 NotificationCenter.default.post(name: .shouldHidePopover, object: nil)
             }
         } catch {
+            if switchType == .ejectDiscs {
+                hasFailedOperation = true
+                model.info = error.localizedDescription.localized()
+                @Dependency(\.ejectDisk) var disks
+                disks.presentFailure(model.info)
+                return
+            }
             if switchType == .tailscale {
                 hasFailedOperation = true
                 model.isOn = await switchOperator.currentStatus()

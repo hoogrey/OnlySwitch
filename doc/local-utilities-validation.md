@@ -1,0 +1,50 @@
+# OnlySwitch Local 3.16.0 validation
+
+The macOS scheme targets macOS 14. Use Xcode 27.3 from the repository root. The focused tests below use the scheme's package graph and a separate build directory. They do not install the app.
+
+```sh
+Scripts/check-thin-targets.sh
+python3 -m unittest discover -s Scripts -p 'test_*local*.py'
+xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath build/validation-316 -skipMacroValidation \
+  -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES \
+  -only-testing:TailscaleTests -only-testing:RadioBrowserTests \
+  -only-testing:AppFeatureTests/EjectDisksTests \
+  -only-testing:AppFeatureTests/EjectDiskFeatureTests \
+  -only-testing:AppFeatureTests/SettingsSearchTests \
+  -only-testing:AppFeatureTests/SettingsSearchViewModelTests \
+  -only-testing:AppFeatureTests/PermissionsHealthTests \
+  -only-testing:AppFeatureTests/HostedRadioPlaybackTests \
+  -only-testing:AppFeatureTests/HostedRadioReconnectTests test
+```
+
+## Regression cases
+
+| Area | Checks |
+| --- | --- |
+| Tailscale | Parse real pong syntax, reject malformed durations and untrusted regions, verify one-second timeout gaps and the 30-result limit. Check jitter across adjacent replies, stale generations, address changes, account isolation and the redacted pasteboard payload. |
+| Settings | Match fixed labels in the current language and English, distinguish available controls by build and OS, repeat a jump on the same page and reject stale highlight completions. Resolve station data only on explicit navigation. |
+| Permissions | Inject system versions, enabled features, optional capabilities and authorization states. Verify refresh performs passive checks and a button press is required to open a system pane. |
+| Disk ejection | Inject the enumerator, preference store and operation. Cover APFS grouping, root snapshots, duplicate IDs, device-number reuse during a hardware query, changed membership, unreadable exclusions, cancellation and partial failure. |
+| Radio | Use an in-process URL protocol for live, empty, error and cancelled responses. Check redirect handling, manual selection, automatic failover, stale helper events, paused and failed sessions, timer expiry and audio-session arbitration. |
+
+## Reading the results
+
+For Tailscale, use a direct reply at 10 ms, a one-second timeout and a DERP reply at 30 ms. The timeout rate should be 1/3, direct replies 1/2 and average latency 20 ms. Jitter should be unavailable because the timeout separates the two replies. It becomes the mean absolute difference of adjacent replies as more samples arrive. Only the latest 30 replies and timeouts count. A CLI failure stops the run and clears the current reading. A probe timeout cannot establish the video packet loss rate in Moonlight.
+
+The radio test times a request until the first nonempty body callback for a successful HTTP response. A server can leave the connection open. A response with no body must fail. If the server omits its content type, macOS can buffer short chunks for format detection. These measurements cover startup latency only. They do not predict sustained audio quality or bitrate.
+
+## Local observations
+
+The 15 new screenshots show the compiled SwiftUI settings views on macOS in Chinese, English and German. They were captured in an isolated preview bundle, including an offscreen rendering of the German radio panel. The preview supplies sample device, permission, disk and station data. Its test clients cannot eject media or switch the user's VPN. The About page shows the build and the public release history available before publication.
+
+The disk integration check used only dedicated temporary HFS+ and APFS DMGs. With two APFS volumes on one backing image the read-only inventory produced one eligible disk. Excluding a sibling reduced the count to zero. Only the temporary images were detached during cleanup. The eject operation itself was exercised through injected clients.
+
+A loopback HTTP server held a one-byte audio response and an untyped 4 KiB chunk open. Both probes completed before the connection closed. An empty response, a server error, a redirect loop, a stalled request and a stalled body all failed. A single redirect succeeded and cancelling a stalled stream returned cancellation. The test used no saved stations or external streaming services.
+
+The live tests for menu bar timing, audio devices and catalog notifications run separately in the [Local build workflow](../.github/workflows/local-build.yml). The [release guide](local-build.md) covers signing and archive checks.
+
+## Device checks
+
+Hardware and OS behavior still merit checks on target machines. With an explicitly chosen test peer, check switching accounts during a probe and compare the displayed path with a real pong. With a disposable test station, check recovery during a network change and verify media keys, Apple Music and background audio. Check the permission links, VoiceOver announcements, reduced motion and the older macOS layouts. Never use a disk containing user data for an ejection trial.

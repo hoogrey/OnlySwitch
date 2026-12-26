@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Extensions
 import AlertToast
 import KeyboardShortcuts
 import Switches
@@ -15,6 +16,7 @@ struct CustomizeView: View {
     @ObservedObject var customizeVM = CustomizeVM.shared
     @ObservedObject var langManager = LanguageManager.sharedManager
     @State private var searchText = ""
+    @Environment(\.settingsReveal) private var reveal
 
     var body: some View {
         let currentLanguage = langManager.currentLang
@@ -61,8 +63,17 @@ struct CustomizeView: View {
                             .accessibilityElement(children: .contain)
                         }
                     }
+                    if searchText.isEmpty {
+                        EjectDiskSettingsView()
+                            .settingsTarget("Eject Disk Settings")
+                            .padding(.horizontal)
+                    }
                 }
                 .padding(.vertical, 8)
+            }
+            .settingsScrollContainer()
+            .onChange(of: reveal, initial: true) { _, request in
+                if request?.key == "Eject Disk Settings" { searchText = "" }
             }
             Divider()
                 .padding(.bottom, 10)

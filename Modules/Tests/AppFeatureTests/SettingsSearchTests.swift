@@ -203,6 +203,34 @@ struct SettingsSearchTests {
         #expect(missing.isEmpty, "Not in Localizable.xcstrings: \(missing.sorted())")
     }
 
+    @Test func diskAndPermissionStringsAreCompleteInEverySupportedLanguage() throws {
+        let keys = [
+            "Open Microphone Settings", "Permission Feature Disabled", "Permission Restricted",
+            "Permission Not Requested", "Permission Denied", "Permission Minimum macOS %@",
+            "Permission Voice Microphone", "Permission Optional Icon Capture", "Enabled",
+            "Disk operation in progress", "Disk operation timed out", "Disk is in use", "Disk permission denied",
+            "Only eject DMG disk images", "Eject Disk Settings", "Excluded volumes protect their entire disk",
+            "Exclude", "Disk image", "External disk", "Protected or unavailable", "Offline exclusion",
+            "Ejected", "Refresh disks", "Eject eligible disks", "No eligible disks", "Disk changed or is protected",
+            "Disk information unavailable", "Disk operation failed", "Eject Discs"
+        ]
+        let catalog = try localizationCatalog()
+        let reference = try #require(catalog["Search Settings"] as? [String: Any])
+        let languages = try #require(reference["localizations"] as? [String: Any]).keys
+        for key in keys {
+            let entry = try #require(catalog[key] as? [String: Any])
+            let localizations = try #require(entry["localizations"] as? [String: [String: Any]])
+            #expect(Set(localizations.keys) == Set(languages), "Incomplete translations for \(key)")
+            for language in languages {
+                let unit = try #require(localizations[language]?["stringUnit"] as? [String: String])
+                let value = try #require(unit["value"])
+                #expect(!value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                #expect(unit["state"] == "translated", "Untranslated \(language) string: \(key)")
+                #expect(value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count)
+            }
+        }
+    }
+
     @Test("The search field's texts are translated into every language", arguments: [
         "Search Settings", "No Settings Found"
     ])
@@ -364,4 +392,82 @@ private func localizedText(for key: String, language: String, in catalog: [Strin
     let localizations = entry?["localizations"] as? [String: Any]
     let unit = (localizations?[language] as? [String: Any])?["stringUnit"] as? [String: Any]
     return unit?["value"] as? String ?? key
+}
+
+extension SettingsSearchTests {
+    @Test(arguments: [
+        ("自动下载更新", SettingsItem.General, "Automatically Download Updates"),
+        ("上次检查更新", .General, "Last Update Check"),
+        ("打开发布页面", .General, "Open Release Page"),
+        ("备用播放地址", .Radio, "Radio Backup URLs"),
+        ("备用线路", .Radio, "Radio Backup URLs"),
+        ("线路测速", .Radio, "Radio Route Test"),
+        ("Tailscale 设备", .Tailscale, "Tailscale Devices"),
+        ("Tailscale置顶", .Tailscale, "Tailscale Pin"),
+        ("取消置顶", .Tailscale, "Tailscale Unpin"),
+        ("检测连接", .Tailscale, "Tailscale Check Connection"),
+        ("Tailscale check connection", .Tailscale, "Tailscale Check Connection"),
+        ("麦克风", .PermissionsHealth, "Screen Guide Microphone"),
+        ("DMG", .Customize, "Eject Disk Settings")
+    ])
+    func staticLocalDestinations(example: (String, SettingsItem, String)) throws {
+        let catalog = try localizationCatalog()
+        let result = search(
+            [example.1], example.0, language: "zh-Hans",
+            localize: { localizedText(for: $0, language: "zh-Hans", in: catalog) },
+            localizeEnglish: { localizedText(for: $0, language: "en", in: catalog) }
+        )
+        #expect(result.first?.destinations.first?.anchor == example.2)
+        if example.1 == .Tailscale { #expect(result.first?.destinations.first?.tailscaleTab == .devices) }
+    }
+
+    @Test func buildAndOSRestrictionsAreAppliedBeforeMatching() {
+        func results(_ key: String) -> [SettingsSearchResult] {
+            SettingsSearch.results(items: [.General, .PermissionsHealth, .HideMenubarIcons], query: key,
+                                   locale: .current, availability: .init(signedUpdates: false, systemMajor: 14),
+                                   localize: { $0 }, localizeEnglish: { $0 })
+        }
+        for key in ["Automatically Download Updates", "Last Update Check", "Open Release Page",
+                    "Show hidden icons in a second row", "Use original menu bar icons", "Open Microphone Settings"] {
+            #expect(results(key).isEmpty)
+        }
+        #expect(!results("Check For Update").isEmpty)
+    }
+
+    @Test func broadQueriesKeepDistinctActionableOptions() {
+        let hits = search([.General], "update").flatMap(\.destinations)
+        #expect(Set(hits.map(\.id)).count == hits.count)
+        #expect(hits.contains { $0.anchor == "Automatically Download Updates" })
+        #expect(hits.contains { $0.anchor == "Last Update Check" })
+        #expect(!SettingsItem.allCases.flatMap(\.searchKeywordKeys).contains { $0.contains("://") })
+    }
+}
+
+extension SettingsSearchViewModelTests {
+    @Test func repeatingSearchOnCurrentPageIssuesANewRequest() throws {
+        try withFreshSearch { model in
+            model.searchQuery = "last update check"
+            #expect(model.searchReveal == nil)
+            model.openFirstSearchResult()
+            let first = try #require(model.searchReveal)
+            #expect(first.key == "Last Update Check")
+            model.sidebarSelection = .General
+            model.searchQuery = "last update check"
+            #expect(model.searchReveal == first)
+            model.openFirstSearchResult()
+            #expect(model.searchReveal?.id != first.id)
+            model.endReveal(first)
+            #expect(model.searchReveal != nil)
+            model.selection = .Radio
+            #expect(model.searchReveal == nil)
+        }
+    }
+
+    private func withFreshSearch(_ body: (SettingsVM) throws -> Void) rethrows {
+        let defaults = UserDefaults.standard
+        let key = UserDefaults.Key.seenNewSettingsItems
+        let stored = defaults.object(forKey: key)
+        defer { defaults.set(stored, forKey: key) }
+        try body(SettingsVM(searchAvailability: .init()))
+    }
 }

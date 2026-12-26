@@ -156,6 +156,7 @@ class SettingsVM: ObservableObject {
 
     @Published var selection: SettingsItem? = .General {
         didSet {
+            if oldValue != selection { searchReveal = nil }
             guard let selection else { return }
             seenNewItems = newBadgeTracker.markSeen(selection)
             // A page opened from elsewhere must not stay hidden by the search.
@@ -165,7 +166,11 @@ class SettingsVM: ObservableObject {
         }
     }
 
-    @Published var searchQuery = ""
+    @Published var searchQuery = "" {
+        didSet { if oldValue != searchQuery { searchReveal = nil } }
+    }
+    @Published private(set) var searchReveal: SettingsReveal?
+    private let searchAvailability: SettingsSearchAvailability
 
     var isSearching: Bool {
         !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -178,6 +183,7 @@ class SettingsVM: ObservableObject {
             items: settingItems,
             query: searchQuery,
             locale: Locale(identifier: Bundle.currentLanguage()),
+            availability: searchAvailability,
             localize: { $0.localized(in: bundle) },
             localizeEnglish: { $0.localized(in: .english) }
         )
@@ -196,7 +202,22 @@ class SettingsVM: ObservableObject {
     /// Return in the search field. Results are never opened while typing, which would clear "New" badges.
     func openFirstSearchResult() {
         guard isSearching, let first = searchResults.first else { return }
-        selection = first.item
+        if let destination = first.destinations.first { openSearchResult(destination) }
+    }
+
+    func openSearchResult(_ destination: SettingsSearchDestination) {
+        guard isSearching, settingItems.contains(destination.item),
+              searchResults.contains(where: { $0.destinations.contains(destination) }) else { return }
+        selection = destination.item
+        guard let anchor = destination.anchor else { return }
+        if let tab = destination.tailscaleTab { tailscaleStore.send(.tabChanged(tab)) }
+        searchReveal = SettingsReveal(key: anchor) { [weak self] request in
+            self?.endReveal(request)
+        }
+    }
+
+    func endReveal(_ request: SettingsReveal) {
+        if searchReveal == request { searchReveal = nil }
     }
 
     @Published private(set) var seenNewItems: Set<SettingsItem>
@@ -311,7 +332,8 @@ class SettingsVM: ObservableObject {
     /// `BrowserWebViewPool.shared`, so pages survive tab switches and popover closes.
     lazy var browserStore = Store(initialState: BrowserFeature.State()) { BrowserFeature() }
 
-    init() {
+    init(searchAvailability: SettingsSearchAvailability = .current) {
+        self.searchAvailability = searchAvailability
         seenNewItems = newBadgeTracker.seenItems()
         if #available(macOS 26.0, *) {
             settingItems = SettingsItem.available(supportsModels: true)

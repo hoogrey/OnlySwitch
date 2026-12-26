@@ -71,6 +71,31 @@ struct TailscaleDeviceFeatureTests {
         await store.finish()
     }
 
+    @Test func diagnosticsConfirmationDoesNotStoreReportOrRevealPrivateData() async throws {
+        let clock = TestClock()
+        let copies = LockIsolated<[String]>([])
+        var state = fixture()
+        let ping = TailscaleProbe(route: .relay, latency: "42ms", relayRegion: "hkg")
+        var history = TailscaleProbeHistory(updatedAt: .distantPast)
+        history.record(ping, at: .distantPast)
+        state.histories["b"] = history
+        state.probeResults["b"] = .connected(ping)
+        let store = TestStore(initialState: state) { TailscaleFeature() } withDependencies: {
+            $0.continuousClock = clock
+            $0.tailscaleClient.copyAddress = { value in copies.withValue { $0.append(value) }; return true }
+        }
+        await store.send(.copyDiagnostics("unknown"))
+        await store.send(.copyDiagnostics("b"))
+        await store.receive(\.diagnosticsCopied) { $0.copiedDiagnosticsID = "b" }
+        let report = try #require(copies.value.first)
+        #expect(copies.value.count == 1)
+        #expect(report.contains("hkg") && report.contains("42 ms"))
+        #expect(!report.contains("100.64.0.2") && !report.contains("Second") && !report.contains("home"))
+        #expect(store.state.copiedAddress == nil)
+        await clock.advance(by: .seconds(2))
+        await store.receive(\.clearCopy) { $0.copiedDiagnosticsID = nil }
+    }
+
     @Test func disappearanceCancelsProbeAndIgnoresLateResponse() async {
         let (started, signal) = AsyncStream<Void>.makeStream()
         defer { signal.finish() }
@@ -125,6 +150,15 @@ struct TailscaleDeviceFeatureTests {
         #expect(store.state.localAddress == "100.64.0.1")
     }
 
+    @Test func searchNeverHighlightsTheOppositePinAction() {
+        let devices = fixture().sortedDevices
+        #expect(TailscaleDevice.pinTarget(in: devices, pinnedIDs: [], unpin: true) == nil)
+        #expect(TailscaleDevice.pinTarget(in: devices, pinnedIDs: ["a", "b"], unpin: false) == nil)
+        #expect(TailscaleDevice.pinTarget(in: devices, pinnedIDs: ["b"], unpin: true) == "b")
+        #expect(TailscaleDevice.pinTarget(in: devices, pinnedIDs: ["b"], unpin: false) == "a")
+        #expect(TailscaleDevice.pinTarget(in: [], pinnedIDs: ["a"], unpin: true) == nil)
+    }
+
     @Test func onlineDevicesSortAfterPinnedDevices() {
         var state = fixture()
         state.snapshot?.devices.append(.init(id: "c", name: "Third", ipAddress: nil, online: false))
@@ -160,6 +194,30 @@ struct TailscaleDeviceFeatureTests {
         #expect(store.state.histories["b"]?.samples == [3])
         await store.send(.probeResponse(1, "home", "b", .success(.init(route: .relay, latency: "99ms"))))
         #expect(store.state.probeResults["b"] == .connected(.init(route: .direct, latency: "3ms")))
+        await store.send(.stopProbe)
+        await store.finish()
+    }
+
+    @Test func restartResetsWindowAndRejectsOldResponses() async {
+        let clock = TestClock()
+        let calls = LockIsolated(0)
+        let store = TestStore(initialState: fixture()) { TailscaleFeature() } withDependencies: {
+            $0.continuousClock = clock
+            $0.date.now = Date(timeIntervalSince1970: 123)
+            $0.tailscaleClient.probe = { _, _, _ in
+                let count = calls.withValue { $0 += 1; return $0 }
+                return .init(route: .direct, latency: "\(count)ms")
+            }
+        }
+        store.exhaustivity = .off
+        await store.send(.probeDevice("b"))
+        await store.receive(\.probeResponse)
+        await store.send(.restartProbe("b"))
+        await store.receive(\.probeDevice)
+        await store.receive(\.probeResponse)
+        #expect(store.state.histories["b"]?.samples == [2])
+        await store.send(.probeResponse(1, "home", "b", .success(nil)))
+        #expect(store.state.histories["b"]?.samples == [2])
         await store.send(.stopProbe)
         await store.finish()
     }
@@ -203,6 +261,9 @@ struct TailscaleDeviceFeatureTests {
         await store.receive(\.snapshotResponse)
         #expect(store.state.probingDeviceID == nil)
         #expect(store.state.probeResults["b"] == .failed(.commandFailed))
+        #expect(store.state.probeResults["b"]?.reply == nil)
+        #expect(store.state.histories["b"]?.total == 2)
+        #expect(store.state.histories["b"]?.timeoutRate == 0.5)
         await store.finish()
     }
 

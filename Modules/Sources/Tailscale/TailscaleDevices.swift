@@ -6,6 +6,10 @@ public struct TailscaleDevice: Equatable, Identifiable, Sendable {
     public let name: String
     public let ipAddress: String?
     public let online: Bool?
+
+    static func pinTarget(in devices: [Self], pinnedIDs: Set<String>, unpin: Bool) -> String? {
+        devices.first { pinnedIDs.contains($0.id) == unpin }?.id
+    }
 }
 
 public struct TailscaleProbe: Equatable, Sendable {
@@ -21,6 +25,18 @@ public struct TailscaleProbe: Equatable, Sendable {
     }
     public let route: Route
     public let latency: String
+    public let relayRegion: String?
+
+    public init(route: Route, latency: String, relayRegion: String? = nil) {
+        self.route = route
+        self.latency = latency
+        if route == .relay, let relayRegion, (1...32).contains(relayRegion.utf8.count),
+           relayRegion.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }) {
+            self.relayRegion = relayRegion
+        } else {
+            self.relayRegion = nil
+        }
+    }
 }
 
 public extension TailscaleCLI {
@@ -59,8 +75,13 @@ public extension TailscaleCLI {
                   let duration = text.range(of: " in ", options: .backwards), via.upperBound < duration.lowerBound else { continue }
             let path = String(text[via.upperBound..<duration.lowerBound])
             let latency = String(text[duration.upperBound...]).trimmingCharacters(in: .whitespaces)
-            guard !path.isEmpty, latency.range(of: #"^[0-9]+(?:\.[0-9]+)?(?:ns|µs|us|ms|s)$"#, options: .regularExpression) != nil else { continue }
-            if path.hasPrefix("DERP("), path.hasSuffix(")"), path.count > 6 { return .init(route: .relay, latency: latency) }
+            guard !path.isEmpty, latency.range(of: #"^[0-9]+(?:\.[0-9]+)?(?:ns|µs|us|ms|s)$"#, options: .regularExpression) != nil,
+                  TailscaleProbe(route: .unknown, latency: latency).milliseconds != nil else { continue }
+            if path.hasPrefix("DERP("), path.hasSuffix(")") {
+                let region = String(path.dropFirst(5).dropLast())
+                let probe = TailscaleProbe(route: .relay, latency: latency, relayRegion: region)
+                if probe.relayRegion != nil { return probe }
+            }
             if let separator = path.lastIndex(of: ":"), let port = UInt16(path[path.index(after: separator)...]), port > 0 {
                 let host = String(path[..<separator]).trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
                 if TailscaleConnection.validatedIPAddress(host) != nil {

@@ -198,5 +198,3 @@ public let getAirpodsBatteryShell = "battery-airpods-monterey"
 public func notificationCMD(content:String, title:String) -> String {
     "display notification \"\(content)\" with title \"\(title)\""
 }
-
-public let ejectDiscs = "tell application \"Finder\" to eject (every disk whose ejectable is true)"

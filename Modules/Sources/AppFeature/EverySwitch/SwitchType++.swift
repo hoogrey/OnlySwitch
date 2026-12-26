@@ -146,7 +146,12 @@ extension SwitchType {
                 defer { NotificationCenter.default.post(name: .changeSettings, object: nil) }
                 try await switchOperator.operateSwitch(isOn: isOn)
             } catch {
-                Logger.internalSwitch.error("Shortcut operation failed: \(error.localizedDescription)")
+                if self == .ejectDiscs {
+                    @Dependency(\.ejectDisk) var disks
+                    disks.presentFailure(error.localizedDescription.localized())
+                } else {
+                    Logger.internalSwitch.error("Shortcut operation failed: \(error.localizedDescription)")
+                }
                 return
             }
 

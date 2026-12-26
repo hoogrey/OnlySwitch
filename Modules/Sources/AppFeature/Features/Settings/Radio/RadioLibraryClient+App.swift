@@ -23,6 +23,7 @@ extension RadioLibraryClient {
         preview: { RadioLibraryAdapter.shared.preview($0) },
         stopPreview: { RadioLibraryAdapter.shared.stopPreview() },
         retryPlayback: { RadioLibraryAdapter.shared.retryPlayback(sessionID: $0) },
+        selectRoute: { RadioLibraryAdapter.shared.selectRoute(stationID: $0, sessionID: $1, index: $2) },
         setTimer: { RadioLibraryAdapter.shared.setTimer($0) },
         playbackStatus: { RadioLibraryAdapter.shared.playbackStatus() },
         playbackUpdates: {
@@ -67,6 +68,11 @@ final class RadioLibraryAdapter {
     private var context: NSManagedObjectContext { PersistenceController.shared.container.viewContext }
     private var player: RadioPlayerItemViewModel { RadioStationSwitch.shared.playerItem }
 
+    func selectRoute(stationID: UUID, sessionID: UUID, index: Int) {
+        guard Preferences.shared.radioEnable, previewingStationID == nil, player.id == stationID else { return }
+        (PlayerManager.shared.player as? HostedAudioPlayer)?.selectRadioRoute(stationID: stationID, sessionID: sessionID, index: index)
+    }
+
     func setTimer(_ request: RadioTimerRequest) {
         (PlayerManager.shared.player as? HostedAudioPlayer)?.setRadioTimer(request) { [weak self] in
             self?.restoreWasPlaying = false
@@ -88,7 +94,8 @@ final class RadioLibraryAdapter {
             routeIndex: session?.routeIndex ?? 0,
             bitrateKbps: item.isPlaying ? session?.audioInfo?.bitrateKbps : nil,
             audioFormat: item.isPlaying ? session?.audioInfo?.format : nil,
-            stopDeadline: hosted?.radioTimer.deadline
+            stopDeadline: hosted?.radioTimer.deadline,
+            routeHistory: session?.routeHistory ?? []
         )
     }
 
@@ -145,6 +152,7 @@ final class RadioLibraryAdapter {
         player.title = station.name
         player.streamUrl = station.streamURL
         player.model.backupURLs = station.backupURLs
+        if routesChanged { (PlayerManager.shared.player as? HostedAudioPlayer)?.radioSession = nil }
         if routesChanged, wasPlaying { player.isPlaying = true }
         refreshSwitch()
     }

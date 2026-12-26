@@ -24,7 +24,15 @@ Beim Upgrade wird das bisherige Layout zum Standardlayout. „Layout exportieren
 
 Im Radio-Tab der Menüleistenliste oder von Only Control lassen sich favorisierte Sender abspielen und wechseln sowie die Lautstärke einstellen. Nach einer Unterbrechung oder dem Ende der Wiedergabe versucht die App automatisch eine erneute Verbindung. Ein optionaler Leuchteffekt am unteren Rand folgt dem tatsächlichen Audiospektrum. Local koordiniert die Wiedergabesitzungen von Radio und Apple Music; Radio und Hintergrundgeräusche lassen sich unabhängig voneinander aktivieren. Radio benötigt eine Netzwerkverbindung.
 
-Ab 3.9.3 lassen sich unter Einstellungen → Radio für jeden Favoriten Ersatz-URLs eintragen, eine pro Zeile in der gewünschten Reihenfolge. Scheitern die Verbindungsversuche, wechselt der Player zum nächsten Stream. Fehlt die Netzwerkverbindung, wartet er, bis sie wieder verfügbar ist. Sind alle Streams ausgefallen, lässt sich die Wiedergabe manuell erneut starten. Bisherige Favoriten und Sicherungen mit nur einer URL bleiben nutzbar.
+Unter Einstellungen → Radio kannst du für jeden Favoriten bis zu 32 Ersatz-URLs eintragen, eine pro Zeile. Scheitert der erneute Verbindungsaufbau, probiert der Player die Adressen in dieser Reihenfolge aus. Ist der Mac offline, wartet er auf das Netzwerk. Bisherige Favoriten und Sicherungen mit nur einer URL bleiben nutzbar.
+
+Öffne neben einem Favoriten **Verbindungen** und wähle **Verbindungen testen**. Die Messung beginnt beim Senden der Anfrage und endet, sobald macOS der App das erste Byte des Antwortinhalts liefert. Fehlt die Angabe zum Inhaltstyp, kann macOS zur Erkennung des Formats zunächst Daten puffern. Ein kleinerer Wert bedeutet eine schnellere Antwort bei diesem Versuch. Er gibt keinen Aufschluss über die Audiobitrate oder die dauerhafte Wiedergabequalität.
+
+Der Test überspringt URLs mit eingebettetem Benutzernamen oder Passwort und lässt Favoriten unverändert. Du kannst ihn jederzeit abbrechen und für den aktuellen Sender die Verbindung wechseln. Der Abschalttimer läuft weiter. Die letzten 30 manuellen und automatischen Wechsel bleiben für die laufende Sitzung im Speicher. Der Verlauf enthält keine Stream-Adressen.
+
+![Verbindungen testen und auswählen sowie die letzten Wechsel ansehen](doc/images/local/de/routes.png)
+
+*Die neuen Bildschirmfotos zeigen die auf einem Mac ausgeführte Version 3.16.0 mit Beispieldaten für Sender, Geräte, Datenträger, Berechtigungen und Messwerte.*
 
 Während der Wiedergabe zeigt das Bedienfeld den aktiven Stream, den Verbindungsstatus, die gemessene mittlere Audiobitrate und das Audioformat an. Fehlende Werte erscheinen als „Nicht verfügbar“. Der Abschalttimer bietet 1, 5, 15, 30, 45, 60 oder 90 Minuten. Er zeigt die Restzeit an und lässt sich abbrechen. Beim Senderwechsel und beim Schließen des Bedienfelds läuft er weiter. Nach Ablauf stoppt nur das Radio. Apple Music und Hintergrundgeräusche bleiben unberührt.
 
@@ -48,14 +56,26 @@ Skywalk ist anfangs deaktiviert. Bildschirmfotos benötigen die Bildschirmaufnah
 
 ### Einstellungssuche und Batteriestatus
 
-Ab 3.15.0 findest du Optionen über die Suche in der Seitenleiste der Einstellungen und springst direkt zur passenden Seite. Auf Macs mit eingebauter Batterie zeigen Systemmonitor, Menüleistenanzeigen und Only Control den Ladestand, den Ladezustand und die vom System geschätzte Restzeit. Außerdem behebt die Version einen möglichen Stillstand des Lautstärkemixers beim Trennen eines Audiogeräts, veraltete Einstellungsanzeigen und einige Hinweise zur Bildschirmaufnahmeberechtigung. OnlyRemote-Änderungen sind von dieser Synchronisierung ausgenommen.
+Drücke in den Einstellungen ⌘F, gib einen Suchbegriff ein und wähle einen Treffer. Mit der Eingabetaste öffnest du den ersten Treffer. Ab 3.16.0 findest du so unter anderem „Updates automatisch laden“, „Letzte Updateprüfung“, „Release-Seite öffnen“, Ersatz-URLs, Ersatzverbindungen, „Verbindungen testen“, „Tailscale Geräte“, „Anheften“, „Lösen“ und „Verbindung prüfen“. Die Suche öffnet den passenden Tab, scrollt zur Option und hebt sie kurz hervor. Welche Updateoptionen erscheinen, hängt vom installierten Build ab. Der Index enthält nur feste Bezeichnungen in der Oberflächensprache und auf Englisch. Persönliche Daten bleiben außen vor.
+
+Auf Macs mit eingebauter Batterie zeigen Systemmonitor, Menüleistenanzeigen und Only Control den Ladestand, den Ladezustand und die vom System geschätzte Restzeit.
 
 ### Tailscale und Dock Preview
 
 - **Tailscale** nutzt den eingerichteten offiziellen Client auch beim Start aus der grafischen App im CLI-Modus. Der Verbindungsschalter und das Kopieren der lokalen IP bleiben verfügbar. Ab 3.10.0 zeigt „Einstellungen → Tailscale → Geräte“ die für das aktive Konto sichtbaren anderen Geräte und ihren Onlinestatus. Du kannst die Tailscale-IP kopieren oder Geräte oben anheften. Die Auswahl wird pro Konto auf diesem Mac gespeichert und ist von der Einstellungssicherung ausgeschlossen.
 - **Ab 3.10.1** sind die Tailscale-Einstellungen in Geräte, Konten und Netzwerkeinstellungen unterteilt. Ein Klick auf die IP dieses Macs oder eines anderen Geräts kopiert die Adresse. Die Geräteliste wird alle 10 Sekunden aktualisiert. Angeheftete Geräte stehen oben, innerhalb jeder Gruppe kommen Onlinegeräte zuerst. Im Tailscale-Tab der Menüleiste und von Only Control kannst du Geräte anzeigen und anheften, IP-Adressen kopieren und Verbindungen prüfen. Der Tab ist standardmäßig sichtbar. Unter „Einstellungen → Tabs“ kannst du ihn verschieben oder ausblenden. Die VPN-Verbindung bleibt bestehen.
-- „Verbindung prüfen“ testet ein Gerät etwa einmal pro Sekunde. Die Zeile zeigt den Verbindungsweg (direkt oder über ein DERP-Relay), den Latenzverlauf sowie Minimum, Mittelwert und Maximum der letzten 30 Messungen. Ausbleibende Antworten erscheinen als Lücken und zählen für die Statistik nicht mit. Beim manuellen Stoppen bleibt das letzte Ergebnis sichtbar. Beim Verlassen des Gerätetabs, beim Kontowechsel oder beim Trennen der Verbindung endet der Test ebenfalls.
+- „Verbindung prüfen“ testet jeweils ein Gerät etwa einmal pro Sekunde. Der Client meldet den Onlinestatus. Erst eine Antwort bestätigt Erreichbarkeit, Latenz und den direkten oder vermittelten Verbindungsweg. Die DERP-Region stammt aus dieser Antwort. Bleibt sie eine Sekunde lang aus, gilt der einzelne Versuch als Zeitüberschreitung. CLI-Fehler erscheinen separat.
+- Die letzten 30 Versuche umfassen Antworten und Zeitüberschreitungen. Ihr Anteil an Zeitüberschreitungen berücksichtigt keine CLI-Fehler. Der Direktanteil bezieht sich auf alle Antworten. Der Verlauf sowie aktuelle, mittlere, niedrigste und höchste Latenz beruhen auf gültigen Antworten. Jitter ist der Mittelwert der absoluten Latenzunterschiede aufeinanderfolgender Antworten. Eine Zeitüberschreitung unterbricht die Reihe. **Dieser Test kann den Videopaketverlust von Moonlight nicht messen.**
+- „Test stoppen“ behält die Ergebnisse. „Prüfung neu starten“ beginnt eine neue Messreihe. Beim Verlassen des Gerätetabs, beim Kontowechsel oder beim Trennen der Verbindung endet der Test. „Anonymisierte Diagnose kopieren“ übernimmt Status, Statistik und aktuelle Relay-Region. Namen, Konten, IP-Adressen und Befehlsausgaben bleiben außen vor.
 - **Dock Preview:** Fahre mit dem Zeiger über eine Dock-App, um deren Fenster anzusehen und auszuwählen; die Vorschaubreite ist einstellbar. Local verbessert die Fensterzuordnung über Spaces hinweg und verwirft transparente Aufnahmen. Die Verfügbarkeit hängt von Berechtigungen und Fensterzustand ab.
+
+![Tailscale-Diagnose für ein Gerät mit Latenzverlauf und Zeitüberschreitungen](doc/images/local/de/tailscale.png)
+
+### Datenträger gezielt auswerfen
+
+Öffne unten in Einstellungen → Integriert die „Einstellungen zum Auswerfen“ oder suche nach `DMG`. Mit „Nur Disk-Images auswerfen (DMG)“ begrenzt du die Auswahl. Schließt du ein Volume aus, sind alle Volumes auf demselben physischen Datenträger auch nach erneutem Anschließen geschützt. Gespeicherte Ausnahmen kannst du auch offline entfernen. Einstellungen, Menüleiste, Only Control und Tastenkürzel verwenden dieselben Regeln. Fehler wie ein belegtes Volume werden pro Datenträger angezeigt. Das Auswerfen wird nie erzwungen.
+
+![Die Suche nach DMG hebt die Auswurfoptionen und Ausnahmen hervor](doc/images/local/de/disk.png)
 
 ### Zweite Zeile für ausgeblendete Menüleistensymbole
 
@@ -73,13 +93,15 @@ Ab 3.12.0 wird das Fenster des Desktop-Haustiers erst beim ersten Aktivieren ers
 
 ### Berechtigungen und Start
 
-Die Seite „Funktionen und Berechtigungen“ zeigt den vom System gemeldeten Status für Bedienungshilfen und Bildschirmaufnahme bei Bildschirmtest und -reinigung sowie Dock Preview und verlinkt zu den Systemeinstellungen. Sie kann Berechtigungen nicht erteilen und die Funktion nicht in jedem Fall garantieren. Bluetooth-Geräte werden erst abgefragt, wenn Bluetooth bereit ist, um Blockierungen beim Start zu reduzieren.
+Einstellungen → Funktionen und Berechtigungen zeigt weiterhin den Status für Bildschirmtest und -reinigung sowie Dock Preview. Die Seite berücksichtigt die macOS-Version und die aktivierten Funktionen. Skywalk (ab macOS 26) verwendet die Bildschirmaufnahme. Zum Bedienen von Apps sind Bedienungshilfen erforderlich, für die Spracheingabe zusätzlich das Mikrofon. Die zweite Reihe ausgeblendeter Menüleistensymbole (ab macOS 15) benötigt Bedienungshilfen. Für die optionale Vorschau der Originalsymbole ist auch die Bildschirmaufnahme erforderlich.
+
+Die Prüfung liest den von macOS gemeldeten Status, ohne eine Freigabe anzufordern. Du kannst erneut prüfen oder den passenden Bereich der Systemeinstellungen öffnen. Bluetooth-Geräte werden erst abgefragt, wenn Bluetooth bereit ist, um Blockierungen beim Start zu reduzieren.
 
 In 3.9.2 bleibt die Software-Abdunklung beim Wechsel zwischen Spaces und beim Wechsel in den Vollbildmodus erhalten (#240). Bei der Bildschirmreinigung erscheint das × wieder, sobald der Zeiger in die linke obere Ecke zurückkehrt. Beim ersten Start nach einem Update prüft Local die Berechtigungen, ohne Zugriff anzufordern. Der ausblendbare Hinweis im Bedienfeld führt zu den betroffenen Funktionen und zur erneuten Freigabe in den Systemeinstellungen.
 
 Ab macOS 27 nutzt das Ausblenden von Menüleistensymbolen den nativen Systemmechanismus und benötigt beim ersten Einklappen die Berechtigung für Bedienungshilfen. Die Integration verwendet eine private API und kann nach einem macOS-Update ausfallen. Ohne Berechtigung oder bei nicht verfügbarer Integration bleibt die Menüleiste unverändert. Währenddessen blendet macOS auch „Jetzt läuft“ und einige andere Systemsymbole aus; OnlySwitch kann sie nicht einzeln ausnehmen.
 
-![Funktionen und Berechtigungen in OnlySwitch Local, chinesische Oberfläche](doc/images/local/permissions.png)
+![Funktionen und Berechtigungen in OnlySwitch Local](doc/images/local/de/permissions.png)
 
 ## Weitere Funktionen
 
@@ -98,7 +120,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.15.0 (Build 347)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.16.0 (Build 348)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -112,9 +134,9 @@ Automatische Downloads sind standardmäßig deaktiviert. Wenn du sie einschaltes
 
 Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-Notarisierung. Beim ersten Update von einer älteren Version müssen Berechtigungen eventuell erneut erteilt werden. Spätere Versionen behalten dieselbe Signaturidentität. Ob Berechtigungen erhalten bleiben, entscheidet macOS. Eine Zertifikatsinstallation ist nicht erforderlich.
 
-![Über-Seite von OnlySwitch Local, chinesische Oberfläche](doc/images/local/about.png)
+![Über-Seite von OnlySwitch Local](doc/images/local/de/about.png)
 
-*Die Über-Seite in Local 3.9.0 (Build 333). Dort stehen die installierte Version und die Build-Nummer.*
+*Die Über-Seite in Local 3.16.0 (Build 348) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
 
 ## Daten und Migration
 

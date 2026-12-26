@@ -16,7 +16,7 @@ public struct RadioFavorite: Equatable, Hashable, Sendable, Identifiable {
     }
 
     public var host: String {
-        URL(string: streamURL)?.host() ?? streamURL
+        URL(string: streamURL)?.host() ?? ""
     }
 }
 
@@ -89,6 +89,7 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
     public var bitrateKbps: Int?
     public var audioFormat: String?
     public var stopDeadline: Date?
+    public var routeHistory: [RadioRouteChange]
 
     public init(
         currentID: UUID? = nil,
@@ -101,7 +102,8 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
         routeIndex: Int = 0,
         bitrateKbps: Int? = nil,
         audioFormat: String? = nil,
-        stopDeadline: Date? = nil
+        stopDeadline: Date? = nil,
+        routeHistory: [RadioRouteChange] = []
     ) {
         self.currentID = currentID
         self.isPlaying = isPlaying
@@ -114,6 +116,7 @@ public struct RadioPlaybackStatus: Equatable, Sendable {
         self.bitrateKbps = bitrateKbps
         self.audioFormat = audioFormat
         self.stopDeadline = stopDeadline
+        self.routeHistory = routeHistory
     }
 }
 
