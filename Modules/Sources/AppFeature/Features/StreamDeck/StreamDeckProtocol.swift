@@ -111,7 +111,7 @@ extension StreamDeckBridge {
     static let shared = {
         let commands = StreamDeckCommands()
         return StreamDeckBridge(
-            directory: Self.directory(home: FileManager.default.homeDirectoryForCurrentUser, configuration: .current),
+            directory: StreamDeckBridge.directory(home: FileManager.default.homeDirectoryForCurrentUser, configuration: .current),
             respond: commands.respond
         )
     }()
