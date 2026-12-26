@@ -148,8 +148,8 @@ struct ScreenGuideMemoryFlowTests {
         let clock = TestClock()
         let store = makeStore(memories, clock: clock)
         store.dependencies.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "zh-CN", engine: .speech)) }
-        store.dependencies.screenGuideVoice.listen = { _, _ in speech.stream }
-        store.dependencies.screenGuideVoice.finish = { _ in }
+        store.dependencies.screenGuideVoice.listen = { _ in speech.stream }
+        store.dependencies.screenGuideVoice.finish = {}
         await ask("记住查天气用墨迹天气", store)
         await store.send(.voice(.pressed(ActFixture.context)))
         speech.continuation.yield(.started)
@@ -202,7 +202,7 @@ struct ScreenGuideMemoryFlowTests {
         let store = makeStore()
         await ask("Remember that I use Sky", store)
         store.dependencies.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
-        store.dependencies.screenGuideVoice.listen = { _, _ in .finished(throwing: ScreenGuideVoiceFailure.noInput) }
+        store.dependencies.screenGuideVoice.listen = { _ in .finished(throwing: ScreenGuideVoiceFailure.noInput) }
         await store.send(.voice(.pressed(ActFixture.context)))
         await store.receive(\.voice.failed)
         #expect(store.state.phase == .instant("") && store.state.memory?.isProposed == true)

@@ -24,6 +24,11 @@ extension SettingsItem {
                 "Backup", "Export Settings", "Import Settings", "About", "Send Email to Jacklandrin",
                 "Quit Only Switch",
             ]
+        case .PermissionsHealth:
+            [
+                "Screen Test", "Dock Preview", "Accessibility", "Screen Recording", "Recheck permissions",
+                "Open Accessibility Settings", "Open Screen Recording Settings",
+            ]
         case .Customize:
             BuiltInSwitchSection.allCases.filter { $0 != .other }.map(\.titleKey)
                 + Self.builtInSwitchTitleKeys
