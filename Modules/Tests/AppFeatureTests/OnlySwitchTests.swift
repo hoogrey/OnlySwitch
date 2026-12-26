@@ -780,7 +780,7 @@ struct LocalNetworkPermissionMetadataTests {
         let settings = try #require(Self.buildSettings(in: project, infoPlist: "OnlySwitch/Info.plist"))
         #expect(settings["GENERATE_INFOPLIST_FILE"] as? String == "YES")
         let localNetworkPurpose = try #require(
-            settings["INFOPLIST_KEY_NSLocalNetworkUsageDescription"] as? String
+            infoPlist["NSLocalNetworkUsageDescription"] as? String
         )
         let bonjourServices = try #require(
             infoPlist["NSBonjourServices"] as? [String]

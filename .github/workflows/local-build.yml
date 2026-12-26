@@ -42,13 +42,21 @@ jobs:
             -destination 'platform=macOS,arch=arm64' -derivedDataPath "$DERIVED_DATA"
             -skipMacroValidation -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO
             -configuration Debug ONLY_ACTIVE_ARCH=YES)
-          # These tests sample visibility manually while a real timer also polls.
-          # Run them without contention from the other main-actor suites.
+          # Keep live timer, audio-device and notification tests away from other
+          # suites that temporarily change the same process-wide resources.
           row=AppFeatureTests/MenuBarSecondRowTests
+          audio=AppFeatureTests/AudioPropertyListenerTests
+          catalog=AppFeatureTests/RemoteCatalogMonitorTests
           xcodebuild "${options[@]}" -only-testing:"$row" test
-          xcodebuild "${options[@]}" -only-testing:AppFeatureTests -skip-testing:"$row" test-without-building
+          # Collect failures across independent suites before failing the job.
+          failed=0
+          xcodebuild "${options[@]}" -only-testing:"$audio" test-without-building || failed=1
+          xcodebuild "${options[@]}" -only-testing:"$catalog" test-without-building || failed=1
+          xcodebuild "${options[@]}" -only-testing:AppFeatureTests -skip-testing:"$row" \
+            -skip-testing:"$audio" -skip-testing:"$catalog" test-without-building || failed=1
           xcodebuild "${options[@]}" -only-testing:ScreenGuideTests -only-testing:AudioVisualizerTests \
-            -only-testing:ModulesTests -only-testing:TailscaleTests test
+            -only-testing:ModulesTests -only-testing:TailscaleTests test || failed=1
+          exit "$failed"
       - name: Build and package
         if: matrix.task == 'release'
         working-directory: ${{ env.SOURCE_DIR }}

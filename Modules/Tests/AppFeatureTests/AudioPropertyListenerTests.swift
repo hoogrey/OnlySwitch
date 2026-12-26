@@ -4,6 +4,7 @@ import Foundation
 import Testing
 @testable import AppFeature
 
+@Suite(.serialized)
 struct AudioPropertyListenerTests {
     private static let isAlive = AudioObjectPropertyAddress(
         mSelector: kAudioDevicePropertyDeviceIsAlive, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain
@@ -27,7 +28,7 @@ struct AudioPropertyListenerTests {
         let listener = AudioPropertyListener(device, [Self.isAlive]) { reported.signal() }
         DispatchQueue.global().async { AudioHardwareDestroyAggregateDevice(device) }
         // Blocks the main thread on purpose.
-        #expect(reported.wait(timeout: .now() + 5) == .success)
+        #expect(reported.wait(timeout: .now() + 20) == .success)
         withExtendedLifetime(listener) {}
     }
 
@@ -40,7 +41,7 @@ struct AudioPropertyListenerTests {
         withExtendedLifetime(listener) {}
         listener = nil
         DispatchQueue.global().async { AudioHardwareDestroyAggregateDevice(device) }
-        #expect(kept.wait(timeout: .now() + 5) == .success)
+        #expect(kept.wait(timeout: .now() + 20) == .success)
         #expect(released.wait(timeout: .now() + 0.5) == .timedOut)
         withExtendedLifetime(other) {}
     }

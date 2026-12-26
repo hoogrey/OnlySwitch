@@ -560,6 +560,7 @@ struct RemoteCatalogMonitorTests {
             provider: await provider.provider,
             pollInterval: .seconds(3_600),
             debounceInterval: .zero,
+            observeNotifications: false, // Other suites post preference changes concurrently.
             pollWait: { try await Task.sleep(for: $0) },
             refreshCoalescedObserver: { coalesced.record() }
         )
