@@ -62,6 +62,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         UNUserNotificationCenter.current().delegate = self
         FirebaseApp.configure()
         Task { await remoteAccessController.startIfEnabled() }
+        StreamDeckBridge.shared.start()
         // Migrate API keys from UserDefaults to Keychain if needed
         KeychainMigration.migrateAPIKeysIfNeeded()
         // Display volume keys must work before the Sound Mixer panel is ever opened.
@@ -88,6 +89,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         popover.contentSize = NSSize(width: apperearance == .single ? Layout.popoverWidth : Layout.popoverWidth * 2 - 40, height: 300)
         popover.contentViewController = NSHostingController(rootView: contentView)
 
+        // Before the status bar, whose first collapse may already capture icons.
+        MenuBarIconSettingsClient.liveValue.finishRelaunch()
         statusBar = StatusBarController(popover)
         // Collect screenshots (and reveal/fly new captures) before any list host has appeared.
         SettingsVM.shared.screenshotsStore.send(.task)
@@ -174,6 +177,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     nonisolated static let aphroditeForegroundNotificationOptions: UNNotificationPresentationOptions = [.banner, .sound]
 
     func applicationWillTerminate(_ notification: Notification) {
+        StreamDeckBridge.shared.stop()
         DisplayBrightnessService.shared.stop()
         ReverseScrollDirectionController.shared.suspendForTermination()
         dockPreviewPanelController.stop()

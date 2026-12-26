@@ -11,7 +11,7 @@ extension RemotePeerSession {
                 for try await snapshot in snapshots() {
                     try Task.checkCancellation()
                     guard let self else { return }
-                    try await self.sendEncrypted(.systemMonitorSnapshot(snapshot))
+                    try await self.sendEncrypted(.systemMonitorSnapshot(snapshot.withoutBattery()))
                 }
             } catch is CancellationError {
             } catch {

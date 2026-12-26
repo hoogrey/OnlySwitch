@@ -26,6 +26,18 @@ public extension UserDefaults {
         // Screen Guide
         public static let screenGuideEnabled = "screenGuideEnabledKey"
         public static let screenGuideScope = "screenGuideScopeKey"
+        public static let screenGuideSpeaksReplies = "screenGuideSpeaksRepliesKey"
+        public static let screenGuideSwitchControl = "screenGuideSwitchControlKey"
+        /// Opening and quitting apps by name.
+        public static let screenGuideAppControl = "screenGuideAppControlKey"
+        public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
+        /// Operating apps; deliberately not exported, because turning it on shows an explanation first.
+        public static let screenGuideAct = "screenGuideActKey"
+        /// Ordinary steps without a confirmation; not exported for the same reason.
+        public static let screenGuideActWithoutConfirming = "screenGuideActWithoutConfirmingKey"
+        /// Which model operates apps. Backed up like the selected model; consent is not, so it is asked for again.
+        public static let screenGuideActModel = "screenGuideActModelKey"
+        public static let screenGuideMemory = "screenGuideMemoryKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
@@ -50,6 +62,7 @@ public extension UserDefaults {
         public static let menuBarExpansionStyle = "menuBarExpansionStyleKey"
         // Local opt-in and ordering are deliberately omitted from exported settings.
         public static let showLiveMenuBarIcons = "showLiveMenuBarIconsKey"
+        public static let enableLiveMenuBarIconsAfterRelaunch = "enableLiveMenuBarIconsAfterRelaunchKey"
         public static let menuBarSecondRowOrder = "menuBarSecondRowOrderKey"
         //Hidden menubar
         public static let isMenubarCollapse = "isMenubarCollapseKey"
@@ -179,7 +192,8 @@ public extension UserDefaults {
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
             dockPreviewWidth,
-            screenGuideScope,
+            screenGuideScope, screenGuideSpeaksReplies, screenGuideSwitchControl, screenGuideAppControl, screenGuideSpeechLocale,
+            screenGuideActModel, screenGuideMemory,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

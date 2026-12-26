@@ -1,0 +1,12 @@
+{
+  "Description": "Contrôlez OnlySwitch Local sur ce Mac.",
+  "local.onlyswitch.streamdeck.toggle": {
+    "Name": "Basculer un interrupteur",
+    "Tooltip": "Choisissez un réglage OnlySwitch Local et consultez son état actuel."
+  },
+  "Localization": {
+    "Keep Awake": "Désactiver l'économiseur d'écran",
+    "Dark Mode": "Mode sombre",
+    "Hide Desktop Icons": "Masquer les icônes du bureau"
+  }
+}

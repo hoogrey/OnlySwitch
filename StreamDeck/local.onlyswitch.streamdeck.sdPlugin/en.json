@@ -1,0 +1,12 @@
+{
+  "Description": "Control OnlySwitch Local on this Mac.",
+  "local.onlyswitch.streamdeck.toggle": {
+    "Name": "Toggle Switch",
+    "Tooltip": "Choose an OnlySwitch Local control and see its current state."
+  },
+  "Localization": {
+    "Keep Awake": "Keep Awake",
+    "Dark Mode": "Dark Mode",
+    "Hide Desktop Icons": "Hide Desktop Icons"
+  }
+}

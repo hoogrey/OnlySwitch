@@ -29,6 +29,7 @@ class PrepareBundleTests(unittest.TestCase):
             "CFBundleName": "OnlySwitch",
             "CFBundleDisplayName": "Only Switch",
             "AppIdentifierPrefix": "TESTTEAM.",
+            "NSMicrophoneUsageDescription": "Recognize Skywalk speech on this Mac",
             "CFBundleURLTypes": [{
                 "CFBundleURLName": "jacklandrin.OnlySwitch",
                 "CFBundleURLSchemes": ["onlyswitch"],
@@ -54,6 +55,7 @@ class PrepareBundleTests(unittest.TestCase):
                 "CFBundleDisplayName": "Official localized name",
                 "CFBundleName": "Official localized bundle name",
                 "NSScreenCaptureUsageDescription": "Capture permission",
+                "NSMicrophoneUsageDescription": "Microphone permission",
             }, fmt=plistlib.FMT_BINARY),
         }
         files.update({path: b"official component" for path in self.removed})
@@ -72,6 +74,7 @@ class PrepareBundleTests(unittest.TestCase):
         self.assertEqual(info["CFBundleName"], "OnlySwitchLocal")
         self.assertEqual(info["CFBundleDisplayName"], "Only Switch Local")
         self.assertFalse(info.get("AppIdentifierPrefix"))
+        self.assertEqual(info["NSMicrophoneUsageDescription"], "Recognize Skywalk speech on this Mac")
         schemes = [scheme for entry in info["CFBundleURLTypes"] for scheme in entry["CFBundleURLSchemes"]]
         self.assertEqual(schemes, ["onlyswitch-local"])
         self.assertEqual({key: value for key, value in info.items() if key.startswith("SU")}, {
@@ -93,6 +96,7 @@ class PrepareBundleTests(unittest.TestCase):
         for key in ("CFBundleName", "CFBundleDisplayName"):
             self.assertEqual(localized.get(key, info[key]), info[key])
         self.assertEqual(localized["NSScreenCaptureUsageDescription"], "Capture permission")
+        self.assertEqual(localized["NSMicrophoneUsageDescription"], "Microphone permission")
         self.assertFalse((contents / "PlugIns").exists())
         for path in self.removed:
             self.assertFalse((contents / path).exists(), path)
@@ -141,6 +145,10 @@ class SigningTests(unittest.TestCase):
                 self.assertEqual(len(signed), 6)
                 self.assertTrue(all(c[c.index("--sign") + 1] == package.PINNED_CERT_SHA1 for c in signed))
                 self.assertFalse(any("--requirements" in c for c in signed))
+                entitlements = plistlib.loads((staging / "local-entitlements.plist").read_bytes())
+                self.assertIs(entitlements["com.apple.security.device.audio-input"], True)
+                self.assertNotIn("com.apple.security.application-groups", entitlements)
+                self.assertNotIn("keychain-access-groups", entitlements)
                 self.assertTrue(any("--deep" in c and "--strict" in c for c in commands))
                 expected = f'-R=identifier "local.OnlySwitch" and certificate leaf = H"{package.PINNED_CERT_SHA1}"'
                 self.assertTrue(any(expected in c for c in commands))

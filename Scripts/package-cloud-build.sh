@@ -39,6 +39,15 @@ case "$(lipo -archs "$app/Contents/MacOS/OnlySwitch")" in
 esac
 test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Contents/Info.plist")" = jacklandrin.OnlySwitch
 
+# The companion plugin must come from the same reviewed revision and successful run.
+gh run download "$run_id" --repo "$repo" --name "onlyswitch-streamdeck-$commit" --dir "$temp/plugin"
+plugin=local.onlyswitch.streamdeck.streamDeckPlugin
+(
+    cd "$temp/plugin"
+    test "$(cat commit.txt)" = "$commit"
+    test "$(shasum -a 256 "$plugin")" = "$(cat SHA256SUMS.txt)"
+)
+
 # Use the official Sparkle 2.10.0 binary target and checksum from its Package.swift.
 # Never run signing tools supplied by an Actions artifact.
 curl --fail --location --silent --show-error --retry 3 --proto '=https' \
@@ -53,4 +62,6 @@ signed="$temp/signed/Only Switch Local.app"
 python3 "$root/Scripts/package-local-onlyswitch.py" --source "$app" --output "$signed"
 python3 "$root/Scripts/prepare-local-release.py" --app "$signed" --notes "$notes" \
     --sparkle-bin "$temp/sparkle/bin" --output "$output"
+cp "$temp/plugin/$plugin" "$output/$plugin"
+(cd "$output" && shasum -a 256 "$plugin" >> SHA256SUMS.txt)
 (cd "$output" && shasum -a 256 -c SHA256SUMS.txt)

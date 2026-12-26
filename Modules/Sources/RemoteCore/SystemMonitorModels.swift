@@ -18,6 +18,9 @@ public enum SystemMonitorMetric: String, CaseIterable, Codable, Hashable, Sendab
     case memory
     case disk
     case network
+    #if os(macOS)
+    case battery
+    #endif
 
     public var displayTitleKey: String {
         switch self {
@@ -26,6 +29,9 @@ public enum SystemMonitorMetric: String, CaseIterable, Codable, Hashable, Sendab
         case .memory: "Memory"
         case .disk: "Disk"
         case .network: "Network"
+        #if os(macOS)
+        case .battery: "Battery"
+        #endif
         }
     }
 
@@ -33,6 +39,9 @@ public enum SystemMonitorMetric: String, CaseIterable, Codable, Hashable, Sendab
         switch self {
         case .cpu, .memory, .network: true
         case .gpu, .disk: false
+        #if os(macOS)
+        case .battery: false
+        #endif
         }
     }
 }
@@ -269,7 +278,10 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
     public let memory: MetricAvailability<SystemMonitorMemory>
     public let disks: [SystemMonitorDisk]
     public let network: MetricAvailability<SystemMonitorNetwork>
-    public let processes: [SystemMonitorProcess]
+    /// `nil` means no internal battery, or a Mac running an OnlySwitch without this field.
+    /// `.unavailable` means a battery exists but could not be read.
+    public let battery: MetricAvailability<SystemMonitorBattery>?
+    public private(set) var processes: [SystemMonitorProcess]
 
     public init(
         timestamp: Date,
@@ -281,6 +293,7 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
         memory: MetricAvailability<SystemMonitorMemory> = .unavailable,
         disks: [SystemMonitorDisk] = [],
         network: MetricAvailability<SystemMonitorNetwork> = .unavailable,
+        battery: MetricAvailability<SystemMonitorBattery>? = nil,
         processes: [SystemMonitorProcess] = []
     ) {
         self.timestamp = timestamp
@@ -292,7 +305,22 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
         self.memory = memory
         self.disks = disks
         self.network = network
+        self.battery = battery
         self.processes = processes
+    }
+
+    /// The existing remote protocol does not expose the Mac-only battery metric.
+    public func withoutBattery() -> Self {
+        Self(timestamp: timestamp, cpuUsage: cpuUsage, cpuTemperatureCelsius: cpuTemperatureCelsius,
+             gpuUsage: gpuUsage, gpuTemperatureCelsius: gpuTemperatureCelsius,
+             hardware: hardware, memory: memory, disks: disks, network: network, processes: processes)
+    }
+
+    /// Copies every other field, so a new one can never be dropped by a caller.
+    public func replacingProcesses(_ processes: [SystemMonitorProcess]) -> Self {
+        var copy = self
+        copy.processes = processes
+        return copy
     }
 }
 
@@ -337,11 +365,16 @@ public struct SystemMonitorPreferences: Codable, Equatable, Sendable {
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
-            enabledPanelMetrics: try container.decode(Set<SystemMonitorMetric>.self, forKey: .enabledPanelMetrics),
-            menuBarMetrics: try container.decode(Set<SystemMonitorMetric>.self, forKey: .menuBarMetrics),
+            enabledPanelMetrics: Self.knownMetrics(try container.decode([String].self, forKey: .enabledPanelMetrics)),
+            menuBarMetrics: Self.knownMetrics(try container.decode([String].self, forKey: .menuBarMetrics)),
             refreshInterval: try container.decode(TimeInterval.self, forKey: .refreshInterval),
             isCompactMode: try container.decodeIfPresent(Bool.self, forKey: .isCompactMode) ?? false
         )
+    }
+
+    /// Metrics written by a newer version are skipped; throwing would reset every monitor preference.
+    private static func knownMetrics(_ rawValues: [String]) -> Set<SystemMonitorMetric> {
+        Set(rawValues.compactMap(SystemMonitorMetric.init(rawValue:)))
     }
 
     public var requiresBackgroundSampling: Bool { menuBarMetrics.isEmpty == false }

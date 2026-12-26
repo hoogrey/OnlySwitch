@@ -26,6 +26,8 @@ struct CustomizeView: View {
         VStack(alignment: .leading) {
             Text("To add or remove any switches on list".localized())
                 .padding(10)
+            SettingsSearchField(prompt: "Search Built-In Switches".localized(), text: $searchText)
+                .padding(.horizontal)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {
                     if sections.isEmpty {
@@ -65,11 +67,6 @@ struct CustomizeView: View {
             Divider()
                 .padding(.bottom, 10)
         }
-        .searchable(
-            text: $searchText,
-            placement: .toolbar,
-            prompt: Text("Search Built-In Switches".localized())
-        )
         .environment(\.locale, Locale(identifier: currentLanguage))
         .toast(isPresenting: $customizeVM.showErrorToast) {
             AlertToast(displayMode: .alert,
@@ -118,6 +115,8 @@ private struct CustomizeRowView: View {
     private var extraSettingsButton: some View {
         if item.type == .hideMenubarIcons {
             Button {
+                // Preferences is a class, so changing its property doesn't fire @Published.
+                preferencesvm.objectWillChange.send()
                 preferencesvm.preferences.menubarCollaspable.toggle()
             } label: {
                 Text(extraSettingsActionTitle)
@@ -125,6 +124,7 @@ private struct CustomizeRowView: View {
             .accessibilityLabel(Text(extraSettingsAccessibilityLabel))
         } else if let playerType {
             Button {
+                preferencesvm.objectWillChange.send()
                 preferencesvm.togglePlayerAvailability(playerType)
             } label: {
                 Text(extraSettingsActionTitle)

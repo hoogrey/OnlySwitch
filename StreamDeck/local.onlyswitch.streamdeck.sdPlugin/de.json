@@ -1,0 +1,12 @@
+{
+  "Description": "Steuere OnlySwitch Local auf diesem Mac.",
+  "local.onlyswitch.streamdeck.toggle": {
+    "Name": "Schalter umschalten",
+    "Tooltip": "Wähle einen OnlySwitch Local-Schalter und sieh seinen aktuellen Status."
+  },
+  "Localization": {
+    "Keep Awake": "Wach bleiben",
+    "Dark Mode": "Dunkelmodus",
+    "Hide Desktop Icons": "Desktop ausblenden"
+  }
+}

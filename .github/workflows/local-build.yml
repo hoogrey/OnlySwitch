@@ -48,7 +48,7 @@ jobs:
           xcodebuild "${options[@]}" -only-testing:"$row" test
           xcodebuild "${options[@]}" -only-testing:AppFeatureTests -skip-testing:"$row" test-without-building
           xcodebuild "${options[@]}" -only-testing:ScreenGuideTests -only-testing:AudioVisualizerTests \
-            -only-testing:ModulesTests test
+            -only-testing:ModulesTests -only-testing:TailscaleTests test
       - name: Build and package
         if: matrix.task == 'release'
         working-directory: ${{ env.SOURCE_DIR }}
@@ -79,5 +79,37 @@ jobs:
             ${{ runner.temp }}/artifact/OnlySwitch.zip
             ${{ runner.temp }}/artifact/SHA256SUMS.txt
             ${{ runner.temp }}/artifact/commit.txt
+          if-no-files-found: error
+          retention-days: 1
+
+  streamdeck:
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: StreamDeck/package-lock.json
+      - name: Test and package Local Stream Deck plugin
+        working-directory: StreamDeck
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm test
+          npm run pack
+          cd dist
+          shasum -a 256 local.onlyswitch.streamdeck.streamDeckPlugin > SHA256SUMS.txt
+          printf '%s\n' "$GITHUB_SHA" > commit.txt
+      - name: Upload Local Stream Deck plugin
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: onlyswitch-streamdeck-${{ github.sha }}
+          path: StreamDeck/dist/
           if-no-files-found: error
           retention-days: 1

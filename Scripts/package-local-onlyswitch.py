@@ -62,6 +62,7 @@ OFFICIAL_COMPONENTS = (
 LOCAL_ENTITLEMENTS = {
     "com.apple.security.app-sandbox": False,
     "com.apple.security.automation.apple-events": True,
+    "com.apple.security.device.audio-input": True,
     "com.apple.security.device.bluetooth": True,
     "com.apple.security.network.client": True,
     "com.apple.security.personal-information.photos-library": True,

@@ -36,11 +36,19 @@ Ab 3.14.0 gilt **Einstellungen → Allgemein → Schallwelleneffekt** für Radio
 
 Version 3.14.1 behebt einen Absturz beim Laden von Albumcovern aus Apple Music in Only Control. Fehlt das Cover oder lässt es sich nicht lesen, zeigt die Karte eine Musiknote an. Titelinformationen und Wiedergabesteuerung bleiben verfügbar.
 
-### Screen Guide
+### Skywalk-Bildschirmassistent
 
-Aktiviere unter macOS 26 oder neuer **Einstellungen → Screen Guide**, wähle ein Modell mit Bildunterstützung und lege einen Tastaturkurzbefehl fest. Drücke den Kurzbefehl oder wähle per Rechtsklick auf das Desktop-Haustier **Zum Bildschirm fragen**. Prüfe den Aufnahmebereich und gib deine Frage ein. Der Assistent antwortet mit Text und kann Bedienelemente markieren. Er führt keine Klicks oder Tastatureingaben aus.
+Version 3.15.0 erweitert Screen Guide zu Skywalk. Aktiviere unter macOS 26 oder neuer **Einstellungen → Skywalk**, wähle ein Modell mit Bildunterstützung und lege einen Kurzbefehl fest. Drücke ihn oder wähle **Zum Bildschirm fragen** im Menü des Desktop-Haustiers, um eine Frage einzugeben. Halte standardmäßig Control-S für Spracheingaben gedrückt. Rückfragen, vorgelesene Antworten und schrittweise Anleitungen mit hervorgehobenen Bedienelementen werden unterstützt.
 
-Screen Guide ist anfangs deaktiviert. Die Aufnahme erfordert Zugriff auf die Bildschirmaufnahme. Bedienungshilfen verbessern die Positionsbestimmung. Standardmäßig wird das vorderste Fenster erfasst. Ist kein Fenster verfügbar, zeigt die Auswahl „Ganzer Bildschirm“ an. Bestätige Anbieter und Host vor der ersten Übertragung an dieses Ziel. Beim Absenden erhält das Modell die Frage und das Bildschirmfoto. Local speichert die Bilder nicht. Aktivierung und Zustimmung sind von der Sicherung ausgenommen.
+Aktiviere **Apps auf Anfrage bedienen** und erlaube Bedienungshilfen, damit Skywalk in Apps klicken, tippen, scrollen, Menüs wählen und zeichnen sowie Apps öffnen, wechseln und beenden kann. Ergänze Anweisungen während eines Ablaufs oder setze die letzte Aufgabe fort. Standardmäßig erfordert jeder Schritt außer Scrollen eine Bestätigung. Gewöhnliche Schritte können automatisch laufen; erkannte riskante Schritte und Browseraktionen fragen weiterhin nach. Änderungen an OnlySwitch-Schaltern erfordern immer eine Bestätigung. Skywalk stoppt bei erkannten Passwörtern, Zahlungen und Berechtigungsanfragen. Abschließende Aktionen wie das Leeren des Papierkorbs bleiben dir überlassen. Esc stoppt den Ablauf. Modelle können Fehler machen; beobachte daher die Ausführung.
+
+Mit „Merke dir …“ und deiner Bestätigung lässt sich eine Präferenz speichern. In den Einstellungen kannst du sie ansehen und löschen. Local speichert Erinnerungen getrennt als Klartext unter `~/.onlyswitch-local/memories`. Einzelne Erinnerungen lassen sich auf Modelle auf diesem Mac beschränken. Speichere dort keine Passwörter.
+
+Skywalk ist anfangs deaktiviert. Bildschirmfotos benötigen die Bildschirmaufnahmeberechtigung, Spracheingaben Mikrofonzugriff. Spracherkennung erfolgt auf diesem Mac; Aufnahmen werden weder gespeichert noch an das Modell gesendet. Bestätige Anbieter und Host vor dem ersten Senden. Fragen, Gespräch, Bildschirmfotos und passende Erinnerungen gehen an das gewählte Modell. Bei App-Aktionen werden auch sichtbarer Text, Fenstertitel und Steuerelementinhalte übertragen; Passwortfelder und Browsermenübefehle sind ausgenommen. Local speichert keine Bildschirmfotos. Aktivierung und Zustimmung zum Übertragungsziel sind von Sicherungen ausgeschlossen.
+
+### Einstellungssuche und Batteriestatus
+
+Ab 3.15.0 findest du Optionen über die Suche in der Seitenleiste der Einstellungen und springst direkt zur passenden Seite. Auf Macs mit eingebauter Batterie zeigen Systemmonitor, Menüleistenanzeigen und Only Control den Ladestand, den Ladezustand und die vom System geschätzte Restzeit. Außerdem behebt die Version einen möglichen Stillstand des Lautstärkemixers beim Trennen eines Audiogeräts, veraltete Einstellungsanzeigen und einige Hinweise zur Bildschirmaufnahmeberechtigung. OnlyRemote-Änderungen sind von dieser Synchronisierung ausgenommen.
 
 ### Tailscale und Dock Preview
 
@@ -54,6 +62,10 @@ Screen Guide ist anfangs deaktiviert. Die Aufnahme erfordert Zugriff auf die Bil
 Ab macOS 15 bietet Local 3.13.0 in den Einstellungen zum Ausblenden von Menüleistensymbolen die Option **Ausgeblendete Symbole in einer zweiten Zeile anzeigen**. Erlaube den Zugriff auf die Bedienungshilfen. Ein Rechtsklick auf das Trennsymbol blendet die Symbole links davon aus. Ein Linksklick öffnet oder schließt die zweite Zeile. Klicke auf ein Symbol, um sein Menü zu öffnen. Esc schließt das Fenster. Ein Rechtsklick auf das OnlySwitch-Hauptsymbol zeigt alle Symbole wieder an. Mit dem Stift änderst du nur die Reihenfolge in der zweiten Zeile.
 
 Standardmäßig erscheinen die App-Symbole. **Originalsymbole der Menüleiste verwenden** benötigt die Berechtigung zur Bildschirmaufnahme. Blende die Symbole danach einmal ein und wieder aus. Unter macOS 27 zeigt die Zeile Momentaufnahmen und kann auch Systemeinträge wie Ton und WLAN enthalten. Bleibt das Hauptsymbol oder das Trennsymbol verschwunden, blendet OnlySwitch alle Symbole ein und pausiert das automatische Ausblenden, bis du sie manuell ausblendest.
+
+### Stream Deck
+
+Version 3.15.0 enthält ein separates Local-Plugin. Starte Local und Stream Deck 7.1 oder neuer auf demselben Mac unter demselben Benutzerkonto. Lade `local.onlyswitch.streamdeck.streamDeckPlugin` von der [Local-Veröffentlichungsseite](https://github.com/hoogrey/OnlySwitch/releases/latest) herunter und installiere es per Doppelklick. Ziehe **OnlySwitch Local → Toggle Switch** auf eine Taste und wähle „Ruhezustand verhindern“, „Dunkelmodus“ oder „Schreibtischsymbole ausblenden“. Die Tasten zeigen den aktuellen Status und aktualisieren ihn jede Sekunde. Eine eigene Plugin-Kennung und ein separater Verbindungsordner erlauben den parallelen Betrieb mit dem offiziellen Plugin. Siehe die [Stream-Deck-Anleitung](StreamDeck/README.md).
 
 ### Hintergrundaktivität und Leistung
 
@@ -86,7 +98,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.14.1 (Build 346)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.15.0 (Build 347)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.

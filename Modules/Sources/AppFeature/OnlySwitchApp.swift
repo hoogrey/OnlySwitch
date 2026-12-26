@@ -88,6 +88,7 @@ struct OnlySwitchApp: App {
         .commands{
             CommandMenu("Switches Availability") {
                 Button(action: {
+                    preferencesvm.objectWillChange.send()
                     preferencesvm.togglePlayerAvailability(.Radio)
                 }, label: {
                     if preferencesvm.isPlayerEnabled(.Radio) {
@@ -97,6 +98,7 @@ struct OnlySwitchApp: App {
                     }
                 })
                 Button(action: {
+                    preferencesvm.objectWillChange.send()
                     preferencesvm.preferences.menubarCollaspable = !preferences.menubarCollaspable
                 }, label: {
                     if preferencesvm.preferences.menubarCollaspable {

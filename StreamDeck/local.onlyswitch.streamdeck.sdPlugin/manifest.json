@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "local.onlyswitch.streamdeck",
+  "Name": "OnlySwitch Local",
+  "Author": "Jacklandrin",
+  "Description": "Control OnlySwitch Local on this Mac.",
+  "URL": "https://github.com/hoogrey/OnlySwitch",
+  "Version": "1.0.0.2",
+  "Icon": "imgs/plugin",
+  "Category": "OnlySwitch Local",
+  "CategoryIcon": "imgs/category",
+  "CodePath": "bin/plugin.mjs",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "14"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "UUID": "local.onlyswitch.streamdeck.toggle",
+      "Name": "Toggle Switch",
+      "Tooltip": "Choose an OnlySwitch Local control and see its current state.",
+      "Icon": "imgs/action",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "PropertyInspectorPath": "ui/inspector.html",
+      "States": [
+        {
+          "Image": "imgs/unconfigured",
+          "FontSize": 10,
+          "TitleAlignment": "bottom",
+          "TitleColor": "#ffffff"
+        }
+      ]
+    }
+  ]
+}

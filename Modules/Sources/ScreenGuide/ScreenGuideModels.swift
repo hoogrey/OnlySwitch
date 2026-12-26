@@ -9,9 +9,11 @@ public struct ScreenGuideContext: Equatable, Sendable {
     public var appName: String
     public var windowID: UInt32?
     public var displayID: UInt32
+    /// From the running app itself. Never sent.
+    public var bundleID: String?
 
-    public init(pid: Int32, appName: String, windowID: UInt32?, displayID: UInt32) {
-        self.pid = pid; self.appName = appName; self.windowID = windowID; self.displayID = displayID
+    public init(pid: Int32, appName: String, windowID: UInt32?, displayID: UInt32, bundleID: String? = nil) {
+        self.pid = pid; self.appName = appName; self.windowID = windowID; self.displayID = displayID; self.bundleID = bundleID
     }
 }
 
@@ -48,28 +50,73 @@ public struct ScreenGuideTargetHint: Equatable, Sendable {
 public struct ScreenGuideReply: Equatable, Sendable {
     public var answer: String
     public var target: ScreenGuideTargetHint?
+    public var actions: [ScreenGuideActionProposal] = []
+    /// The model understood the question as a request to do something in the front app.
+    public var offersAct = false
+    /// The model understood the question as asking how to do something that takes several steps.
+    public var offersTeach = false
+    /// The model understood the question as a request to open or quit an app.
+    public var app: ScreenGuideAppRequest?
+    /// The app a run has to open first.
+    public var startApp: String?
+    /// The model understood the question as one about the last run.
+    public var continues = false
+    /// The model understood the question as one about what is remembered.
+    public var memory: ScreenGuideMemoryRequest?
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {
     public var id: String
     public var displayName: String
+    /// The model runs on this Mac, so nothing leaves it.
+    public var isLocal: Bool
 
-    public init(id: String, displayName: String) { self.id = id; self.displayName = displayName }
+    public init(id: String, displayName: String, isLocal: Bool = false) { self.id = id; self.displayName = displayName; self.isLocal = isLocal }
 }
+
+public struct ScreenGuideModelChoice: Hashable, Sendable {
+    public var provider: String
+    public var model: String
+
+    public init(provider: String, model: String) { self.provider = provider; self.model = model }
+}
+
+public struct ScreenGuideModelGroup: Equatable, Identifiable, Sendable {
+    /// The provider's identifier.
+    public var id: String
+    public var title: String
+    public var models: [String]
+
+    public init(id: String, title: String, models: [String]) { self.id = id; self.title = title; self.models = models }
+}
+
+/// How hard the model is asked to think. Without one, each provider keeps what it does anyway.
+public enum ScreenGuideEffort: Equatable, Sendable { case low }
 
 public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var systemInstructions: String
     public var prompt: String
-    public var jpeg: Data
+    /// Nil when no picture is sent.
+    public var jpeg: Data?
+    /// A second picture to draw from. Places always mean the first one.
+    public var reference: Data?
+    /// Nil asks the model selected for questions.
+    public var model: ScreenGuideModelChoice?
+    public var effort: ScreenGuideEffort?
+    /// Also covers hidden reasoning on some models. A provider may allow less.
+    public var maximumOutputTokens: Int
+    public let destinationID: String?
 
-    public let destinationID: String
-
-    public init(systemInstructions: String, prompt: String, jpeg: Data, destinationID: String) {
-        self.destinationID = destinationID
-        self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg
+    public init(
+        systemInstructions: String, prompt: String, jpeg: Data?, reference: Data? = nil, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
+        maximumOutputTokens: Int = 4096, destinationID: String? = nil
+    ) {
+        self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg; self.reference = reference
+        self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens; self.destinationID = destinationID
     }
 }
 
 public enum ScreenGuideFailure: Error, Equatable, Sendable, CaseIterable {
     case noModel, missingCredentials, screenRecordingDenied, visionUnsupported, timedOut, badReply, captureFailed, requestFailed
+    case rateLimited, usageLimitReached
 }

@@ -36,11 +36,19 @@ In 3.14.0, **Settings → General → Sound Wave Effect** controls Radio, Apple 
 
 Version 3.14.1 fixes a crash when Only Control reads Apple Music artwork. If the cover is missing or unreadable, the card shows a music note and keeps the track information and playback controls available.
 
-### Screen Guide
+### Skywalk screen assistant
 
-On macOS 26 or later, enable **Settings → Screen Guide**, choose a model that accepts images and assign a keyboard shortcut. Press the shortcut or right-click the desktop pet and choose **Ask About Screen**. Check the capture area and enter your question. The guide can answer in text and highlight a control. It never clicks or types for you.
+Version 3.15.0 upgrades Screen Guide to Skywalk. On macOS 26 or later, enable **Settings → Skywalk**, choose a model that accepts images and assign a shortcut. Press it or choose **Ask About Screen** from the desktop pet menu to type a question. Hold Control-S by default to speak. Follow-up questions, spoken replies and step-by-step highlighted guidance are supported.
 
-Screen Guide starts off. Capture requires Screen Recording access, and Accessibility improves targeting. The front window is selected by default. If no window is available, the picker shows **Whole display**. Confirm the provider and host before the first upload to that destination. Submitting a question sends it and the screenshot to the selected model. Local does not store screenshots or include enablement and consent in backups.
+Enable **Operate Apps by Asking** and grant Accessibility access to let Skywalk click, type, scroll, choose menus and draw in apps, or open, switch to and quit apps. Add instructions while a task runs or resume the last task. Every step except scrolling asks for confirmation by default. You can allow ordinary steps to run automatically; recognized risky steps and browser actions still ask. Changing an OnlySwitch switch always asks. Skywalk stops when it recognizes passwords, payments or permission requests, and leaves final actions such as emptying the Trash to you. Press Esc to stop. Models can make mistakes, so watch the task as it runs.
+
+Say “Remember …” and confirm to save a preference. View or delete it in settings. Local keeps plain text memories separately in `~/.onlyswitch-local/memories`, with an option to send a memory only to models on this Mac. Do not store passwords in these files.
+
+Skywalk starts off. Capture requires Screen Recording, and voice requires Microphone access. Speech is recognized on this Mac; recordings are neither saved nor sent to the model. Confirm each provider and host before sending content. Questions, conversation, screenshots and matching memories go to the selected model. App operations also send visible text, window titles and control contents, excluding password fields and browser menu commands. Local does not save screenshots or include activation and destination consent in backups.
+
+### Settings search and battery status
+
+In 3.15.0, search for options in the Settings sidebar and jump to the matching page. On Macs with a built-in battery, System Monitor, menu bar metrics and Only Control can show charge, charging state and the system's estimated time remaining. This version also fixes a possible Sound Mixer hang when an audio device disconnects, stale settings controls and some Screen Recording permission prompts. OnlyRemote updates are excluded from this synchronization.
 
 ### Tailscale and Dock Preview
 
@@ -54,6 +62,10 @@ Screen Guide starts off. Capture requires Screen Recording access, and Accessibi
 On macOS 15 or later, Local 3.13.0 adds **Show hidden icons in a second row** under Settings → Hide Menu Bar Icons. Allow Accessibility, then right-click the divider to hide icons on its left. Left-click the divider to toggle the row. Select an icon to open its menu, press Esc to close the panel, or right-click the main OnlySwitch icon to reveal all icons. Use the pencil to reorder the row without changing the system menu bar.
 
 The row uses app icons by default. **Use original menu bar icons** requires Screen Recording. Reveal and hide the icons once after enabling it. On macOS 27, the row uses snapshots taken before collapse and can include system items such as Sound and Wi-Fi. If the main icon or divider stays missing, OnlySwitch reveals the icons and pauses automatic hiding until you hide them manually.
+
+### Stream Deck
+
+Version 3.15.0 includes a separate Local plugin. Run Local and Stream Deck 7.1 or later on the same Mac and user account. Download `local.onlyswitch.streamdeck.streamDeckPlugin` from the [Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and double-click to install it. Drag **OnlySwitch Local → Toggle Switch** to a key and select Keep Awake, Dark Mode or Hide Desktop Icons. Keys show the current state and refresh once a second. Local uses its own plugin identity and connection directory, so it can coexist with the official plugin. See the [Stream Deck guide](StreamDeck/README.md).
 
 ### Background activity and performance
 
@@ -86,7 +98,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.14.1 (Build 346)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.15.0 (Build 347)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.

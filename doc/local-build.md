@@ -12,7 +12,7 @@ The script builds a universal Release and ad-hoc signs a copy at `build/local/On
 
 Move the signed app to Applications with Finder and open **Only Switch Local**. It can be installed alongside the official app. It uses the separate bundle identifier `local.OnlySwitch`, URL scheme `onlyswitch-local`, settings, Keychain services, and app data. The widget and features requiring the privileged helper are unavailable. Ad-hoc builds do not use the signed in-app updater. Download a new Local build from the GitHub release page and install it manually, or rebuild it from source.
 
-Its database is `~/Library/Application Support/OnlySwitchLocal/onlyswitch.sqlite`. Official app-group databases are never discovered or moved by the local app. Its language setting, screenshot index, Aphrodite library, and app-owned Keychain services are independent as well. Bluetooth device discovery waits until CoreBluetooth reports that Bluetooth is ready, so the scheduler catalog can initialize without a synchronous paired-device lookup during startup.
+Its database is `~/Library/Application Support/OnlySwitchLocal/onlyswitch.sqlite`. Official app-group databases are never discovered or moved by the local app. Its language setting, screenshot index, Aphrodite library, and app-owned Keychain services are independent as well. Skywalk memories use `~/.onlyswitch-local/memories`, separate from the official app. Voice input requires Microphone access; the Local release signature includes the audio-input entitlement, but access is requested only when you use voice input. Bluetooth device discovery waits until CoreBluetooth reports that Bluetooth is ready, so the scheduler catalog can initialize without a synchronous paired-device lookup during startup.
 
 For another build, move the previous output aside or pass a new path such as `Scripts/build-local-onlyswitch.sh --ad-hoc 'build/local/rebuilt/Only Switch Local.app'`. Quit the installed local app before replacing it in Finder. macOS may ask you to grant permissions again after an ad-hoc signed rebuild.
 
@@ -26,9 +26,9 @@ python3 Scripts/package-local-onlyswitch.py --ad-hoc \
 
 ## Build on GitHub Actions and sign on your Mac
 
-Use the **Local unsigned build** workflow on `main` in `hoogrey/OnlySwitch`. It runs only on manual dispatch. Two standard macOS runners run AppFeature, ScreenGuide, AudioVisualizer and Modules tests and build an unsigned universal Release. Each uses a fresh workspace with Xcode 27.3. The unsigned ZIP, revision and checksum expire after one day. The workflow has read-only repository access and does not need signing secrets.
+Use the **Local unsigned build** workflow on `main` in `hoogrey/OnlySwitch`. It runs only on manual dispatch. Two standard macOS runners run AppFeature, ScreenGuide, AudioVisualizer, Modules and Tailscale tests and build an unsigned universal Release. A third runner uses Node.js 24 to test and package the independent Local Stream Deck plugin with its locked dependencies. Each uses a fresh workspace with Xcode 27.3. The unsigned ZIP, revision and checksum expire after one day. The workflow has read-only repository access and does not need signing secrets.
 
-From a clean checkout of the trusted revision on `main`, use an authenticated GitHub CLI to start the workflow. Copy the run ID from the resulting URL. Wait for both jobs to pass before packaging on the maintainer Mac.
+From a clean checkout of the trusted revision on `main`, use an authenticated GitHub CLI to start the workflow. Copy the run ID from the resulting URL. Wait for all three jobs to pass before packaging on the maintainer Mac.
 
 ```sh
 gh workflow run local-build.yml --repo hoogrey/OnlySwitch --ref main
@@ -36,7 +36,7 @@ gh run watch RUN_ID --repo hoogrey/OnlySwitch --exit-status
 Scripts/package-cloud-build.sh RUN_ID /path/to/notes.txt build/cloud/RUN_ID
 ```
 
-Replace `RUN_ID` with the numeric ID. The output directory must be new. The script checks the workflow, repository, commit, result, archive checksum and CPU architectures. It retrieves the official Sparkle 2.10.0 tools separately and checks their pinned checksum. The signing identity and update key stay in the local keychain. Temporary files are removed on exit. Keep the generated DMG, ZIP, appcast and checksums together. This step neither installs the app nor publishes a release. Keep trial builds separate from published assets and never upload a rebuild under an existing version.
+Replace `RUN_ID` with the numeric ID. The output directory must be new. The script checks the workflow, repository, commit, result, app and plugin archive checksums and CPU architectures. It includes the matching `local.onlyswitch.streamdeck.streamDeckPlugin` in the prepared assets and checksum file. It retrieves the official Sparkle 2.10.0 tools separately and checks their pinned checksum. The signing identity and update key stay in the local keychain. Temporary files are removed on exit. Keep the generated DMG, ZIP, Stream Deck plugin, appcast and checksums together. This step neither installs the app nor publishes a release. Keep trial builds separate from published assets and never upload a rebuild under an existing version.
 
 ## Maintainer signing
 
@@ -68,7 +68,7 @@ python3 Scripts/prepare-local-release.py \
 
 The script checks that the bundle has the expected Local identity, pinned certificate, independent Sparkle configuration and both CPU architectures. It checks that the keychain account matches the public key, creates a version-specific ZIP and DMG, verifies their app copies, signs the ZIP and embedded-notes appcast with the Sparkle tools, verifies both signatures, and writes `SHA256SUMS.txt`. It stages work in a temporary directory and refuses an existing output directory. The feed and ZIP names and URLs use the bundle's stable version and build. Pass `--sparkle-bin` if the Sparkle 2.10.0 tools are in a different directory. These commands prepare files locally and do not publish them.
 
-After testing the update and receiving publication authorization, upload the prepared ZIP, DMG, `SHA256SUMS.txt`, and `appcast.xml` to the corresponding stable `v<version>` release in `hoogrey/OnlySwitch`. The versioned ZIP URL inside the feed must match its actual asset. The fixed feed URL points to the latest release's appcast, so every new latest stable release must carry the correctly signed appcast. Do not modify the signed appcast or the ZIP after signing. Verify the uploaded downloads and the complete upgrade from a lower Sparkle-enabled Local build. Version 3.10.1 has no Sparkle updater and requires a one-time manual replacement with 3.11.0 or later.
+After testing the update and receiving publication authorization, upload the prepared ZIP, DMG, matching Local Stream Deck plugin, `SHA256SUMS.txt`, and `appcast.xml` to the corresponding stable `v<version>` release in `hoogrey/OnlySwitch`. The versioned ZIP URL inside the feed must match its actual asset. The fixed feed URL points to the latest release's appcast, so every new latest stable release must carry the correctly signed appcast. Do not modify the signed appcast or the ZIP after signing. Verify the uploaded downloads and the complete upgrade from a lower Sparkle-enabled Local build. Version 3.10.1 has no Sparkle updater and requires a one-time manual replacement with 3.11.0 or later.
 
 Starting with 3.9.2 (336), release builds use this self-signed identity. They are not notarized and Gatekeeper may warn or block the first launch. Users do not need to install the certificate. Switching from an older ad-hoc build or a personal development build can require granting access again in System Settings. A stable signature does not guarantee that macOS will retain every permission.
 

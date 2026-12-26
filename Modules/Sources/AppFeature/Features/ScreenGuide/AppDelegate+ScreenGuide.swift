@@ -24,11 +24,25 @@ extension AppDelegate {
         let enabled = ScreenGuidePreferencesClient.app.isEnabled()
         desktopPetController?.setScreenGuideEnabled(enabled)
         KeyboardShortcuts.removeHandler(for: .askAboutScreen)
+        KeyboardShortcuts.removeHandler(for: .talkAboutScreen)
         if enabled {
-            KeyboardShortcuts.onKeyDown(for: .askAboutScreen) { [weak self] in self?.toggleScreenGuide() }
+            KeyboardShortcuts.onKeyDown(for: .askAboutScreen) { [weak self] in
+                guard KeyboardShortcuts.getShortcut(for: .askAboutScreen) != KeyboardShortcuts.getShortcut(for: .talkAboutScreen) else { return }
+                self?.toggleScreenGuide()
+            }
+            KeyboardShortcuts.onKeyDown(for: .talkAboutScreen) { [weak self] in self?.talkScreenGuide(down: true) }
+            KeyboardShortcuts.onKeyUp(for: .talkAboutScreen) { [weak self] in self?.talkScreenGuide(down: false) }
         } else {
             screenGuideCoordinator?.dismiss()
         }
+    }
+
+    private func talkScreenGuide(down: Bool) {
+        guard ScreenGuidePreferencesClient.app.isEnabled() else { return }
+        if screenGuideCoordinator == nil {
+            screenGuideCoordinator = ScreenGuideCoordinator { [weak self] in self?.desktopPetController }
+        }
+        if down { screenGuideCoordinator?.talkKeyDown() } else { screenGuideCoordinator?.talkKeyUp() }
     }
 
     private func toggleScreenGuide() {

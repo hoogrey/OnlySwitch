@@ -1,11 +1,30 @@
 import ComposableArchitecture
 import CoreGraphics
 
+public enum ScreenGuideModelEvent: Equatable, Sendable {
+    /// The model is thinking and has written nothing yet.
+    case working
+    /// The next piece of the raw reply.
+    case text(String)
+    /// The whole raw reply, or an empty string when the pieces are all there is.
+    case completed(String)
+}
+
 @DependencyClient
 public struct ScreenGuideModelClient: Sendable {
     /// Where the selected model sends requests, or nil when no model is selected.
     public var destination: @Sendable () -> ScreenGuideDestination? = { nil }
+    /// Where a model other than the selected one sends requests, or nil when its provider is not known.
+    public var destinationOf: @Sendable (ScreenGuideModelChoice) -> ScreenGuideDestination? = { _ in nil }
+    /// The selection is shared with Only Agent.
+    public var selected: @Sendable () -> ScreenGuideModelChoice? = { nil }
+    public var select: @Sendable (ScreenGuideModelChoice) -> Void
+    /// Providers without models are left out.
+    public var available: @Sendable () async -> [ScreenGuideModelGroup] = { [] }
+    /// The whole reply at once, for one step of a run or a lesson.
     public var ask: @Sendable (ScreenGuideModelRequest) async throws -> String
+    /// The reply to a question as it is written. Fails with `ScreenGuideFailure`; ending the stream early cancels the request.
+    public var stream: @Sendable (ScreenGuideModelRequest) -> AsyncThrowingStream<ScreenGuideModelEvent, any Error> = { _ in .finished() }
 }
 
 @DependencyClient
@@ -16,6 +35,8 @@ public struct ScreenGuideScreenClient: Sendable {
     public var openScreenRecordingSettings: @Sendable () async -> Void
     public var hasAccessibility: @Sendable () -> Bool = { false }
     public var requestAccessibility: @Sendable () async -> Void
+    /// What is in front now, or nil when that is OnlySwitch itself.
+    public var frontContext: @Sendable () async -> ScreenGuideContext? = { nil }
     public var capture: @Sendable (ScreenGuideContext, ScreenGuideScope) async throws -> ScreenGuideCapture
     /// Labelled controls in the front window. Empty without Accessibility access.
     public var elements: @Sendable (ScreenGuideContext) async -> [ScreenGuideElement] = { _ in [] }
@@ -32,12 +53,37 @@ public struct ScreenGuidePreferencesClient: Sendable {
     public var hasConsent: @Sendable (_ destinationID: String) -> Bool = { _ in false }
     public var recordConsent: @Sendable (_ destinationID: String) -> Void
     public var resetConsent: @Sendable () -> Void
+    public var speaksReplies: @Sendable () -> Bool = { false }
+    public var setSpeaksReplies: @Sendable (Bool) -> Void
+    public var allowsSwitchControl: @Sendable () -> Bool = { false }
+    public var setAllowsSwitchControl: @Sendable (Bool) -> Void
+    /// Whether a question may open or quit an app it names.
+    public var allowsAppControl: @Sendable () -> Bool = { false }
+    public var setAllowsAppControl: @Sendable (Bool) -> Void
+    /// A BCP 47 identifier, or nil to follow the app language.
+    public var speechLocale: @Sendable () -> String? = { nil }
+    public var setSpeechLocale: @Sendable (String?) -> Void
+    /// Off unless the user turned it on after reading what it does.
+    public var allowsAct: @Sendable () -> Bool = { false }
+    public var setAllowsAct: @Sendable (Bool) -> Void
+    /// Whether ordinary steps of a run go without a confirmation. Means nothing while `allowsAct` is off.
+    public var actsWithoutConfirming: @Sendable () -> Bool = { false }
+    public var setActsWithoutConfirming: @Sendable (Bool) -> Void
+    /// The model for operating apps, or nil for the one that answers questions.
+    public var actModel: @Sendable () -> ScreenGuideModelChoice? = { nil }
+    public var setActModel: @Sendable (ScreenGuideModelChoice?) -> Void
 }
 
 // Live values are supplied by AppFeature through `withDependencies`.
 extension ScreenGuideModelClient: TestDependencyKey { public static let testValue = Self() }
 extension ScreenGuideScreenClient: TestDependencyKey { public static let testValue = Self() }
-extension ScreenGuidePreferencesClient: TestDependencyKey { public static let testValue = Self() }
+extension ScreenGuidePreferencesClient: TestDependencyKey {
+    public static let testValue: Self = {
+        var client = Self()
+        client.isEnabled = { true }
+        return client
+    }()
+}
 
 public extension DependencyValues {
     var screenGuideModel: ScreenGuideModelClient {

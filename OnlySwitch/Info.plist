@@ -60,8 +60,10 @@
 	</array>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>Only Switch uses system audio to control individual app volumes and animate sound waves for Apple Music and Spotify.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OnlySwitch listens only while you hold the Skywalk talk shortcut. Speech is recognized on this Mac.</string>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide.</string>
+	<string>OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Skywalk.</string>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Only Switch requests Notifications usage to show radio status</string>
 	<key>SUEnableAutomaticChecks</key>

@@ -66,6 +66,8 @@ class DimScreenSettingVM: ObservableObject {
             preferences.autoDimScreenTime
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.autoDimScreenTime = newValue
         }
     }
@@ -75,6 +77,7 @@ class DimScreenSettingVM: ObservableObject {
             preferences.syncExternalBrightness
         }
         set {
+            objectWillChange.send()
             preferences.syncExternalBrightness = newValue
         }
     }

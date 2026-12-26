@@ -4,25 +4,66 @@ import Foundation
 
 @Reducer
 public struct ScreenGuideFeature {
-    /// Local models may need to load first.
-    static let timeout: Duration = .seconds(120)
-    private static let highlightChecks = 40
-    private static let highlightInterval: Duration = .milliseconds(500)
-
     public enum Phase: Equatable, Sendable {
         case needsModel
         case needsConsent(ScreenGuideDestination)
         case needsScreenRecording
+        case needsMicrophone(ScreenGuideMicrophoneAccess)
+        case speechUnsupported
+        case needsSpeechDownload(ScreenGuideSpeechLocale)
+        case downloadingSpeech(Double)
         case asking
+        case listening(ScreenGuideListening)
+        /// Released; waiting for the last words.
+        case transcribing(String)
         case thinking
+        /// The beginning of an answer that is still arriving.
+        case answering(String)
         case answered(String)
+        /// An answer that ended too soon, because of the failure or, without one, because the user stopped it.
+        case incomplete(String, ScreenGuideFailure?)
+        /// A simple command: no model was asked and nothing was sent. The text is empty where the app part tells the result.
+        case instant(String)
         case failed(ScreenGuideFailure)
+        case voiceFailed(ScreenGuideVoiceFailure)
+
+        public var isListening: Bool { if case .listening = self { true } else { false } }
+        /// A question is on its way or being answered.
+        public var isWaitingForReply: Bool {
+            switch self {
+            case .thinking, .answering: true
+            default: false
+            }
+        }
+        /// The answer, complete or not.
+        public var answer: String? {
+            switch self {
+            case let .answering(text), let .answered(text), let .incomplete(text, _), let .instant(text): text
+            default: nil
+            }
+        }
     }
 
     public struct Resolution: Equatable, Sendable {
         var answer: String
         var highlight: CGRect?
         var windowFrame: CGRect?
+        var actions: [ScreenGuideAction] = []
+        var offersAct = false
+        /// The app the offered run has to open first.
+        var startApp: String?
+        /// The run takes up the last one.
+        var continues = false
+        var memory: ScreenGuideMemoryFeature.State?
+        var offersTeach = false
+        var app: ScreenGuideAppFeature.State?
+    }
+
+    /// The question an answer belongs to, and what it was asked about.
+    public struct Asked: Equatable, Sendable {
+        var question: String
+        var context: ScreenGuideContext
+        var destinationID: String
     }
 
     @ObservableState
@@ -34,8 +75,39 @@ public struct ScreenGuideFeature {
         public var captureScope: ScreenGuideScope = .window
         /// Global top-left coordinates.
         public var highlight: CGRect?
+        /// Switch changes waiting for, or after, the user's confirmation.
+        public var plan: ScreenGuideActionPlan?
+        /// An offered, running or finished run in the front app.
+        public var act: ScreenGuideActFeature.State?
+        /// What the user says or types during a run.
+        public var interjection: ScreenGuideInterjection?
+        /// An offered, running or finished lesson.
+        public var teach: ScreenGuideTeachFeature.State?
+        /// An app to open or quit, or what came of it.
+        public var app: ScreenGuideAppFeature.State?
+        /// Something to remember or to forget.
+        public var memory: ScreenGuideMemoryFeature.State?
+        /// The answered questions of this conversation, oldest first.
+        public var turns: [ScreenGuideTurn] = []
+        /// What "go on" would mean. Ends with the conversation.
+        var lastRun: ScreenGuideLastRun?
+        /// What comes back when a press of the talk key was too short to be a question.
+        var kept: Phase?
+        var isTalkKeyDown = false
+        var isHeldLongEnough = false
+        /// The language of the latest recording.
+        var spokenIn: String?
+        /// Counts questions, also after the panel was closed, so that a late reply to an earlier one is ignored.
+        var request = 0
+        /// The Mac was locked while an answer was arriving. It is shown, but the next question does not carry it.
+        var forgetsReply = false
+        /// A scroll command is under way, which the lock screen stops instead of letting it finish.
+        public var isScrolling = false
 
         public init() {}
+
+        /// Something is being changed or taught. Nothing else may start.
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -47,19 +119,44 @@ public struct ScreenGuideFeature {
         case submitTapped
         case retryTapped
         case askAgainTapped
+        case newConversationTapped
         case dismissTapped
-        case resolved(Resolution)
-        case failed(ScreenGuideFailure)
-        case consentMissing
+        case disabled
+        case stopAnswerTapped
+        /// These four carry the number of the question they belong to.
+        case answerGrew(Int, String)
+        case resolved(Int, Asked, Resolution)
+        case failed(Int, ScreenGuideFailure)
+        case consentMissing(Int)
         case highlightExpired
+        /// A command was carried out without a model: the text of a scroll, or the app to open or quit.
+        case instant(Int, String, ScreenGuideAppFeature.State?)
+        /// The command was not certain after all, so the question goes to the model.
+        case notInstant(Int)
+        /// What is in front since an app was opened or quit.
+        case frontRead(Int, ScreenGuideContext)
+        case voice(VoiceAction)
+        case plan(PlanAction)
+        case interjection(InterjectionAction)
+        case act(ScreenGuideActFeature.Action)
+        case teach(ScreenGuideTeachFeature.Action)
+        case app(ScreenGuideAppFeature.Action)
+        case memory(ScreenGuideMemoryFeature.Action)
     }
 
-    private enum CancelID { case ask, highlight }
+    enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
 
     @Dependency(\.continuousClock) var clock
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
+    @Dependency(\.screenGuideVoice) var voice
+    @Dependency(\.screenGuideSpeaker) var speaker
+    @Dependency(\.screenGuideSwitches) var switches
+    @Dependency(\.screenGuideAct) var act
+    @Dependency(\.screenGuideApps) var apps
+    @Dependency(\.screenGuideMemory) var memory
+    @Dependency(\.uuid) var uuid
 
     public init() {}
 
@@ -72,10 +169,7 @@ public struct ScreenGuideFeature {
 
             case let .invoked(context):
                 guard preferences.isEnabled() else { return .none }
-                state = State()
-                state.context = context
-                state.captureScope = context.windowID == nil ? .display : preferences.scope()
-                state.phase = readiness()
+                begin(&state, context)
                 return stopEverything()
 
             case .consentAccepted:
@@ -95,137 +189,268 @@ public struct ScreenGuideFeature {
 
             case .retryTapped:
                 // The permission request also ends here, by which time the user may have moved on.
-                guard state.context != nil, state.phase != .thinking else { return .none }
-                state.phase = readiness()
-                return .none
+                guard state.context != nil else { return .none }
+                switch state.phase {
+                case .thinking, .answering, .listening, .transcribing, .answered, .instant: return .none
+                default: state.phase = readiness()
+                }
+                return .cancel(id: CancelID.voice)
 
             case .askAgainTapped:
-                state.question = ""
-                state.highlight = nil
-                state.phase = readiness()
-                return .cancel(id: CancelID.highlight)
+                guard !state.isBusy else { return .none }
+                return askAgain(&state)
+
+            case .newConversationTapped:
+                guard !state.isBusy else { return .none }
+                state.turns = []
+                let effect = askAgain(&state)
+                state.lastRun = nil
+                return effect
 
             case .submitTapped:
                 guard preferences.isEnabled() else { return .none }
-                let question = state.question.trimmingCharacters(in: .whitespacesAndNewlines)
-                guard let context = state.context, state.phase == .asking, !question.isEmpty else { return .none }
-                // The model, host or permission may have changed while the panel was open.
-                state.phase = readiness()
                 guard state.phase == .asking else { return .none }
-                state.phase = .thinking
-                return ask(question, context: context, scope: context.windowID == nil ? .display : state.captureScope)
+                return submit(&state)
 
-            case let .resolved(resolution):
-                guard state.phase == .thinking else { return .none }
+            case .stopAnswerTapped:
+                guard case let .answering(text) = state.phase else { return .none }
+                state.phase = .incomplete(text, nil)
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
+
+            case let .answerGrew(request, text):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
+                state.phase = .answering(text)
+                return .none
+
+            case let .resolved(request, asked, resolution):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = .answered(resolution.answer)
+                state.context = asked.context
+                if !state.forgetsReply {
+                    state.turns = ScreenGuideConversation.adding(
+                        ScreenGuideTurn(question: asked.question, answer: resolution.answer, destinationID: asked.destinationID), to: state.turns
+                    )
+                }
                 state.highlight = resolution.highlight
-                let watch = resolution.highlight == nil
-                    ? Effect.none
-                    : watchHighlight(windowID: state.context?.windowID, frame: resolution.windowFrame)
-                return .merge(.cancel(id: CancelID.ask), watch)
+                state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
+                // The model may have been changed meanwhile, or the Mac locked. "Go on" says nothing by itself then.
+                let last = resolution.continues ? Self.continuable(state.lastRun, askedBy: asked.destinationID, model, preferences) : nil
+                if resolution.offersAct, !resolution.continues || last != nil {
+                    // The user's own words of this question, after those of the run it takes up. Nothing the model, the screen or
+                    // an earlier answer says becomes the goal.
+                    // Where every step is confirmed anyway, the offer says so.
+                    state.act = ScreenGuideActFeature.State(
+                        context: asked.context, goal: asked.question,
+                        isUnattended: preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn)
+                    )
+                    state.act?.hasApp = asked.context.windowID != nil
+                        && !ScreenGuideActPolicy.isDenied(bundleID: asked.context.bundleID, own: nil)
+                    state.act?.startApp = resolution.startApp
+                    state.act?.askedID = asked.destinationID
+                    if let last { state.act?.takeUp(last) }
+                    // Nothing may move for whoever unlocks the Mac.
+                    let forgets = state.forgetsReply
+                    state.act?.mayStartItself = !forgets
+                    state.act?.isForgotten = forgets
+                } else if resolution.offersTeach {
+                    state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
+                }
+                state.app = resolution.app
+                // Whoever unlocks the Mac is neither asked nor shown the list.
+                state.memory = state.forgetsReply ? nil : resolution.memory
+                // Whoever unlocks the Mac may not be the one who asked.
+                if state.forgetsReply, state.app != nil {
+                    state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))
+                    state.app?.isMuted = true
+                }
+                return .merge(
+                    .cancel(id: CancelID.ask),
+                    resolution.highlight == nil
+                        ? .none : watchHighlight(windowID: asked.context.windowID, frame: resolution.windowFrame),
+                    state.plan == nil ? .none : armPlan(),
+                    state.act == nil ? .none : .send(.act(.appeared)),
+                    state.teach == nil ? .none : .send(.teach(.appeared)),
+                    state.app == nil ? .none : .send(.app(.appeared)),
+                    state.memory == nil ? .none : .send(.memory(.appeared))
+                )
 
-            case let .failed(failure):
-                guard state.phase == .thinking else { return .none }
-                state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
-                return .cancel(id: CancelID.ask)
+            case let .failed(request, failure):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
+                if case let .answering(text) = state.phase {
+                    // What was shown stays, marked as incomplete. Nothing else in such a reply is used.
+                    state.phase = .incomplete(text, failure)
+                } else {
+                    state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
+                }
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
 
-            case .consentMissing:
-                guard state.phase == .thinking else { return .none }
+            case let .consentMissing(request):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = readiness()
-                return .cancel(id: CancelID.ask)
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
+
+            case let .instant(request, text, app):
+                return finishInstant(&state, request: request, text: text, app: app)
+
+            case let .notInstant(request):
+                return askInstead(&state, request: request)
 
             case .highlightExpired:
                 state.highlight = nil
                 return .cancel(id: CancelID.highlight)
 
-            case .dismissTapped:
-                state = State()
+            case .disabled:
+                if let run = state.act?.run { act.stop(run) }
+                clear(&state)
                 return stopEverything()
+
+            case .dismissTapped:
+                // The first press stops a run and leaves its report on screen; the next one closes it.
+                if state.act?.isRunning == true { return .send(.act(.stopTapped)) }
+                if state.teach?.isRunning == true { return .send(.teach(.stopTapped)) }
+                clear(&state)
+                return stopEverything()
+
+            case let .voice(action):
+                return reduceVoice(&state, action)
+
+            case let .plan(action):
+                return reducePlan(&state, action)
+
+            case let .interjection(action):
+                return reduceInterjection(&state, action)
+
+            case .act(.declineTapped):
+                state.act = nil
+                return .none
+
+            case let .act(action):
+                return followRun(&state, action)
+
+            case .teach(.declineTapped):
+                state.teach = nil
+                return .none
+
+            case .teach(.startTapped):
+                guard state.teach?.isRunning == true else { return .none }
+                // From here on the lesson points and speaks.
+                state.highlight = nil
+                return .merge(.cancel(id: CancelID.highlight), .cancel(id: CancelID.speech))
+
+            case .teach:
+                return .none
+
+            case .app(.declineTapped):
+                state.app = nil
+                return .none
+
+            case .app:
+                return .none
+
+            case .memory(.declineTapped):
+                state.memory = nil
+                return .none
+
+            case .memory:
+                return .none
+
+            case let .frontRead(request, context):
+                guard request == state.request, state.context != nil, state.phase == .asking else { return .none }
+                state.context = context
+                state.captureScope = context.windowID == nil ? .display : preferences.scope()
+                return .none
             }
         }
+        .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
+        .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
+        .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
+        .ifLet(\.memory, action: \.memory) { ScreenGuideMemoryFeature() }
     }
 
-    private func readiness() -> Phase {
+    func clear(_ state: inout State) {
+        let request = state.request
+        state = State()
+        state.request = request
+    }
+
+    func begin(_ state: inout State, _ context: ScreenGuideContext) {
+        clear(&state)
+        state.context = context
+        state.captureScope = context.windowID == nil ? .display : preferences.scope()
+        state.phase = readiness()
+    }
+
+    /// The next question may refer to the earlier ones. What was offered with the last answer is gone.
+    private func askAgain(_ state: inout State) -> Effect<Action> {
+        state.question = ""
+        // Another app is in front now, so the choice of what to capture is about that one.
+        let readsFront = state.app != nil
+        removeOffers(&state)
+        state.phase = readiness()
+        let cancelled = Effect<Action>.merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
+        guard readsFront else { return cancelled }
+        return .concatenate(cancelled, .run { [screen, request = state.request] send in
+            if let front = await screen.frontContext() { await send(.frontRead(request, front)) }
+        }
+        .cancellable(id: CancelID.ask))
+    }
+
+    private func removeOffers(_ state: inout State) {
+        state.highlight = nil
+        state.plan = nil
+        // Only an offer that was not taken leaves the run before it the last one.
+        if let act = state.act, act.stage != .offered { state.lastRun = ScreenGuideLastRun(act) }
+        state.act = nil
+        state.interjection = nil
+        state.teach = nil
+        state.app = nil
+        state.memory = nil
+        state.kept = nil
+    }
+
+    /// Typed and spoken questions both end here.
+    func submit(_ state: inout State) -> Effect<Action> {
+        let question = state.question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let context = state.context, !question.isEmpty else { return .none }
+        // The model, host or permission may have changed while the panel was open.
+        state.phase = readiness()
+        guard state.phase == .asking else { return .none }
+        removeOffers(&state)
+        state.phase = .thinking
+        state.request += 1
+        state.forgetsReply = false
+        state.isScrolling = false
+        return instantly(&state, question, context) ?? ask(&state, question, context)
+    }
+
+    func ask(_ state: inout State, _ question: String, _ context: ScreenGuideContext) -> Effect<Action> {
+        ask(
+            question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
+            turns: state.turns, lastRun: state.lastRun
+        )
+    }
+
+    func readiness() -> Phase {
         guard let destination = model.destination() else { return .needsModel }
         guard preferences.hasConsent(destination.id) else { return .needsConsent(destination) }
+        // A run may ask another model, whose destination is named and agreed to on its own. Without
+        // Accessibility there are no runs.
+        if preferences.allowsAct(), let choice = preferences.actModel(), let other = model.destinationOf(choice),
+           !preferences.hasConsent(other.id), screen.hasAccessibility() {
+            return .needsConsent(other)
+        }
         return screen.hasScreenRecording() ? .asking : .needsScreenRecording
     }
 
-    private func stopEverything() -> Effect<Action> {
-        .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.highlight))
+    func stopEverything() -> Effect<Action> {
+        .merge([CancelID.ask, .highlight, .voice, .voiceTimer, .plan].map { .cancel(id: $0) } + [stopSpeech()])
     }
 
-    private func ask(_ question: String, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
-        // The timeout is its own effect, so work that ignores cancellation cannot delay it.
+    /// Also the report of a run or a lesson that has ended, which stays on screen and may still be read aloud.
+    func stopSpeech() -> Effect<Action> {
         .merge(
-            .run { [model, preferences, screen] send in
-                do {
-                    let window = await Self.windowFrame(context, screen)
-                    try Task.checkCancellation()
-                    guard preferences.isEnabled() else { return await send(.dismissTapped) }
-                    let capture = try await screen.capture(context, scope)
-                    try Task.checkCancellation()
-                    guard preferences.isEnabled() else { return await send(.dismissTapped) }
-                    // Capturing takes a moment, in which the model, its host or the consent may have changed.
-                    guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
-                        return await send(.consentMissing)
-                    }
-                    let text = try await model.ask(ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuidePrompt.systemInstructions,
-                        prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
-                        jpeg: capture.jpeg, destinationID: destination.id
-                    ))
-                    try Task.checkCancellation()
-                    let reply = try ScreenGuideReplyParser.parse(text)
-                    await send(.resolved(await Self.resolve(
-                        reply, capture: capture, capturedWindow: window, context: context, scope: scope, screen: screen
-                    )))
-                } catch is CancellationError {
-                } catch {
-                    await send(.failed(error as? ScreenGuideFailure ?? .requestFailed))
-                }
-            },
-            .run { [clock] send in
-                try await clock.sleep(for: Self.timeout)
-                await send(.failed(.timedOut))
-            }
+            .cancel(id: CancelID.speech), .cancel(id: ScreenGuideActFeature.CancelID.speech),
+            .cancel(id: ScreenGuideTeachFeature.CancelID.speech), .cancel(id: ScreenGuideAppFeature.CancelID.speech)
         )
-        .cancellable(id: CancelID.ask, cancelInFlight: true)
-    }
-
-    private static func resolve(
-        _ reply: ScreenGuideReply, capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext,
-        scope: ScreenGuideScope, screen: ScreenGuideScreenClient
-    ) async -> Resolution {
-        guard let target = reply.target else { return Resolution(answer: reply.answer) }
-        let elements = await screen.elements(context)
-        // Read last: this is the frame the highlight must agree with.
-        let windowFrame = await windowFrame(context, screen)
-        // A window that is gone or covered has nothing to point at, whichever area was captured.
-        if context.windowID != nil, windowFrame == nil { return Resolution(answer: reply.answer) }
-        // In a picture of the whole display, a moved window cannot be told apart from the rest.
-        if scope == .display, windowFrame != capturedWindow { return Resolution(answer: reply.answer) }
-        guard let current = scope == .window ? windowFrame : capture.frame else { return Resolution(answer: reply.answer) }
-        let highlight = ScreenGuideTargetResolver.highlight(
-            for: target, elements: elements, captured: capture.frame, current: current
-        )
-        return Resolution(answer: reply.answer, highlight: highlight, windowFrame: windowFrame)
-    }
-
-    private static func windowFrame(_ context: ScreenGuideContext, _ screen: ScreenGuideScreenClient) async -> CGRect? {
-        guard let windowID = context.windowID else { return nil }
-        return await screen.windowFrame(windowID)
-    }
-
-    /// Removes the highlight after 20 seconds, or as soon as the window it points into changes.
-    private func watchHighlight(windowID: UInt32?, frame: CGRect?) -> Effect<Action> {
-        .run { [clock, screen] send in
-            for _ in 0..<Self.highlightChecks {
-                try await clock.sleep(for: Self.highlightInterval)
-                if let windowID, await screen.windowFrame(windowID) != frame { break }
-            }
-            await send(.highlightExpired)
-        }
-        .cancellable(id: CancelID.highlight, cancelInFlight: true)
     }
 }
