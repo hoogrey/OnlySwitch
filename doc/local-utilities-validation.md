@@ -1,4 +1,4 @@
-# OnlySwitch Local 3.17.1 validation
+# OnlySwitch Local 3.18.0 validation
 
 The macOS scheme targets macOS 14. Use Xcode 27.3 from the repository root. The focused tests below use the scheme's package graph and a separate build directory. They do not install the app.
 
@@ -7,7 +7,7 @@ Scripts/check-thin-targets.sh
 python3 -m unittest discover -s Scripts -p 'test_*local*.py'
 xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
   -configuration Debug -destination 'platform=macOS,arch=arm64' \
-  -derivedDataPath build/validation-317 -skipMacroValidation \
+  -derivedDataPath build/validation-318 -skipMacroValidation \
   -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES \
   -only-testing:TailscaleTests -only-testing:RadioBrowserTests \
   -only-testing:AppFeatureTests/MacBatteryReaderTests \
@@ -29,6 +29,17 @@ xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
   -only-testing:AppFeatureTests/HostedRadioReconnectTests test
 ```
 
+To run the full 3.18.0 scheme, including the Codex, Skywalk, provider and window management tests, use the same build directory.
+
+```sh
+xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath build/validation-318 -skipMacroValidation \
+  -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test
+```
+
+The Codex tests use synthetic accounts to check quota durations, weekly-only Pro, subscription ordering, extra credits, reset counts and Only Control summaries. The README shows actual 3.18.0 views rendered with sample usage data. About shows build 351 and the public history before release. Microphone behavior, provider authorization and physical devices need separate checks.
+
 ## Regression cases
 
 | Area | Checks |
@@ -48,7 +59,7 @@ The radio test times a request until the first nonempty body callback for a succ
 
 ## Local observations
 
-For 3.17.1, a separately compiled macOS host collected 60 valid live readings using `MacBatteryReader.live`, with a 20-second pause between two groups of 30. Both charts used the same readings. In the updated chart the gap took up 12 points of the 494-point plot. The Chinese, English and German README battery images are actual interface renders using synthetic sample data. The About images show build 350 and the release history recorded before publication.
+For 3.17.1, a separately compiled macOS host collected 60 valid live readings using `MacBatteryReader.live`, with a 20-second pause between two groups of 30. Both charts used the same readings. In the updated chart the gap took up 12 points of the 494-point plot. The Chinese, English and German README battery images are actual interface renders using synthetic sample data. The 3.17.1 About images showed build 350 and the release history recorded before publication.
 
 In 3.17.0, the Chinese, English and German battery and Tailscale screenshots show the compiled views with sample readings. The About screenshots show the new build and the public history as it stood before publication. The battery reader was checked on an Apple silicon Mac while charging. The device sampler was checked with a live peer over DERP, including replies above 1000 ms. The timing tests also cover cancellation, delayed replies and the cleanup of a CLI process that ignores the initial termination signal.
 

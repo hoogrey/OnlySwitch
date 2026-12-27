@@ -125,7 +125,7 @@ struct ScreenGuideTeachOfferTests {
             }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
-            $0.screenGuideVoice.listen = { _ in .never }
+            $0.screenGuideVoice.listen = { _, _ in .never }
         }
         if isLesson {
             await store.send(.teach(.timeIsUp))
@@ -148,10 +148,11 @@ struct ScreenGuideTeachOfferTests {
     @Test func aSlipOfTheTalkKeyNeverBringsBackAnOfferThatIsArmed() async {
         let clock = TestClock()
         let store = makeStore(clock: clock, teach: ScreenGuideTeachFeature.State(goal: "Q")) {
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
-            $0.screenGuideVoice.listen = { _ in .never }
+            $0.screenGuideVoice.listen = { _, _ in .never }
         }
         await store.send(.teach(.appeared))
         await clock.advance(by: .milliseconds(500))

@@ -56,7 +56,7 @@ struct AboutView: View {
                         .foregroundColor(.gray)
                 }
                 HStack {
-                    Text("Copyright @ 2021-2026 ")
+                    Text("Copyright © 2021-2027 ")
                         .font(.system(size: 15))
                     if aboutVM.isLocal {
                         Text("Jacklandrin").font(.system(size: 15))

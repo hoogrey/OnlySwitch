@@ -44,28 +44,6 @@ public struct ScreenGuideFeature {
         }
     }
 
-    public struct Resolution: Equatable, Sendable {
-        var answer: String
-        var highlight: CGRect?
-        var windowFrame: CGRect?
-        var actions: [ScreenGuideAction] = []
-        var offersAct = false
-        /// The app the offered run has to open first.
-        var startApp: String?
-        /// The run takes up the last one.
-        var continues = false
-        var memory: ScreenGuideMemoryFeature.State?
-        var offersTeach = false
-        var app: ScreenGuideAppFeature.State?
-    }
-
-    /// The question an answer belongs to, and what it was asked about.
-    public struct Asked: Equatable, Sendable {
-        var question: String
-        var context: ScreenGuideContext
-        var destinationID: String
-    }
-
     @ObservableState
     public struct State: Equatable {
         /// Non-nil while the panel is shown.
@@ -87,6 +65,8 @@ public struct ScreenGuideFeature {
         public var app: ScreenGuideAppFeature.State?
         /// Something to remember or to forget.
         public var memory: ScreenGuideMemoryFeature.State?
+        /// A task for a coding agent, to be read before it is created.
+        public var delegate: ScreenGuideDelegateFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
         /// What "go on" would mean. Ends with the conversation.
@@ -103,11 +83,19 @@ public struct ScreenGuideFeature {
         var forgetsReply = false
         /// A scroll command is under way, which the lock screen stops instead of letting it finish.
         public var isScrolling = false
+        /// The microphone that stays open, while the user wants it.
+        public internal(set) var open: ScreenGuideOpenListening?
+        /// Why it did not start or has ended.
+        public internal(set) var openNotice: ScreenGuideOpenNotice?
+        /// Its effects are running. Survives `clear`, so that they are always ended.
+        var isOpenLive = false
+        /// Where the current question may go, set when the open microphone heard it.
+        var askedTarget: ScreenGuideSessionTarget?
 
         public init() {}
 
         /// Something is being changed or taught. Nothing else may start.
-        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true }
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true || delegate?.stage == .creating }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -136,12 +124,14 @@ public struct ScreenGuideFeature {
         /// What is in front since an app was opened or quit.
         case frontRead(Int, ScreenGuideContext)
         case voice(VoiceAction)
+        case open(OpenAction)
         case plan(PlanAction)
         case interjection(InterjectionAction)
         case act(ScreenGuideActFeature.Action)
         case teach(ScreenGuideTeachFeature.Action)
         case app(ScreenGuideAppFeature.Action)
         case memory(ScreenGuideMemoryFeature.Action)
+        case delegate(ScreenGuideDelegateFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -156,6 +146,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
     @Dependency(\.screenGuideMemory) var memory
+    @Dependency(\.screenGuideDelegate) var delegate
     @Dependency(\.uuid) var uuid
 
     public init() {}
@@ -205,6 +196,7 @@ public struct ScreenGuideFeature {
                 state.turns = []
                 let effect = askAgain(&state)
                 state.lastRun = nil
+                state.delegate = nil
                 return effect
 
             case .submitTapped:
@@ -247,6 +239,8 @@ public struct ScreenGuideFeature {
                         && !ScreenGuideActPolicy.isDenied(bundleID: asked.context.bundleID, own: nil)
                     state.act?.startApp = resolution.startApp
                     state.act?.askedID = asked.destinationID
+                    let quitsByHand = state.asksByHand
+                    state.act?.quitsByHand = quitsByHand
                     if let last { state.act?.takeUp(last) }
                     // Nothing may move for whoever unlocks the Mac.
                     let forgets = state.forgetsReply
@@ -256,8 +250,11 @@ public struct ScreenGuideFeature {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
                 state.app = resolution.app
+                let needsHand = state.asksByHand
+                state.app?.needsHand = needsHand
                 // Whoever unlocks the Mac is neither asked nor shown the list.
                 state.memory = state.forgetsReply ? nil : resolution.memory
+                if !state.forgetsReply, let draft = resolution.delegate { state.delegate = .init(draft, messages: [asked.question]) }
                 // Whoever unlocks the Mac may not be the one who asked.
                 if state.forgetsReply, state.app != nil {
                     state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))
@@ -271,7 +268,8 @@ public struct ScreenGuideFeature {
                     state.act == nil ? .none : .send(.act(.appeared)),
                     state.teach == nil ? .none : .send(.teach(.appeared)),
                     state.app == nil ? .none : .send(.app(.appeared)),
-                    state.memory == nil ? .none : .send(.memory(.appeared))
+                    state.memory == nil ? .none : .send(.memory(.appeared)),
+                    state.delegate == nil ? .none : .send(.delegate(.appeared))
                 )
 
             case let .failed(request, failure):
@@ -282,11 +280,15 @@ public struct ScreenGuideFeature {
                 } else {
                     state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
                 }
+                // Each next sentence would fail too.
+                if state.asksByHand, [.visionUnsupported, .missingCredentials, .noModel].contains(failure) { state.open = nil }
                 return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
 
             case let .consentMissing(request):
                 guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = readiness()
+                // Dropped for good. Left in the field, it would also keep the microphone of the next session closed.
+                if state.asksByHand { state.question = "" }
                 return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
 
             case let .instant(request, text, app):
@@ -312,7 +314,16 @@ public struct ScreenGuideFeature {
                 return stopEverything()
 
             case let .voice(action):
-                return reduceVoice(&state, action)
+                if case .pressed = action { state.openNotice = nil }
+                // Before the reducer, which forgets the press.
+                let isTap = isTap(state, action)
+                let effect = reduceVoice(&state, action)
+                if isTap { toggleOpen(&state) }
+                if action == .interrupted { state.open = nil }
+                return effect
+
+            case let .open(action):
+                return reduceOpen(&state, action)
 
             case let .plan(action):
                 return reducePlan(&state, action)
@@ -354,6 +365,13 @@ public struct ScreenGuideFeature {
             case .memory:
                 return .none
 
+            case .delegate(.declineTapped):
+                state.delegate = nil
+                return .none
+
+            case .delegate:
+                return .none
+
             case let .frontRead(request, context):
                 guard request == state.request, state.context != nil, state.phase == .asking else { return .none }
                 state.context = context
@@ -365,12 +383,19 @@ public struct ScreenGuideFeature {
         .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
         .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
         .ifLet(\.memory, action: \.memory) { ScreenGuideMemoryFeature() }
+        .ifLet(\.delegate, action: \.delegate) { ScreenGuideDelegateFeature() }
+        Reduce { state, action in
+            return followOpen(&state)
+        }
     }
 
     func clear(_ state: inout State) {
         let request = state.request
+        // Kept, so that the follower can see that the recording has ended.
+        let isOpenLive = state.isOpenLive
         state = State()
         state.request = request
+        state.isOpenLive = isOpenLive
     }
 
     func begin(_ state: inout State, _ context: ScreenGuideContext) {
@@ -405,11 +430,13 @@ public struct ScreenGuideFeature {
         state.teach = nil
         state.app = nil
         state.memory = nil
+        if state.delegate?.isUnclear != true { state.delegate = nil }
         state.kept = nil
     }
 
-    /// Typed and spoken questions both end here.
-    func submit(_ state: inout State) -> Effect<Action> {
+    /// Typed and spoken questions both end here. The open microphone's also carry where they may go.
+    func submit(_ state: inout State, askedTarget: ScreenGuideSessionTarget? = nil) -> Effect<Action> {
+        state.openNotice = nil
         let question = state.question.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let context = state.context, !question.isEmpty else { return .none }
         // The model, host or permission may have changed while the panel was open.
@@ -420,13 +447,14 @@ public struct ScreenGuideFeature {
         state.request += 1
         state.forgetsReply = false
         state.isScrolling = false
+        state.askedTarget = askedTarget
         return instantly(&state, question, context) ?? ask(&state, question, context)
     }
 
     func ask(_ state: inout State, _ question: String, _ context: ScreenGuideContext) -> Effect<Action> {
         ask(
             question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
-            turns: state.turns, lastRun: state.lastRun
+            turns: state.turns, lastRun: state.lastRun, target: state.askedTarget
         )
     }
 

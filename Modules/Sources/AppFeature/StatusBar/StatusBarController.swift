@@ -327,14 +327,14 @@ class StatusBarController {
         guard !hasOtherPopover else { return }
         let isShowing = currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
         guard !isShowing else { return }
-        showPopover(nil)
+        showPopover(nil, takesKeyboard: false)
     }
 
-    func showPopover(_ sender: AnyObject?) {
+    func showPopover(_ sender: AnyObject?, takesKeyboard: Bool = true) {
         // Ensure we're on the main thread for UI operations
         guard Thread.isMainThread else {
             DispatchQueue.main.async { [weak self] in
-                self?.showPopover(sender)
+                self?.showPopover(sender, takesKeyboard: takesKeyboard)
             }
             return
         }
@@ -347,7 +347,7 @@ class StatusBarController {
         if currentAppearance == .onlyControl {
             Self.showControlWindow(
                 wasShowing: onlyControlWindow.isShowing,
-                show: { onlyControlWindow.show() },
+                show: { onlyControlWindow.show(takesKeyboard: takesKeyboard) },
                 didShow: {
                     NotificationCenter.default.post(name: .showPopover, object: nil)
                     eventMonitor?.start()

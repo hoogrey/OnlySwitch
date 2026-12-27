@@ -8,6 +8,18 @@ OnlySwitch Local ist ein macOS-Menüleistenprogramm auf Grundlage von [OnlySwitc
 
 ## Local im Überblick
 
+### Neu in 3.18.0
+
+- **Codex-Nutzung** und die Karten in Only Control zeigen bei Pro zuerst das Wochenlimit, bei Plus und Standard Business das Fünfstundenlimit und bei verbrauchsabhängiger Abrechnung das Guthaben. Es erscheinen nur gemeldete Limits. Bei Abos stehen Guthaben und Limit-Zurücksetzungen unter „Zusätzliche Nutzung“, auch wenn der gemeldete Wert null ist.
+- **Modellanbieter** erlaubt die direkte Auswahl des gemeinsamen Modells für Only Agent, Skywalk und Evolution. API-Schlüssel werden beim Bearbeiten im Schlüsselbund gespeichert. Die Prüfung unterscheidet abgelehnte Schlüssel, erschöpfte Kontingente und Verbindungsfehler. Prüfe bei OpenAI-kompatiblen Diensten, ob Adresse und Schlüssel zum selben Dienst gehören.
+- **Fortlaufendes Gespräch** ist in Skywalk standardmäßig aus. Wähle Codex oder Ollama und aktiviere die Funktion in den Einstellungen. Tippe den Sprechkurzbefehl zum Starten und erneut zum Beenden an. Bei geringem Echo, etwa mit Kopfhörern, kannst du die Sprachausgabe unterbrechen. Auch Personen in der Nähe können zu hören sein. Bestätige Schritte per Klick oder halte beim Sprechen den Kurzbefehl gedrückt.
+- **Skywalk** kann Codeeditoren und Programmierassistenten bedienen und Webseiten scrollen. Bei installiertem [Orca](https://github.com/stablyai/orca) lässt sich „Aufgaben an Orca geben“ separat einschalten. Prüfe die zitierten Bildschirminhalte im Entwurf. Erst ein Klick auf „Erstellen“ sendet die Aufgabe an den Anbieter des gewählten Programmierassistenten.
+- **Fenster** lassen sich mit Only Control auch über anderen Apps im Vollbild bedienen. Beim automatischen Öffnen nach einem Bildschirmfoto behält die aktive App den Tastaturfokus. „Fenster ausblenden“ stellt die vorherige Reihenfolge der Apps wieder her.
+
+![Codex-Nutzung: Beispiel für Pro-Wochenlimit und zusätzliche Nutzung](doc/images/local/de/codex-usage.png)
+
+*Beispieldaten: Pro-Wochenlimit und zusätzliche Nutzung mit dem Wert null.*
+
 ### Anpassbare Steuerung
 
 Auf der Steuerungsseite lassen sich Schalter, Kurzbefehle, Lautstärke, Helligkeit, Medien und Systemstatus kombinieren. Local ergänzt den ursprünglichen Editor um Verbesserungen bei unterschiedlich großen Kacheln, CPU/GPU und mehreren Laufwerken sowie beim Aufrufen des Fensters über Spaces hinweg und bei Klicks auf das Menüleistensymbol.
@@ -131,7 +143,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.17.1 (Build 350)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.18.0 (Build 351)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -147,7 +159,7 @@ Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-
 
 ![Über-Seite von OnlySwitch Local](doc/images/local/de/about.png)
 
-*Die Über-Seite in Local 3.17.1 (Build 350) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
+*Die Über-Seite in Local 3.18.0 (Build 351) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
 
 ## Daten und Migration
 

@@ -13,11 +13,11 @@ actor ScreenGuideVoiceSession {
 
     func finish() { release?.yield() }
 
-    nonisolated func listen(_ locale: ScreenGuideSpeechLocale) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> {
+    nonisolated func listen(_ locale: ScreenGuideSpeechLocale, _ source: ScreenGuideVoiceSource) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    try await self.record(locale) { continuation.yield($0) }
+                    try await self.record(locale, source: source) { continuation.yield($0) }
                     continuation.finish()
                 } catch {
                     if !(error is CancellationError) {
@@ -31,7 +31,7 @@ actor ScreenGuideVoiceSession {
     }
 
     private func record(
-        _ locale: ScreenGuideSpeechLocale, emit: @escaping @Sendable (ScreenGuideVoiceEvent) -> Void
+        _ locale: ScreenGuideSpeechLocale, source: ScreenGuideVoiceSource, emit: @escaping @Sendable (ScreenGuideVoiceEvent) -> Void
     ) async throws {
         let transcriber = ScreenGuideSpeechModels.Module(locale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber.module])
@@ -48,12 +48,24 @@ actor ScreenGuideVoiceSession {
         try Task.checkCancellation()
         release = keyUp
         let first = OSAllocatedUnfairLock(initialState: true)
-        let microphone: ScreenGuideMicrophone
+        let onBuffer: @Sendable (AVAudioPCMBuffer) -> Void = { buffer in
+            if first.withLock({ isFirst in defer { isFirst = false }; return isFirst }) { emit(.started) }
+            input.yield(AnalyzerInput(buffer: buffer))
+        }
+        let emit = source == .open ? Self.withoutEcho(emit) : emit
+        let microphone: any ScreenGuideAudioSource
         do {
-            microphone = try ScreenGuideMicrophone(format: format) { buffer in
-                if first.withLock({ isFirst in defer { isFirst = false }; return isFirst }) { emit(.started) }
-                input.yield(AnalyzerInput(buffer: buffer))
-            } onFailure: { released.finish(throwing: $0) }
+            switch source {
+            case .mac:
+                microphone = try ScreenGuideMicrophone(format: format, onBuffer: onBuffer) { released.finish(throwing: $0) }
+            case .open:
+                let onFailure: @Sendable (ScreenGuideVoiceFailure) -> Void = { released.finish(throwing: $0) }
+                let hub = ScreenGuideDuplexHub.shared
+                let shared = hub.status.withLock(\.isRunning)
+                    ? try await hub.microphone(format, onBuffer: onBuffer, onFailure: onFailure) : nil
+                microphone = try shared ?? ScreenGuideMicrophone(format: format, onBuffer: onBuffer, onFailure: onFailure)
+
+            }
         } catch {
             await analyzer.cancelAndFinishNow()
             throw error
@@ -67,20 +79,42 @@ actor ScreenGuideVoiceSession {
             microphone.start()
             for try await _ in releases {}
             try Task.checkCancellation()
+            let released = ContinuousClock.now
             try await Task.sleep(for: Self.tail)
             await microphone.stop()
             input.finish()
             try await analyzer.finalizeAndFinishThroughEndOfInput()
             let text = try await reader.value
             relay.cancel()
+            Logger.screenGuide.notice("Recording: text after \((ContinuousClock.now - released).wholeMilliseconds, privacy: .public) ms")
             emit(.finished(text))
         } catch {
-            await microphone.stop()
+            await microphone.discard()
             input.finish()
             relay.cancel()
             reader.cancel()
             await analyzer.cancelAndFinishNow()
             throw error
+        }
+    }
+
+    /// Skywalk must not answer itself, should its voice be heard in spite of everything.
+    private static func withoutEcho(_ emit: @escaping @Sendable (ScreenGuideVoiceEvent) -> Void) -> @Sendable (ScreenGuideVoiceEvent) -> Void {
+        let filter = OSAllocatedUnfairLock(initialState: ScreenGuideEchoFilter())
+        let isEcho: @Sendable (String) -> Bool = { text in
+            let words = ScreenGuideSpokenWords.shared, isSpeaking = words.isSpeaking
+            // Where the microphone paused meanwhile, it cannot have heard it.
+            let spoken = ScreenGuideDuplexHub.shared.status.withLock(\.isClean) ? words.recent : nil
+            guard filter.withLock({ $0.isEcho(text, spoken: spoken, isSpeaking: isSpeaking) }) else { return false }
+            if isSpeaking, ScreenGuideEchoFilter.isTelling(text) { Task { await ScreenGuideDuplexHub.shared.distrust() } }
+            return true
+        }
+        return { event in
+            switch event {
+            case .started: emit(event)
+            case let .partial(text): if !isEcho(text) { emit(event) }
+            case let .finished(text): emit(isEcho(text) ? .finished("") : event)
+            }
         }
     }
 }

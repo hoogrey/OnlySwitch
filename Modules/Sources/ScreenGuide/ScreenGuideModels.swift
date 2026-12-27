@@ -63,6 +63,8 @@ public struct ScreenGuideReply: Equatable, Sendable {
     public var continues = false
     /// The model understood the question as one about what is remembered.
     public var memory: ScreenGuideMemoryRequest?
+    /// The model understood the question as a request to give the matter to a coding agent.
+    public var delegate: ScreenGuideDelegateDraft?
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {
@@ -105,14 +107,16 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var effort: ScreenGuideEffort?
     /// Also covers hidden reasoning on some models. A provider may allow less.
     public var maximumOutputTokens: Int
-    public let destinationID: String?
+    /// Where the request may go. When set and its model sends elsewhere now, nothing is sent.
+    public var destinationID: String?
 
     public init(
         systemInstructions: String, prompt: String, jpeg: Data?, reference: Data? = nil, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
         maximumOutputTokens: Int = 4096, destinationID: String? = nil
     ) {
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg; self.reference = reference
-        self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens; self.destinationID = destinationID
+        self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens
+        self.destinationID = destinationID
     }
 }
 

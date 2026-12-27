@@ -31,6 +31,8 @@ public extension UserDefaults {
         /// Opening and quitting apps by name.
         public static let screenGuideAppControl = "screenGuideAppControlKey"
         public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
+        /// The microphone that stays open; not exported, because turning it on shows an explanation first.
+        public static let screenGuideOpenListening = "screenGuideOpenListeningKey"
         /// Operating apps; deliberately not exported, because turning it on shows an explanation first.
         public static let screenGuideAct = "screenGuideActKey"
         /// Ordinary steps without a confirmation; not exported for the same reason.
@@ -38,6 +40,8 @@ public extension UserDefaults {
         /// Which model operates apps. Backed up like the selected model; consent is not, so it is asked for again.
         public static let screenGuideActModel = "screenGuideActModelKey"
         public static let screenGuideMemory = "screenGuideMemoryKey"
+        /// Handing tasks to a coding agent; not exported, because turning it on shows an explanation first.
+        public static let screenGuideDelegate = "screenGuideDelegateKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution

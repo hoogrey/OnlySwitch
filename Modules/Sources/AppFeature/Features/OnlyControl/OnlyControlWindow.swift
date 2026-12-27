@@ -10,11 +10,16 @@ import OSLog
 import SwiftUI
 
 @MainActor
-final class OnlyControlWindow: NSWindow, NSWindowDelegate {
+final class OnlyControlWindow: NSPanel, NSWindowDelegate {
     private(set) static var existing: OnlyControlWindow?
     static var shared: OnlyControlWindow {
         if let existing { return existing }
-        let window = OnlyControlWindow()
+        let window = OnlyControlWindow(store: .init(initialState: .init()) {
+            OnlyControlReducer()
+        } withDependencies: {
+            $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
+            $0.nowPlaying = .appLive
+        })
         existing = window
         return window
     }
@@ -27,12 +32,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     var outsideClickExclusionWindowNumbers = Set<Int>()
     var statusBarWindowNumber: Int?
 
-    private let onlyControlStore: StoreOf<OnlyControlReducer> = .init(initialState: .init()) {
-        OnlyControlReducer()
-    } withDependencies: {
-        $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
-        $0.nowPlaying = .appLive
-    }
+    private let onlyControlStore: StoreOf<OnlyControlReducer>
     var preventsOutsideClickDismissal: Bool {
         // Editing the layout must not be lost to a stray click while dragging modules from the gallery.
         NSApp.modalWindow != nil || attachedSheet != nil || onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
@@ -52,10 +52,11 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         true
     }
 
-    private init() {
+    init(store: StoreOf<OnlyControlReducer>) {
+        onlyControlStore = store
         super.init(
             contentRect: .zero,
-            styleMask: [.borderless, .fullSizeContentView],
+            styleMask: [.borderless, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
@@ -71,6 +72,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
 
         isMovable = true
         collectionBehavior = [.participatesInCycle, .moveToActiveSpace, .canJoinAllApplications, .fullScreenAuxiliary]
+        hidesOnDeactivate = false
         level = .normal
         ignoresMouseEvents = false
         hasShadow = true
@@ -82,21 +84,19 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(applicationDidBecomeActive),
                                                name: NSApplication.didBecomeActiveNotification, object: NSApp)
 
-        makeKeyAndOrderFront(nil)
         center()
-        setIsVisible(false)
     }
 
-    func show(monitorsOutsideClicks: Bool = false) {
+    func show(monitorsOutsideClicks: Bool = false, takesKeyboard: Bool = true) {
         hideTask?.cancel()
         hideTask = nil
         if isShowing {
-            reveal()
+            reveal(takesKeyboard: takesKeyboard)
             return
         }
         restoreFrame()
         setShowing(true)
-        reveal()
+        reveal(takesKeyboard: takesKeyboard)
         if monitorsOutsideClicks {
             startOutsideClickMonitoring()
         } else {
@@ -177,11 +177,18 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         }
     }
 
-    private func reveal() {
-        // Activation is asynchronous. Reapply ordering when it completes, unless a hide or modal supersedes it.
-        activationOrdering.begin(isActive: NSApp.isActive)
-        Self.reveal(activate: { NSApp.activate() }, makeKeyAndOrderFront: { self.makeKeyAndOrderFront(nil) },
-                    orderFrontRegardless: { self.orderFrontRegardless() })
+    private func reveal(takesKeyboard: Bool) {
+        let inFullScreen = NSApp.currentSystemPresentationOptions.contains(.fullScreen)
+        activationOrdering.cancel()
+        Self.reveal(
+            takesKeyboard: takesKeyboard, inFullScreen: inFullScreen,
+            activate: {
+                self.activationOrdering.begin(isActive: NSApp.isActive)
+                NSApp.activate()
+            },
+            makeKeyAndOrderFront: { self.makeKeyAndOrderFront(nil) },
+            orderFrontRegardless: { self.orderFrontRegardless() }
+        )
         Logger.statusBar.info("OnlyControl reveal requested orderFrontRegardless")
     }
 
@@ -192,9 +199,15 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         orderFrontRegardless()
     }
 
-    static func reveal(activate: () -> Void, makeKeyAndOrderFront: () -> Void, orderFrontRegardless: () -> Void) {
-        activate()
-        makeKeyAndOrderFront()
+    static func reveal(
+        takesKeyboard: Bool = true, inFullScreen: Bool = false,
+        activate: () -> Void, makeKeyAndOrderFront: () -> Void, orderFrontRegardless: () -> Void
+    ) {
+        if takesKeyboard {
+            // Activating the app can switch away from another app's full-screen Space.
+            if !inFullScreen { activate() }
+            makeKeyAndOrderFront()
+        }
         orderFrontRegardless()
     }
 

@@ -3,10 +3,20 @@ import Foundation
 public struct CodexUsageAccount: Equatable, Sendable {
     public let email: String?
     public let plan: String?
+    let planID: String?
+
+    var usesUsageBilling: Bool {
+        CodexUsageMapping.planKind(planID) == .usage
+    }
 
     public init(email: String?, plan: String?) {
+        self.init(email: email, plan: plan, planID: plan)
+    }
+
+    init(email: String?, plan: String?, planID: String?) {
         self.email = email
         self.plan = plan
+        self.planID = plan == nil ? nil : planID
     }
 }
 

@@ -15,10 +15,15 @@ import Ollama
 final class OllamaLive: Sendable {
     private let client = LockIsolated<(host: URL, client: Client)?>(nil)
     
+    /// People leave out the scheme, or paste the address of the API below the host.
+    static func url(_ host: String) -> URL? {
+        ModelHost.ollamaURL(host)
+    }
+
     @MainActor
-    private func getOrCreateClient(pinnedHost: String? = nil) -> Client {
+    private func getOrCreateClient(pinnedHost: String? = nil) throws -> Client {
         @Shared(.ollamaUrl) var ollamaUrl: String
-        let url = URL(string: pinnedHost ?? ollamaUrl) ?? URL(string: "http://localhost:11434")!
+        guard let url = Self.url(pinnedHost ?? ollamaUrl) else { throw ModelRequestFailure.other }
         // An imported settings backup changes the host without `setHost`.
         if let existing = client.value, existing.host == url {
             return existing.client
@@ -32,15 +37,17 @@ final class OllamaLive: Sendable {
     func setHost(host: String) {
         @Shared(.ollamaUrl) var ollamaUrl: String
         $ollamaUrl.withLock { $0 = host }
-        Task { @MainActor in
-            let url = URL(string: host) ?? URL(string: "http://localhost:11434")!
-            let newClient = Client(host: url)
-            client.setValue((url, newClient))
-        }
     }
     
     func models() async throws -> [ProviderModel] {
-        let client = await MainActor.run { getOrCreateClient() }
+        @Shared(.ollamaUrl) var ollamaUrl: String
+        // The list comes at once or not at all, unlike a reply.
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 10
+        let session = URLSession(configuration: configuration)
+        defer { session.finishTasksAndInvalidate() }
+        guard let url = Self.url(ollamaUrl) else { throw ModelRequestFailure.other }
+        let client = await Client(session: session, host: url)
         // Use the Ollama Swift client to list models and map to ProviderModel
         let names = try await client.listModels().models.map(\.name)
         return names.map { ProviderModel(model: $0, id: $0) }
@@ -65,7 +72,7 @@ final class OllamaLive: Sendable {
     }
     
     func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, images: [ModelGenerationImage] = [], purpose: ModelGenerationPurpose = .chat, pinnedHost: String? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
-        let client = await MainActor.run { getOrCreateClient(pinnedHost: pinnedHost) }
+        let client = try await MainActor.run { try getOrCreateClient(pinnedHost: pinnedHost) }
         let modelID = Model.ID(rawValue: model) ?? "gpt-oss"
         if !images.isEmpty, let info = try? await client.showModel(modelID), !info.capabilities.contains(.vision) {
             throw ModelRequestFailure.imageUnsupported

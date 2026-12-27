@@ -1,7 +1,8 @@
 import Foundation
+import CoreFoundation
 
 actor CodexAppServerClient {
-    func fetch() async throws -> CodexUsageSnapshot {
+    func fetch() async throws -> CodexUsageResult {
         guard let executableURL = executableURL() else { throw CodexUsageError.unsupported }
 
         let process = Process()
@@ -60,39 +61,56 @@ actor CodexAppServerClient {
         try input.fileHandleForWriting.write(contentsOf: data)
     }
 
-    private static func snapshot(account: [String: Any], rateLimits: [String: Any]) -> CodexUsageSnapshot {
+    static func snapshot(account: [String: Any], rateLimits: [String: Any]) -> CodexUsageResult {
         let accountResult = account["result"] as? [String: Any] ?? [:]
         let limitsResult = rateLimits["result"] as? [String: Any] ?? [:]
+        // Only the default rateLimits bucket belongs to this snapshot. Do not recursively
+        // combine windows from unrelated per-model or per-limit buckets.
+        let buckets = (limitsResult["rateLimitsByLimitId"] ?? limitsResult["rate_limits_by_limit_id"]) as? [String: Any]
+        let limits = limitsResult["rateLimits"] as? [String: Any]
+            ?? limitsResult["rate_limits"] as? [String: Any]
+            ?? buckets?["codex"] as? [String: Any]
+            ?? limitsResult
         let email = firstString(named: "email", in: accountResult)
-        let plan = firstString(named: "planType", in: limitsResult)
-            ?? firstString(named: "plan_type", in: limitsResult)
+        let plan = (limits["planType"] as? String) ?? (limits["plan_type"] as? String)
+            ?? firstString(named: "planType", in: accountResult)
+            ?? firstString(named: "plan_type", in: accountResult)
             ?? firstString(named: "plan", in: accountResult)
-        let primary = window(named: "primary", in: limitsResult) ?? window(named: "primary_window", in: limitsResult)
-        let secondary = window(named: "secondary", in: limitsResult) ?? window(named: "secondary_window", in: limitsResult)
+        let primary = window(limits["primary"] ?? limits["primary_window"])
+        let secondary = window(limits["secondary"] ?? limits["secondary_window"])
+        let quotas = CodexUsageMapping.classify(primary: primary, secondary: secondary)
 
-        return CodexUsageSnapshot(
-            account: .init(email: email, plan: plan?.capitalized),
-            session: primary,
-            weekly: secondary,
-            resetCredits: .unavailable,
-            creditBalance: creditBalance(in: limitsResult),
+        return CodexUsageResult(snapshot: CodexUsageSnapshot(
+            account: .init(email: email, plan: CodexUsageMapping.planName(plan), planID: plan),
+            session: CodexUsageMapping.session(quotas.session, plan: plan, evidence: quotas.evidence),
+            weekly: quotas.weekly,
+            resetCredits: resetCredits(in: limits),
+            creditBalance: creditBalance(in: limits),
             source: .cli,
             fetchedAt: .now
-        )
+        ), evidence: quotas.evidence)
     }
 
-    private static func window(named name: String, in object: [String: Any]) -> CodexQuotaWindow? {
-        guard let values = dictionary(named: name, in: object) else { return nil }
-        let used = number(named: "usedPercent", in: values)
-            ?? number(named: "used_percent", in: values)
-            ?? 100
-        let resetSeconds = number(named: "resetsAt", in: values)
-            ?? number(named: "reset_at", in: values)
-            ?? number(named: "resets_at", in: values)
-        return CodexQuotaWindow(
-            remainingPercent: CodexQuotaWindow.remainingPercent(fromUsedPercent: used),
-            resetAt: resetSeconds.map(Date.init(timeIntervalSince1970:))
-        )
+    private static func window(_ value: Any?) -> CodexUsageMapping.Window? {
+        guard let values = value as? [String: Any],
+              let used = directNumber(values["usedPercent"] ?? values["used_percent"]), used.isFinite else { return nil }
+        let reset = directNumber(values["resetsAt"] ?? values["reset_at"] ?? values["resets_at"])
+        let rawDuration = values["windowDurationMins"] ?? values["window_duration_mins"]
+        let duration = rawDuration is NSNull ? nil : rawDuration.map { (directNumber($0) ?? -1) * 60 }
+        return .init(quota: CodexQuotaWindow(
+            remainingPercent: CodexQuotaWindow.remainingPercent(fromUsedPercent: min(max(used, 0), 100)),
+            resetAt: reset.flatMap { $0.isFinite ? Date(timeIntervalSince1970: $0) : nil }
+        ), durationSeconds: duration)
+    }
+
+    private static func directNumber(_ value: Any?) -> Double? {
+        guard let value else { return nil }
+        if let number = value as? NSNumber {
+            guard CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+            return number.doubleValue
+        }
+        if let string = value as? String { return Double(string) }
+        return nil
     }
 
     private static func firstString(named name: String, in object: [String: Any]) -> String? {
@@ -103,40 +121,20 @@ actor CodexAppServerClient {
         return nil
     }
 
-    private static func number(named name: String, in object: [String: Any]) -> Double? {
-        if let value = object[name] as? Double { return value }
-        if let value = object[name] as? Int { return Double(value) }
-        if let value = object[name] as? String { return Double(value) }
-        for value in object.values {
-            if let nested = value as? [String: Any], let found = number(named: name, in: nested) { return found }
-        }
-        return nil
-    }
-
-    private static func bool(named name: String, in object: [String: Any]) -> Bool? {
-        if let value = object[name] as? Bool { return value }
-        for value in object.values {
-            if let nested = value as? [String: Any], let found = bool(named: name, in: nested) { return found }
-        }
-        return nil
-    }
-
-    private static func dictionary(named name: String, in object: [String: Any]) -> [String: Any]? {
-        if let value = object[name] as? [String: Any] { return value }
-        for value in object.values {
-            if let nested = value as? [String: Any], let found = dictionary(named: name, in: nested) { return found }
-        }
-        return nil
+    private static func resetCredits(in object: [String: Any]) -> CodexResetCredits {
+        guard let values = (object["rateLimitResetCredits"] ?? object["rate_limit_reset_credits"]) as? [String: Any] else { return .unavailable }
+        if values["unlimited"] as? Bool == true { return .unlimited }
+        guard let count = directNumber(values["available"]), count.isFinite,
+              count >= 0, count < Double(Int.max), count.rounded() == count else { return .unavailable }
+        return .available(count: Int(count), expiresAt: nil)
     }
 
     private static func creditBalance(in object: [String: Any]) -> CodexCreditBalance {
-        if bool(named: "unlimited", in: object) == true { return .unlimited }
-        let values = dictionary(named: "credits", in: object) ?? object
-        let remaining = number(named: "balance", in: values) ?? number(named: "remaining_balance", in: values)
-        let limit = number(named: "monthlyLimit", in: values)
-            ?? number(named: "monthly_limit", in: values)
-            ?? number(named: "credit_limit", in: values)
-        guard let remaining else { return .unavailable }
-        return .available(remaining: remaining, limit: limit, unit: "credits")
+        let values = object["credits"] as? [String: Any] ?? object
+        if values["unlimited"] as? Bool == true { return .unlimited }
+        guard let remaining = directNumber(values["balance"] ?? values["remaining_balance"]),
+              remaining.isFinite, remaining >= 0 else { return .unavailable }
+        let limit = directNumber(values["monthlyLimit"] ?? values["monthly_limit"] ?? values["credit_limit"])
+        return .available(remaining: remaining, limit: limit.flatMap { $0.isFinite && $0 >= 0 ? $0 : nil }, unit: values["currency"] as? String ?? "credits")
     }
 }

@@ -40,6 +40,16 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Talk Footer") }
 
             Section {
+                Toggle(text("Screen Guide Open Listening"), isOn: Binding(
+                    get: { store.allowsOpenListening }, set: { store.send(.openListeningToggled($0)) }
+                ))
+                .alert(text("Screen Guide Open Listening Explain Title"), isPresented: $store.isExplainingOpenListening) {
+                    Button(text("Cancel"), role: .cancel) {}
+                    Button(text("Screen Guide Act Turn On")) { store.send(.openListeningConfirmed) }
+                } message: { Text(text("Screen Guide Open Listening Explain Message")) }
+            } footer: { footer("Screen Guide Open Listening Footer") }
+
+            Section {
                 Toggle(text("Screen Guide Speak Replies"), isOn: $store.speaksReplies)
             } footer: { footer("Screen Guide Speak Replies Footer") }
 
@@ -86,6 +96,18 @@ struct ScreenGuideSettingsView: View {
                     if let destination = actDestination { Text(verbatim: destination.displayName) }
                 }
             } footer: { footer("Screen Guide Act Model Footer") }
+
+            if store.hasOrca {
+                Section {
+                    Toggle(text("Screen Guide Delegate"), isOn: Binding(
+                        get: { store.allowsDelegate }, set: { store.send(.delegateToggled($0)) }
+                    ))
+                    .alert(text("Screen Guide Delegate Explain Title"), isPresented: $store.isExplainingDelegate) {
+                        Button(text("Cancel"), role: .cancel) {}
+                        Button(text("Screen Guide Act Turn On")) { store.send(.delegateConfirmed) }
+                    } message: { Text(text("Screen Guide Delegate Explain Message")) }
+                } footer: { footer("Screen Guide Delegate Footer") }
+            }
 
             Section {
                 LabeledContent {

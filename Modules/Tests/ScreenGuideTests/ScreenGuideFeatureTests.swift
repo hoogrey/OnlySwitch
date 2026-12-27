@@ -27,6 +27,7 @@ struct ScreenGuideFeatureTests {
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
@@ -231,6 +232,7 @@ struct ScreenGuideFeatureTests {
             $0.screenGuidePreferences.isEnabled = { false }
             $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }

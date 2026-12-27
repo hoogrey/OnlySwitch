@@ -8,6 +8,18 @@ OnlySwitch Local is a macOS menu-bar utility based on [OnlySwitch](https://githu
 
 ## Local highlights
 
+### New in 3.18.0
+
+- **Codex Usage** and the Only Control cards prioritize the weekly limit for Pro, the five-hour limit for Plus and standard Business, and the credit balance for usage-based billing. Only reported limits appear. On subscription plans, the page groups the credit balance and limit resets under “Extra usage”, including reported zeros.
+- **Model Providers** lets you select the model shared by Only Agent, Skywalk and Evolution. API keys save to Keychain as you edit them. Check distinguishes rejected keys, exhausted quotas and connection failures. For an OpenAI-compatible service, verify that the address and key belong to the same service.
+- **Skywalk Continuous Conversation** is off by default. Choose Codex or Ollama, enable it in settings and tap the talk shortcut to start listening. Tap again to stop. With low echo, such as when using headphones, you can interrupt spoken replies. Anyone nearby may be heard. Confirm a step by clicking or holding the shortcut while speaking.
+- **Skywalk app control** supports code editors, coding assistants and web page scrolling. If [Orca](https://github.com/stablyai/orca) is installed, you can also enable Give Tasks to Orca. Review any screen content quoted in the draft. Only clicking Create sends the task to the selected coding agent’s provider.
+- **Windows** can show Only Control over a full-screen app. Automatic presentation after a screenshot leaves keyboard focus in the current app. Hide Windows restores apps in their previous order.
+
+![Codex Usage: sample Pro weekly allowance and extra usage](doc/images/local/en/codex-usage.png)
+
+*Sample data: the Pro weekly allowance and zero-valued extra usage.*
+
 ### Customizable controls
 
 Controls brings together switches, Shortcuts, volume, brightness, media and system status. Local builds on the upstream editor with improvements to mixed-size cards, CPU/GPU and multi-disk displays, window recall across Spaces and menu-bar clicks.
@@ -131,7 +143,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.17.1 (Build 350)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.18.0 (Build 351)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
@@ -147,7 +159,7 @@ Starting with 3.9.2, releases use a fixed self-signed certificate without Apple 
 
 ![OnlySwitch Local About page](doc/images/local/en/about.png)
 
-*About in Local 3.17.1 (Build 350) shows the installed version and the release history available when the screenshot was taken, before publication.*
+*About in Local 3.18.0 (Build 351) shows the installed version and the release history available when the screenshot was taken, before publication.*
 
 ## Data and migration
 

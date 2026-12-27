@@ -33,6 +33,11 @@ public struct CodexUsageView: View {
                                     .font(.headline)
                                     .foregroundStyle(.primary)
                                     .accessibilityLabel("Current plan: %@".localizeWithFormat(arguments: plan))
+                                if account.usesUsageBilling {
+                                    Text("Usage-based billing".localized())
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         } else {
                             Text("Uses your existing Codex or ChatGPT session".localized())
@@ -55,78 +60,7 @@ public struct CodexUsageView: View {
                             .foregroundStyle(.orange)
                     }
 
-                    if let session = snapshot.session {
-                        quotaCard(title: "Session (5-hour)".localized(), window: session, tint: .teal)
-                    }
-                    if let weekly = snapshot.weekly {
-                        quotaCard(title: "Weekly".localized(), window: weekly, tint: .blue)
-                    }
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Credits".localized())
-                            .font(.headline)
-                        switch snapshot.creditBalance {
-                        case .unavailable:
-                            Text("Credit balance is unavailable for this account.".localized())
-                                .foregroundStyle(.secondary)
-                        case .unlimited:
-                            Label("Unlimited credits".localized(), systemImage: "infinity")
-                        case let .available(remaining, limit, unit):
-                            if let limit, limit > 0 {
-                                ProgressView(value: min(remaining, limit), total: limit)
-                                    .tint(.teal)
-                            }
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(
-                                    "%@ left".localizeWithFormat(
-                                        arguments: remaining.formatted(.number.precision(.fractionLength(0 ... 2)))
-                                    )
-                                )
-                                    .font(.title3.weight(.semibold))
-                                Spacer()
-                                if let limit {
-                                    Text(
-                                        "of %@ %@".localizeWithFormat(
-                                            arguments: limit.formatted(.number.notation(.compactName)), unit
-                                        )
-                                    )
-                                        .foregroundStyle(.secondary)
-                                } else {
-                                    Text(unit.localized())
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    }
-                    .padding()
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityElement(children: .combine)
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Limit Reset Credits".localized())
-                            .font(.headline)
-                        switch snapshot.resetCredits {
-                        case .unavailable:
-                            Text("Reset-credit information is unavailable.".localized())
-                                .foregroundStyle(.secondary)
-                        case .unlimited:
-                            Label("Unlimited".localized(), systemImage: "infinity")
-                        case let .available(count, expiresAt):
-                            Text("%@ available".localizeWithFormat(arguments: count.formatted()))
-                                .font(.title3.weight(.semibold))
-                            if let expiresAt {
-                                Text(
-                                    "Expires %@".localizeWithFormat(
-                                        arguments: expiresAt.formatted(date: .abbreviated, time: .shortened)
-                                    )
-                                )
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .padding()
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-                    .accessibilityElement(children: .combine)
+                    CodexUsageCards(presentation: CodexUsagePresentation(snapshot))
 
                     if let activity = store.activity {
                         VStack(alignment: .leading, spacing: 10) {
@@ -198,48 +132,5 @@ public struct CodexUsageView: View {
             .padding(24)
 
         .task { await store.send(.task).finish() }
-    }
-
-    @ViewBuilder
-    private func quotaCard(title: String, window: CodexQuotaWindow, tint: Color) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(
-                    "%@ %@%% left".localizeWithFormat(
-                        arguments: title, window.remainingPercent.formatted()
-                    )
-                )
-                    .font(.headline)
-                Spacer()
-                Text(resetText(window.resetAt))
-                    .foregroundStyle(.secondary)
-            }
-            ProgressView(value: Double(window.remainingPercent), total: 100)
-                .tint(tint)
-                .accessibilityLabel(title)
-                .accessibilityValue(
-                    "%@%% remaining, %@".localizeWithFormat(
-                        arguments: window.remainingPercent.formatted(), resetText(window.resetAt)
-                    )
-                )
-        }
-        .padding()
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
-    }
-
-    private func resetText(_ date: Date?) -> String {
-        guard let date else { return "Reset time unavailable".localized() }
-        let components = Calendar.current.dateComponents([.day, .hour, .minute], from: .now, to: date)
-        guard let day = components.day, let hour = components.hour, let minute = components.minute, day >= 0 else {
-            return "Reset time unavailable".localized()
-        }
-        if day > 0 {
-            return "Resets in %@d %@h".localizeWithFormat(
-                arguments: day.formatted(), hour.formatted()
-            )
-        }
-        return "Resets in %@h %@m".localizeWithFormat(
-            arguments: hour.formatted(), minute.formatted()
-        )
     }
 }

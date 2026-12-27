@@ -12,72 +12,156 @@ struct AgentUsageModuleView: View {
     let store: StoreOf<OnlyControlReducer>
     let onShowDetails: () -> Void
 
-    private var windows: (session: AgentUsageWindow?, weekly: AgentUsageWindow?, hasFailure: Bool) {
-        switch agent {
-        case .claude:
-            let snapshot = store.claudeUsage.snapshot
-            return (
-                snapshot?.session.map { .init(percent: $0.remainingPercent, resetAt: $0.resetAt) },
-                snapshot?.weekly.map { .init(percent: $0.remainingPercent, resetAt: $0.resetAt) },
-                store.claudeUsage.failure != nil
-            )
-        case .codex:
-            let snapshot = store.codexUsage.snapshot
-            return (
-                snapshot?.session.map { .init(percent: $0.remainingPercent, resetAt: $0.resetAt) },
-                snapshot?.weekly.map { .init(percent: $0.remainingPercent, resetAt: $0.resetAt) },
-                store.codexUsage.failureMessage != nil
-            )
-        }
-    }
-
     var body: some View {
         WithPerceptionTracking {
-            let windows = windows
             OnlyControlModuleSurface(title: entry.title) {
-                if size == .small {
-                    smallContent(windows.session)
-                } else {
-                    OnlyControlModuleHeader(entry: entry, onShowDetails: onShowDetails)
-                    if size != .wide { Spacer(minLength: 0) }
-                    if windows.session == nil, windows.weekly == nil {
-                        Label("Unavailable".localized(), systemImage: windows.hasFailure ? "exclamationmark.triangle" : "ellipsis")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if size == .large {
-                        AgentUsageBar(title: "Session (5-hour)".localized(), window: windows.session, showsReset: true)
-                        AgentUsageBar(title: "Weekly".localized(), window: windows.weekly, showsReset: true)
-                    } else {
-                        // A wide cell is one grid row tall, so the two windows sit side by side under the header.
-                        HStack(alignment: .top, spacing: 12) {
-                            AgentUsageCompactBar(title: "Session (5-hour)".localized(), window: windows.session)
-                            AgentUsageCompactBar(title: "Weekly".localized(), window: windows.weekly)
-                        }
-                    }
-                    if size != .wide { Spacer(minLength: 0) }
+                switch agent {
+                case .claude: claudeContent
+                case .codex: codexContent
                 }
             }
         }
     }
 
-    private func smallContent(_ session: AgentUsageWindow?) -> some View {
+    @ViewBuilder
+    private var claudeContent: some View {
+        let snapshot = store.claudeUsage.snapshot
+        let windows = (
+            session: snapshot?.session.map { AgentUsageWindow(percent: $0.remainingPercent, resetAt: $0.resetAt) },
+            weekly: snapshot?.weekly.map { AgentUsageWindow(percent: $0.remainingPercent, resetAt: $0.resetAt) },
+            hasFailure: store.claudeUsage.failure != nil
+        )
+        if size == .small {
+            smallContent(title: entry.title) { ring(windows.session) }
+        } else {
+            OnlyControlModuleHeader(entry: entry, onShowDetails: onShowDetails)
+            if size != .wide { Spacer(minLength: 0) }
+            if windows.session == nil, windows.weekly == nil {
+                Label("Unavailable".localized(), systemImage: windows.hasFailure ? "exclamationmark.triangle" : "ellipsis")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if size == .large {
+                AgentUsageBar(title: "Session (5-hour)".localized(), window: windows.session, showsReset: true)
+                AgentUsageBar(title: "Weekly".localized(), window: windows.weekly, showsReset: true)
+            } else {
+                // A wide cell is one grid row tall, so the two windows sit side by side under the header.
+                HStack(alignment: .top, spacing: 12) {
+                    AgentUsageCompactBar(title: "Session (5-hour)".localized(), window: windows.session)
+                    AgentUsageCompactBar(title: "Weekly".localized(), window: windows.weekly)
+                }
+            }
+            if size != .wide { Spacer(minLength: 0) }
+        }
+    }
+
+    @ViewBuilder
+    private var codexContent: some View {
+        let cards = CodexUsageModulePresentation(store.codexUsage.snapshot).cards
+        if size == .small {
+            let first = cards.first ?? .unavailable
+            smallContent(title: first.shortTitle) {
+                switch first {
+                case .session(let quota), .weekly(let quota):
+                    ring(AgentUsageWindow(percent: quota.remainingPercent, resetAt: quota.resetAt))
+                        .accessibilityLabel(first.shortTitle)
+                        .accessibilityValue("%@ left".localizeWithFormat(arguments: (Double(quota.remainingPercent) / 100).formatted(.percent)))
+                case .balance(let balance):
+                    creditView(balance)
+                case .resets, .unavailable:
+                    Text("Unavailable".localized()).font(.caption2)
+                }
+            }
+        } else {
+            OnlyControlModuleHeader(entry: entry, onShowDetails: onShowDetails)
+            if size == .wide {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(cards.indices, id: \.self) { index in
+                        codexCard(cards[index], compact: true)
+                    }
+                }
+            } else {
+                Spacer(minLength: 0)
+                ForEach(cards.indices, id: \.self) { index in
+                    codexCard(cards[index], compact: false)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func codexCard(_ card: CodexUsagePresentation.Card, compact: Bool) -> some View {
+        switch card {
+        case .session(let quota), .weekly(let quota):
+            let window = AgentUsageWindow(percent: quota.remainingPercent, resetAt: quota.resetAt)
+            if compact {
+                AgentUsageCompactBar(title: card.shortTitle, window: window)
+            } else {
+                AgentUsageBar(title: card.shortTitle, window: window, showsReset: true)
+            }
+        case .balance(let balance):
+            creditView(balance)
+        case .resets, .unavailable:
+            Label("Unavailable".localized(), systemImage: store.codexUsage.failureMessage != nil ? "exclamationmark.triangle" : "ellipsis")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func creditView(_ balance: CodexCreditBalance) -> some View {
+        switch balance {
+        case .available(let remaining, _, let unit):
+            let amount = remaining.formatted(.number.precision(.fractionLength(0 ... 2)))
+            VStack(spacing: 3) {
+                Text(unit == "credits" ? amount : "\(amount) \(unit)")
+                    .font(.callout.bold().monospacedDigit())
+                Text("Credit balance".localized())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .accessibilityElement(children: .combine)
+        case .unlimited:
+            Text("Unlimited credits".localized()).font(.caption2)
+        case .unavailable:
+            Text("Unavailable".localized()).font(.caption2)
+        }
+    }
+
+    private func ring(_ window: AgentUsageWindow?) -> some View {
+        OnlyControlUsageRing(
+            fraction: window.map { Double($0.percent) / 100 },
+            valueText: window.map { "\($0.percent)" } ?? "–",
+            tint: (window?.percent ?? 100) < 20 ? .red : .accentColor
+        )
+    }
+
+    private func smallContent(title: String, @ViewBuilder value: () -> some View) -> some View {
         Button(action: onShowDetails) {
             VStack(spacing: 2) {
-                OnlyControlUsageRing(
-                    fraction: session.map { Double($0.percent) / 100 },
-                    valueText: session.map { "\($0.percent)" } ?? "–",
-                    tint: (session?.percent ?? 100) < 20 ? .red : .accentColor
-                )
+                value()
                 HStack(spacing: 4) {
                     OnlyControlEntryIcon(entry: entry)
                         .frame(width: 12, height: 12)
-                    Text(entry.title).font(.caption2).lineLimit(1)
+                    Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.75)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .buttonStyle(.plain)
         .help("Show Details".localized())
+    }
+}
+
+private extension CodexUsagePresentation.Card {
+    var shortTitle: String {
+        switch self {
+        case .weekly: "Weekly".localized()
+        case .session: "Session (5-hour)".localized()
+        case .balance, .resets, .unavailable: "Codex".localized()
+        }
     }
 }
 

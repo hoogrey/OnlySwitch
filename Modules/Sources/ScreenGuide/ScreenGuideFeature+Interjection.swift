@@ -66,7 +66,7 @@ extension ScreenGuideFeature {
     }
 
     /// The message goes first, so that no step of the old task starts in between.
-    private func deliver(_ text: String, isHoldingOn: Bool = false) -> Effect<Action> {
+    func deliver(_ text: String, isHoldingOn: Bool = false) -> Effect<Action> {
         let heard = Effect<Action>.send(.act(.heard(text)))
         return isHoldingOn ? heard : .concatenate(heard, .send(.act(.holding(false))))
     }
@@ -86,10 +86,15 @@ extension ScreenGuideFeature {
         }
         guard let interjection = state.interjection else { return speech }
         state.interjection = nil
+        var drafting = Effect<Action>.none
+        if let act = state.act, case let .finished(.delegated(draft)) = act.stage {
+            state.delegate = ScreenGuideDelegateFeature.State(draft, messages: act.messages)
+            drafting = .send(.delegate(.appeared))
+        }
         // Half a message is kept for the next question.
         if !interjection.text.allSatisfy(\.isWhitespace) { state.question = interjection.text }
         // What is still being said becomes a question of its own.
-        guard let listening = interjection.listening else { return speech }
+        guard let listening = interjection.listening else { return .merge(speech, drafting) }
         // An answer to a step that the user has stopped meanwhile is no question.
         if interjection.waiting != nil, state.act?.stage == .finished(.stopped) {
             return .merge(speech, .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer))
@@ -99,7 +104,7 @@ extension ScreenGuideFeature {
         default: nil
         }
         state.phase = interjection.isTranscribing ? .transcribing(listening.transcript) : .listening(listening)
-        return .merge(speech, stopSpeech())
+        return .merge(speech, drafting, stopSpeech())
     }
 
     // MARK: Speaking
@@ -154,7 +159,7 @@ extension ScreenGuideFeature {
             return .merge(
                 // The last words may take longer than what is left of the waiting time.
                 .send(.act(.holding(true))),
-                .run { [voice] _ in await voice.finish() },
+                .run { [voice] _ in await voice.finish(.mac) },
                 .run { [clock] send in
                     try await clock.sleep(for: Self.transcriptionTimeout)
                     await send(.voice(.failed(.recordingFailed)))

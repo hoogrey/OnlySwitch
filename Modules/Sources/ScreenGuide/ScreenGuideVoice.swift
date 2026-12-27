@@ -1,6 +1,8 @@
 import ComposableArchitecture
 import Foundation
 
+public enum ScreenGuideVoiceSource: Equatable, Sendable { case mac, open }
+
 public enum ScreenGuideMicrophoneAccess: Equatable, Sendable { case undetermined, denied, allowed }
 
 public enum ScreenGuideSpeechEngine: Equatable, Sendable { case speech, dictation }
@@ -49,8 +51,15 @@ public struct ScreenGuideVoiceClient: Sendable {
     /// Progress from 0 to 1. Call only from an explicit user action.
     public var download: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<Double, any Error> = { _ in .finished() }
     /// Records until `finish`, then emits `.finished`. Ending the stream early discards everything.
-    public var listen: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> = { _ in .finished() }
-    public var finish: @Sendable () async -> Void
+    public var listen: @Sendable (ScreenGuideSpeechLocale, ScreenGuideVoiceSource) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> = {
+        _, _ in .finished()
+    }
+    public var finish: @Sendable (ScreenGuideVoiceSource) async -> Void
+    /// Keeps the open microphone and Skywalk's voice together as long as it is read, for the recordings of `.open`. Tells first
+    /// when they are ready, then on every change, whether the user can talk over Skywalk without its own voice being heard.
+    public var duplex: @Sendable () -> AsyncStream<Bool> = { .finished }
+    /// Listening is paused: nothing that is said from now on may be part of a later recording of `.open`.
+    public var pauseOpen: @Sendable () async -> Void
 }
 
 @DependencyClient
@@ -62,6 +71,8 @@ public struct ScreenGuideSpeakerClient: Sendable {
     /// Reads sentences in order as they arrive, all in one voice. The question helps to tell the language of a short
     /// first sentence. Returns when the stream has ended and all was spoken. Cancelling stops at once and drops the rest.
     public var read: @Sendable (_ question: String, _ sentences: AsyncStream<String>) async -> Void
+    /// Whether the speech can be heard: now, and whenever that changes. A new stream per call.
+    public var activity: @Sendable () async -> AsyncStream<Bool> = { .finished }
 }
 
 @DependencyClient

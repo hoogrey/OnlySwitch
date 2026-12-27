@@ -24,6 +24,7 @@ struct ScreenGuideVoiceTests {
             $0.screenGuideModel.stream = answering { _ in #"{"answer":"A note"}"# }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
@@ -36,8 +37,8 @@ struct ScreenGuideVoiceTests {
             $0.screenGuideScreen.windowFrame = { _ in .zero }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(Self.locale) }
-            $0.screenGuideVoice.listen = { _ in recorder.listens.withValue { $0 += 1 }; return recorder.events.stream }
-            $0.screenGuideVoice.finish = { recorder.finishes.withValue { $0 += 1 } }
+            $0.screenGuideVoice.listen = { _, _ in recorder.listens.withValue { $0 += 1 }; return recorder.events.stream }
+            $0.screenGuideVoice.finish = { _ in recorder.finishes.withValue { $0 += 1 } }
             configure(&$0)
         }
     }

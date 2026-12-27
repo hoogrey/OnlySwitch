@@ -63,7 +63,7 @@ extension ScreenGuideFeature {
             guard listening.isRecording else { return fail(&state, .noSpeech) }
             state.phase = .transcribing(listening.transcript)
             return .merge(
-                .run { [voice] _ in await voice.finish() },
+                .run { [voice] _ in await voice.finish(.mac) },
                 .run { [clock] send in
                     try await clock.sleep(for: Self.transcriptionTimeout)
                     await send(.voice(.failed(.recordingFailed)))
@@ -108,6 +108,8 @@ extension ScreenGuideFeature {
                 state.lastRun = nil
                 state.act?.isForgotten = true
                 state.memory = nil
+                // What is being created already goes on, and the panel tells what came of it.
+                if state.delegate?.isWaiting == true { state.delegate = nil } else { state.delegate?.forget() }
                 // Nothing may move for whoever comes back, and the model is not asked instead.
                 if state.phase == .thinking, state.isScrolling {
                     state.phase = readiness()
@@ -207,7 +209,8 @@ extension ScreenGuideFeature {
             state.act?.stage == .offered ? .send(.act(.appeared)) : .none,
             state.teach?.stage == .offered ? .send(.teach(.appeared)) : .none,
             state.app?.isWaiting == true ? .send(.app(.appeared)) : .none,
-            state.memory?.isWaiting == true ? .send(.memory(.appeared)) : .none
+            state.memory?.isWaiting == true ? .send(.memory(.appeared)) : .none,
+            state.delegate?.isWaiting == true ? .send(.delegate(.appeared)) : .none
         )
     }
 
@@ -236,8 +239,8 @@ extension ScreenGuideFeature {
     }
 
     private func fail(_ state: inout State, _ failure: ScreenGuideVoiceFailure) -> Effect<Action> {
-        // Still asked, so that the next yes is the answer to it.
-        if state.memory?.isProposed == true, state.kept != nil { return dropRecording(&state) }
+        // Still asked, so that the next yes is the answer to it. A task for Orca may hold the user's changes.
+        if state.memory?.isProposed == true || state.delegate != nil, state.kept != nil { return dropRecording(&state) }
         state.phase = .voiceFailed(failure)
         return .merge(.cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer))
     }
@@ -258,7 +261,7 @@ extension ScreenGuideFeature {
             await send(.voice(.ready(readiness)))
             guard case let .ready(locale) = readiness, !Task.isCancelled else { return }
             do {
-                for try await event in voice.listen(locale) { await send(.voice(.event(event))) }
+                for try await event in voice.listen(locale, .mac) { await send(.voice(.event(event))) }
             } catch is CancellationError {
             } catch {
                 await send(.voice(.failed(error as? ScreenGuideVoiceFailure ?? .recordingFailed)))

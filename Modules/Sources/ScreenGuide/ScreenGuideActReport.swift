@@ -12,7 +12,7 @@ public enum ScreenGuideActReport {
 
     /// What the offer says about confirming.
     public static func offerNoteKey(for state: ScreenGuideActFeature.State) -> String {
-        state.isUnattended ? "Screen Guide Act Unattended Offer Note" : "Screen Guide Act Offer Note"
+        state.isUnattended && state.mayStartItself ? "Screen Guide Act Unattended Offer Note" : "Screen Guide Act Offer Note"
     }
 
     /// What a step is done to, in the app's own words. A name cannot add lines or change its reading direction.
@@ -80,6 +80,7 @@ public extension ScreenGuideActEnd {
         switch self {
         case .done: "Screen Guide Act End Done"
         case .cannot: "Screen Guide Act End Cannot"
+        case .delegated: "Screen Guide Delegate Drafted"
         case .stopped: "Screen Guide Act End Stopped"
         case .expired: "Screen Guide Act End Expired"
         case .badStep, .unavailableStep: "Screen Guide Act End Bad Step"

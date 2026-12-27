@@ -1,4 +1,5 @@
 import Foundation
+import CoreFoundation
 
 actor CodexUsageService {
     static let shared = CodexUsageService()
@@ -22,11 +23,11 @@ actor CodexUsageService {
             let token = try await credentialClient.accessToken()
             let oauthSnapshot = try await fetchUsingOAuth(token: token)
             if let cliSnapshot = try? await appServerClient.fetch() {
-                return merged(oauth: oauthSnapshot, cli: cliSnapshot)
+                return Self.merged(oauth: oauthSnapshot, cli: cliSnapshot)
             }
-            return oauthSnapshot
+            return oauthSnapshot.snapshot
         } catch let error as CodexUsageError where error == .signedOut || error == .unauthorized {
-            return try await appServerClient.fetch()
+            return try await appServerClient.fetch().snapshot
         } catch let error as CodexUsageError {
             throw error
         } catch {
@@ -34,25 +35,43 @@ actor CodexUsageService {
         }
     }
 
-    private func merged(oauth: CodexUsageSnapshot, cli: CodexUsageSnapshot) -> CodexUsageSnapshot {
-        let balance: CodexCreditBalance
-        switch cli.creditBalance {
-        case .unavailable: balance = oauth.creditBalance
-        case .unlimited, .available: balance = cli.creditBalance
+    static func merged(oauth: CodexUsageResult, cli: CodexUsageResult) -> CodexUsageSnapshot {
+        let oauthSnapshot = oauth.snapshot
+        let cliSnapshot = cli.snapshot
+        // The active account may change between requests, or the CLI may use a different login.
+        if let left = oauthSnapshot.account.email, let right = cliSnapshot.account.email,
+           left.caseInsensitiveCompare(right) != .orderedSame {
+            return oauthSnapshot
         }
+        // Personal and organization workspaces can share the very same login.
+        if let left = oauthSnapshot.account.plan, let right = cliSnapshot.account.plan,
+           left != right || oauthSnapshot.account.usesUsageBilling != cliSnapshot.account.usesUsageBilling {
+            return oauthSnapshot
+        }
+        // Prefer OAuth on equal evidence. Never combine windows from different responses.
+        let result = cli.evidence > oauth.evidence ? cli : oauth
+        let selected = result.snapshot
+        let balance: CodexCreditBalance
+        switch cliSnapshot.creditBalance {
+        case .unavailable: balance = oauthSnapshot.creditBalance
+        case .unlimited, .available: balance = cliSnapshot.creditBalance
+        }
+        let planID = oauthSnapshot.account.planID ?? cliSnapshot.account.planID
         return CodexUsageSnapshot(
-            account: .init(email: oauth.account.email ?? cli.account.email, plan: oauth.account.plan ?? cli.account.plan),
-            session: oauth.session ?? cli.session,
-            weekly: oauth.weekly ?? cli.weekly,
-            resetCredits: oauth.resetCredits,
+            account: .init(email: oauthSnapshot.account.email ?? cliSnapshot.account.email,
+                           plan: oauthSnapshot.account.plan ?? cliSnapshot.account.plan,
+                           planID: planID),
+            session: CodexUsageMapping.session(selected.session, plan: planID, evidence: result.evidence),
+            weekly: selected.weekly,
+            resetCredits: oauthSnapshot.resetCredits.isAvailable ? oauthSnapshot.resetCredits : cliSnapshot.resetCredits,
             creditBalance: balance,
-            source: oauth.source,
-            fetchedAt: oauth.fetchedAt,
-            activity: oauth.activity
+            source: selected.source,
+            fetchedAt: selected.fetchedAt,
+            activity: selected.activity
         )
     }
 
-    private func fetchUsingOAuth(token: String) async throws -> CodexUsageSnapshot {
+    private func fetchUsingOAuth(token: String) async throws -> CodexUsageResult {
         let usage = try await response(for: "/backend-api/wham/usage", token: token)
         let creditsData: Data?
         do {
@@ -62,17 +81,22 @@ actor CodexUsageService {
         } catch {
             creditsData = nil
         }
+        return try Self.decodeUsage(usage, creditsData: creditsData)
+    }
 
+    static func decodeUsage(_ usage: Data, creditsData: Data? = nil) throws -> CodexUsageResult {
         let decoded = try JSONDecoder().decode(CodexUsageResponse.self, from: usage)
-        return CodexUsageSnapshot(
-            account: .init(email: decoded.email, plan: decoded.plan?.capitalized),
-            session: decoded.primaryWindow,
-            weekly: decoded.secondaryWindow,
+        let quotas = CodexUsageMapping.classify(primary: decoded.rateLimit?.primaryWindow?.mapped,
+                                                secondary: decoded.rateLimit?.secondaryWindow?.mapped)
+        return CodexUsageResult(snapshot: CodexUsageSnapshot(
+            account: .init(email: decoded.email, plan: CodexUsageMapping.planName(decoded.plan), planID: decoded.plan),
+            session: CodexUsageMapping.session(quotas.session, plan: decoded.plan, evidence: quotas.evidence),
+            weekly: quotas.weekly,
             resetCredits: creditsData.flatMap(CodexResetCreditsResponse.decode) ?? .unavailable,
-            creditBalance: creditsData.flatMap(CodexCreditBalanceResponse.decode) ?? .unavailable,
+            creditBalance: CodexCreditBalanceResponse.decodeUsage(usage) ?? .unavailable,
             source: .oauth,
             fetchedAt: .now
-        )
+        ), evidence: quotas.evidence)
     }
 
     private func response(for path: String, token: String) async throws -> Data {
@@ -95,19 +119,31 @@ actor CodexUsageService {
 
 private struct CodexUsageResponse: Decodable {
     struct Window: Decodable {
-        let usedPercent: Double
+        let usedPercent: Double?
         let resetAt: Date?
+        let durationSeconds: Double?
 
-        enum CodingKeys: String, CodingKey { case usedPercent = "used_percent", resetAt = "reset_at" }
+        enum CodingKeys: String, CodingKey {
+            case usedPercent = "used_percent", resetAt = "reset_at", durationSeconds = "limit_window_seconds"
+        }
 
         init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
-            usedPercent = try container.decodeIfPresent(Double.self, forKey: .usedPercent) ?? 100
-            if let seconds = try container.decodeIfPresent(Double.self, forKey: .resetAt) {
-                resetAt = Date(timeIntervalSince1970: seconds)
+            usedPercent = try? container.decode(Double.self, forKey: .usedPercent)
+            let seconds = try? container.decode(Double.self, forKey: .resetAt)
+            resetAt = seconds.flatMap { $0.isFinite ? Date(timeIntervalSince1970: $0) : nil }
+            // A malformed explicit duration must not be treated as a missing legacy field.
+            if container.contains(.durationSeconds), !((try? container.decodeNil(forKey: .durationSeconds)) ?? false) {
+                durationSeconds = (try? container.decode(Double.self, forKey: .durationSeconds)) ?? -1
             } else {
-                resetAt = nil
+                durationSeconds = nil
             }
+        }
+
+        var mapped: CodexUsageMapping.Window? {
+            guard let usedPercent, usedPercent.isFinite else { return nil }
+            return .init(quota: .init(remainingPercent: CodexQuotaWindow.remainingPercent(fromUsedPercent: min(max(usedPercent, 0), 100)),
+                                     resetAt: resetAt), durationSeconds: durationSeconds)
         }
     }
 
@@ -119,6 +155,13 @@ private struct CodexUsageResponse: Decodable {
         enum CodingKeys: String, CodingKey {
             case primaryWindow = "primary_window", secondaryWindow = "secondary_window", planType = "plan_type"
         }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            primaryWindow = try? container.decode(Window.self, forKey: .primaryWindow)
+            secondaryWindow = try? container.decode(Window.self, forKey: .secondaryWindow)
+            planType = try? container.decode(String.self, forKey: .planType)
+        }
     }
 
     let rateLimit: RateLimit?
@@ -127,61 +170,41 @@ private struct CodexUsageResponse: Decodable {
 
     enum CodingKeys: String, CodingKey { case rateLimit = "rate_limit", email, planType = "plan_type" }
 
-    var primaryWindow: CodexQuotaWindow? { rateLimit?.primaryWindow.map(CodexQuotaWindow.init) }
-    var secondaryWindow: CodexQuotaWindow? { rateLimit?.secondaryWindow.map(CodexQuotaWindow.init) }
     var plan: String? { planType ?? rateLimit?.planType }
-}
-
-private extension CodexQuotaWindow {
-    init(_ window: CodexUsageResponse.Window) {
-        self.init(remainingPercent: Self.remainingPercent(fromUsedPercent: window.usedPercent), resetAt: window.resetAt)
-    }
 }
 
 private enum CodexResetCreditsResponse {
     static func decode(_ data: Data) -> CodexResetCredits? {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
         if root["unlimited"] as? Bool == true { return .unlimited }
-        if let count = root["available"] as? Int { return .available(count: count, expiresAt: nil) }
+        if let value = root["available"] as? NSNumber, CFGetTypeID(value) != CFBooleanGetTypeID(),
+           value.doubleValue >= 0, value.doubleValue < Double(Int.max),
+           value.doubleValue.rounded() == value.doubleValue { return .available(count: value.intValue, expiresAt: nil) }
         if let credits = root["credits"] as? [Any] { return .available(count: credits.count, expiresAt: nil) }
         return nil
     }
 }
 
 private enum CodexCreditBalanceResponse {
-    static func decode(_ data: Data) -> CodexCreditBalance? {
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
-        if findBool(named: "unlimited", in: root) == true { return .unlimited }
-        guard let remaining = findNumber(named: "remaining_balance", in: root)
-            ?? findNumber(named: "balance", in: root)
-            ?? findNumber(named: "remaining_credits", in: root) else { return nil }
-        let limit = findNumber(named: "credit_limit", in: root) ?? findNumber(named: "monthly_limit", in: root)
-        let unit = findString(named: "currency", in: root) ?? "credits"
+    static func decodeUsage(_ data: Data) -> CodexCreditBalance? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let credits = root["credits"] as? [String: Any] else { return nil }
+        if credits["unlimited"] as? Bool == true { return .unlimited }
+        guard let remaining = number(credits["balance"] ?? credits["remaining_balance"]) else { return nil }
+        let limit = number(credits["credit_limit"] ?? credits["monthly_limit"])
+        let unit = credits["currency"] as? String ?? "credits"
         return .available(remaining: remaining, limit: limit, unit: unit)
     }
 
-    private static func findNumber(named name: String, in object: [String: Any]) -> Double? {
-        if let value = object[name] as? Double { return value }
-        if let value = object[name] as? Int { return Double(value) }
-        for value in object.values where value is [String: Any] {
-            if let result = findNumber(named: name, in: value as! [String: Any]) { return result }
-        }
-        return nil
-    }
-
-    private static func findBool(named name: String, in object: [String: Any]) -> Bool? {
-        if let value = object[name] as? Bool { return value }
-        for value in object.values where value is [String: Any] {
-            if let result = findBool(named: name, in: value as! [String: Any]) { return result }
-        }
-        return nil
-    }
-
-    private static func findString(named name: String, in object: [String: Any]) -> String? {
-        if let value = object[name] as? String { return value }
-        for value in object.values where value is [String: Any] {
-            if let result = findString(named: name, in: value as! [String: Any]) { return result }
-        }
-        return nil
+    private static func number(_ value: Any?) -> Double? {
+        guard let value else { return nil }
+        let result: Double?
+        if let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() {
+            result = number.doubleValue
+        } else if let string = value as? String {
+            result = Double(string)
+        } else { result = nil }
+        guard let result, result.isFinite, result >= 0 else { return nil }
+        return result
     }
 }

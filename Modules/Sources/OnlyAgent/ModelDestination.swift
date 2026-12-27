@@ -1,6 +1,30 @@
 import Foundation
 import Sharing
 
+/// Parse a provider address without silently replacing an invalid destination.
+enum ModelHost {
+    static func url(_ address: String, defaultScheme: String) -> URL? {
+        let value = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return nil }
+        let full = value.contains("://") ? value : "\(defaultScheme)://\(value)"
+        guard let components = URLComponents(string: full),
+              ["http", "https"].contains(components.scheme?.lowercased() ?? ""),
+              let host = components.host, !host.isEmpty,
+              components.user == nil, components.password == nil,
+              components.query == nil, components.fragment == nil,
+              let url = components.url else { return nil }
+        return url
+    }
+
+    static func ollamaURL(_ host: String) -> URL? {
+        var address = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard url(address, defaultScheme: "http") != nil else { return nil }
+        if !address.contains("://") { address = "http://\(address)" }
+        for ending in ["/", "/api", "/v1", "/"] where address.hasSuffix(ending) { address.removeLast(ending.count) }
+        return url(address, defaultScheme: "http")
+    }
+}
+
 /// Where the selected model's requests go, so consent can name it. The host is part of the identity.
 public struct ModelDestination: Equatable, Sendable {
     public let id: String
@@ -43,7 +67,7 @@ public struct ModelDestination: Equatable, Sendable {
     }
 
     private static func hosted(_ name: String, _ provider: ModelProvider, address: String) -> Self {
-        let url = URL(string: address.contains("://") ? address : "https://\(address)")
+        let url = ModelHost.url(address, defaultScheme: provider == .ollama ? "http" : "https")
         let host = url?.host.map { host in url?.port.map { "\(host):\($0)" } ?? host } ?? address
         let bare = url?.host?.lowercased() ?? ""
         let isThisMac = ["localhost", "::1", "[::1]"].contains(bare) || bare.wholeMatch(of: /127(\.\d{1,3}){3}/) != nil
@@ -65,10 +89,13 @@ extension ModelGenerationRequest {
         let actual = ModelDestination.make(provider: provider, openAIHost: openAIHost, ollamaURL: ollamaURL).serving(model)
         guard actual.id == authorizedDestinationID else { throw ModelRequestFailure.other }
         switch provider {
-        case .openai: return openAIHost
+        case .openai:
+            guard OpenAIAddress.validBase(openAIHost) != nil else {
+                throw ModelRequestFailure.other
+            }
+            return openAIHost
         case .ollama:
-            guard let url = URL(string: ollamaURL), url.host != nil,
-                  ["https", "http"].contains(url.scheme?.lowercased() ?? "") else {
+            guard ModelHost.ollamaURL(ollamaURL) != nil else {
                 throw ModelRequestFailure.other
             }
             return ollamaURL

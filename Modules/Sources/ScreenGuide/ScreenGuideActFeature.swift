@@ -128,6 +128,8 @@ public struct ScreenGuideActFeature {
         var isSuperseded = false
         /// The offer was turned down for good, for example because the Mac was locked.
         var mayStartItself = true
+        /// The open microphone heard a message of this run or its question. Whoever spoke, no app quits without a yes then.
+        var quitsByHand = false
         /// The talk key went down over the offer, which holds its own start back until it is shown anew.
         var isTalkedOver = false
         /// What became of the current reply, for the log. Nil once it has been logged.
@@ -150,6 +152,8 @@ public struct ScreenGuideActFeature {
         }
 
         public var isStopping: Bool { pendingEnd != nil }
+        /// An offer that needs no click, unless the user is speaking.
+        var startsUnasked: Bool { stage == .offered && isUnattended && mayStartItself }
         public var isRunning: Bool {
             switch stage {
             case .offered, .finished: false
@@ -208,6 +212,7 @@ public struct ScreenGuideActFeature {
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
     @Dependency(\.screenGuideMemory) var memory
+    @Dependency(\.screenGuideDelegate) var delegate
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
@@ -229,7 +234,7 @@ public struct ScreenGuideActFeature {
                 guard id == state.step?.id, id == nil ? state.stage == .offered : state.isWaiting else { return .none }
                 state.isArmed = true
                 // Where ordinary steps run without asking, so does the run.
-                let startsByItself = id == nil && state.isUnattended && state.mayStartItself && !state.isTalkedOver
+                let startsByItself = id == nil && state.startsUnasked && !state.isTalkedOver
                 return startsByItself ? .send(.startTapped) : .none
 
             case .declineTapped:
@@ -294,7 +299,7 @@ public struct ScreenGuideActFeature {
                 state.hasShownStep = true
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 // Turned off while the step was shown: this step asks after all.
-                guard preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) else {
+                guard !state.needsHand(step), preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) else {
                     let effect = confirm(&state, step, [], look.observation)
                     ScreenGuideActLog.waits(state.stage)
                     return effect
@@ -379,6 +384,10 @@ extension ScreenGuideActFeature.State {
         case .confirming, .handingOver: true
         default: false
         }
+    }
+    /// This step waits for a yes, also where ordinary steps run without asking.
+    func needsHand(_ step: ScreenGuideStep) -> Bool {
+        if case .quitApp = step.operation { quitsByHand } else { false }
     }
     var remaining: Duration { max(.zero, ScreenGuideActFeature.workLimit - worked) }
     /// Steps that were attempted since the latest message. Those left to the user do not count.

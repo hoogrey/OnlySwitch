@@ -1,6 +1,6006 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Usage-based billing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Účtování podle využití"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbrauchsabhängige Abrechnung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usage-based billing"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facturación según el uso"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagsingil batay sa paggamit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facturation à l’usage"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naplata po potrošnji"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatturazione a consumo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "従量課金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용량 기반 요금제"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betaling naar gebruik"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozliczenie według zużycia"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cobrança por uso"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата по факту использования"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Účtovanie podľa využitia"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lacag-bixin ku salaysan isticmaalka"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kullanıma dayalı ücretlendirme"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата за використання"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按量计费"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按用量計費"
+          }
+        }
+      }
+    },
+    "Credit balance" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zůstatek kreditů"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guthaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit balance"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo de créditos"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balanse ng credit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solde de crédits"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stanje kredita"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo crediti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クレジット残高"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크레딧 잔액"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tegoed"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo kredytów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldo de créditos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс кредитов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostatok kreditov"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hadhaaga dhibcaha"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kredi bakiyesi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланс кредитів"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "积分余额"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點數餘額"
+          }
+        }
+      }
+    },
+    "Limit resets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet obnovení limitu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit-Zurücksetzungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit resets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecimientos del límite"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mga pag-reset ng limitasyon"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialisations de la limite"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Broj poništavanja ograničenja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristini del limite"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上限のリセット回数"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한도 초기화 횟수"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limietresets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczba resetów limitu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinições do limite"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросы лимита"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počet obnovení limitu"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tirada dib u dejinta xadka"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit sıfırlama sayısı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скидання ліміту"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限额重置次数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "限額重設次數"
+          }
+        }
+      }
+    },
+    "Unlimited resets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neomezený počet obnovení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Zurücksetzungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited resets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restablecimientos ilimitados"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang limitasyong pag-reset"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialisations illimitées"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neograničena poništavanja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristini illimitati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット回数の制限なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무제한 초기화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onbeperkte resets"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieograniczona liczba resetów"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redefinições ilimitadas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неограниченное число сбросов"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neobmedzený počet obnovení"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dib u dejin aan xad lahayn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sınırsız sıfırlama"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необмежена кількість скидань"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置次数不限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重設次數不限"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Předávat úkoly Orce"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgaben an Orca geben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give Tasks to Orca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dar tareas a Orca"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magbigay ng Gawain sa Orca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confier des tâches à Orca"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predaj zadatke Orci"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affida attività a Orca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaにタスクを渡す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에 작업 맡기기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken aan Orca geven"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przekazuj zadania do Orca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passar tarefas ao Orca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передавать задачи в Orca"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odovzdávať úlohy Orce"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hawlo Sii Orca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca’ya Görev Ver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передавати завдання в Orca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把任务交给 Orca"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把任務交給 Orca"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Požádejte Skywalk, aby předal problém na obrazovce Orce. Napíše návrh, který si přečtete a upravíte. Nic se nevytvoří, dokud nekliknete na „Vytvořit“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte Skywalk, ein Problem auf deinem Bildschirm an Orca zu geben. Es schreibt einen Entwurf, den du lesen und ändern kannst. Erst wenn du auf „Erstellen“ klickst, wird etwas erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Skywalk to give a problem on your screen to Orca. It writes a draft for you to read and change. Nothing is created until you click Create."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pide a Skywalk que pase a Orca un problema de tu pantalla. Escribe un borrador que puedes leer y cambiar. No se crea nada hasta que haces clic en «Crear»."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilingin sa Skywalk na ibigay sa Orca ang isang problema sa iyong screen. Gagawa ito ng draft na mababasa at mababago mo. Walang malilikha hangga't hindi mo kini-click ang “Likhain”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez à Skywalk de confier à Orca un problème affiché à l’écran. Il rédige un brouillon que vous pouvez lire et modifier. Rien n’est créé tant que vous ne cliquez pas sur « Créer »."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatražite od Skywalka da problem na zaslonu preda Orci. Napisat će nacrt koji možete pročitati i izmijeniti. Ništa se ne stvara dok ne kliknete „Stvori”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiedi a Skywalk di affidare a Orca un problema sullo schermo. Scrive una bozza che puoi leggere e modificare. Non viene creato nulla finché non fai clic su “Crea”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面上の問題をOrcaに渡すようSkywalkに頼めます。Skywalkが下書きを作成し、内容を確認・変更できます。「作成」をクリックするまで何も作成されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면에 보이는 문제를 Orca에 맡기도록 Skywalk에 요청하세요. Skywalk가 작성한 초안을 읽고 수정할 수 있습니다. ‘생성’을 클릭하기 전에는 아무것도 생성되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vraag Skywalk om een probleem op je scherm aan Orca te geven. Het schrijft een concept dat je kunt lezen en wijzigen. Er wordt niets aangemaakt totdat je op ‘Maak aan’ klikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poproś Skywalk o przekazanie do Orca problemu widocznego na ekranie. Napisze szkic, który możesz przeczytać i zmienić. Nic nie powstanie, dopóki nie klikniesz „Utwórz”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peça ao Skywalk para passar ao Orca um problema na sua tela. Ele escreve um rascunho que você pode ler e alterar. Nada é criado até você clicar em “Criar”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попросите Skywalk передать в Orca проблему, которая видна на экране. Он напишет черновик, который можно прочитать и изменить. Ничего не создаётся, пока вы не нажмёте «Создать»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Požiadajte Skywalk, aby odovzdal problém na obrazovke Orce. Napíše návrh, ktorý si prečítate a upravíte. Nič sa nevytvorí, kým nekliknete na „Vytvoriť“."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weydii Skywalk inuu Orca u dhiibo dhibaato shaashaddaada ka muuqata. Wuxuu qorayaa qabyo aad akhrin karto oo aad beddeli karto. Waxba lama abuurayo ilaa aad gujiso “Abuur”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk’tan ekranınızdaki bir sorunu Orca’ya vermesini isteyin. Okuyup değiştirebileceğiniz bir taslak yazar. Siz “Oluştur”a tıklayana kadar hiçbir şey oluşturulmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попросіть Skywalk передати в Orca проблему, яку видно на екрані. Він напише чернетку, яку можна прочитати й змінити. Нічого не створюється, доки ви не натиснете «Створити»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 Skywalk 把屏幕上的问题交给 Orca。它会写好草稿，供你阅读和修改。在你点按“创建”之前，不会创建任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 Skywalk 把螢幕上的問題交給 Orca。它會寫好草稿，供你閱讀和修改。在你按一下「建立」之前，不會建立任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Explain Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit Skywalku předávat úkoly Orce?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darf Skywalk Aufgaben an Orca geben?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let Skywalk Give Tasks to Orca?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Permitir que Skywalk dé tareas a Orca?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang Skywalk na Magbigay ng Gawain sa Orca?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser Skywalk à confier des tâches à Orca ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopustiti Skywalku da predaje zadatke Orci?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consentire a Skywalk di affidare attività a Orca?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SkywalkがOrcaにタスクを渡すことを許可しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk가 Orca에 작업을 맡기도록 허용할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mag Skywalk taken aan Orca geven?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwolić Skywalk przekazywać zadania do Orca?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que o Skywalk passe tarefas ao Orca?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Skywalk передавать задачи в Orca?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoliť Skywalku odovzdávať úlohy Orce?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma u oggolaanaysaa Skywalk inuu hawlo siiyo Orca?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk’un Orca’ya Görev Vermesine İzin Verilsin mi?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити Skywalk передавати завдання в Orca?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许 Skywalk 把任务交给 Orca？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 Skywalk 把任務交給 Orca？"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Explain Message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca spustí programovacího agenta, který může měnit soubory a spouštět příkazy ve vlastní kopii vašeho projektu. Text úkolu včetně citací z obrazovky se odešle poskytovateli tohoto agenta. E-maily a webové stránky mohou obsahovat pasti na agenty, proto si přečtěte celý text. Bez kliknutí na „Vytvořit“ se nic nevytvoří."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca startet einen Coding-Agenten, der in seiner eigenen Kopie deines Projekts Dateien ändern und Befehle ausführen kann. Der Text der Aufgabe geht samt Zitaten von deinem Bildschirm an den Anbieter dieses Agenten. E-Mails und Webseiten können Fallen für Agenten enthalten, lies deshalb den ganzen Text. Ohne deinen Klick auf „Erstellen“ wird nichts erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca starts a coding agent that can change files and run commands in its own copy of your project. The text of the task, including what it quotes from your screen, goes to that agent's provider. Mails and web pages can contain traps for agents, so read the whole text. Nothing is created without your click on Create."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca inicia un agente de programación que puede cambiar archivos y ejecutar comandos en su propia copia de tu proyecto. El texto de la tarea, incluido lo que cita de tu pantalla, se envía al proveedor de ese agente. Los correos y las páginas web pueden contener trampas para agentes, así que lee todo el texto. No se crea nada sin tu clic en «Crear»."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagsisimula ang Orca ng coding agent na kayang magbago ng mga file at magpatakbo ng mga command sa sarili nitong kopya ng iyong proyekto. Ang teksto ng gawain, kasama ang mga sinipi mula sa iyong screen, ay mapupunta sa provider ng agent na iyon. Maaaring may mga patibong para sa mga agent ang mga email at web page, kaya basahin ang buong teksto. Walang malilikha kung hindi mo iki-click ang “Likhain”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca lance un agent de programmation qui peut modifier des fichiers et exécuter des commandes dans sa propre copie de votre projet. Le texte de la tâche, y compris ce qu’il cite de votre écran, est envoyé au fournisseur de cet agent. Les e-mails et les pages web peuvent contenir des pièges pour les agents : lisez tout le texte. Rien n’est créé sans votre clic sur « Créer »."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca pokreće agenta za programiranje koji može mijenjati datoteke i izvršavati naredbe u vlastitoj kopiji vašeg projekta. Tekst zadatka, uključujući citate s vašeg zaslona, šalje se pružatelju tog agenta. E-poruke i web-stranice mogu sadržavati zamke za agente, zato pročitajte cijeli tekst. Ništa se ne stvara bez vašeg klika na „Stvori”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca avvia un agente di programmazione che può modificare file ed eseguire comandi nella propria copia del tuo progetto. Il testo dell’attività, comprese le citazioni dal tuo schermo, viene inviato al fornitore di quell’agente. Email e pagine web possono contenere trappole per gli agenti, quindi leggi tutto il testo. Non viene creato nulla senza il tuo clic su “Crea”."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaは、プロジェクトの専用コピーでファイルの変更やコマンドの実行ができるコーディングエージェントを起動します。画面から引用した内容を含むタスクの文章は、そのエージェントの提供元に送信されます。メールやWebページにはエージェントを狙った罠が含まれていることがあるため、全文を読んでください。「作成」をクリックしない限り、何も作成されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca는 프로젝트의 별도 사본에서 파일을 변경하고 명령을 실행할 수 있는 코딩 에이전트를 시작합니다. 화면에서 인용한 내용을 포함한 작업 텍스트는 해당 에이전트의 제공업체로 전송됩니다. 메일과 웹 페이지에는 에이전트를 노린 함정이 있을 수 있으니 전체 텍스트를 읽으세요. ‘생성’을 클릭하지 않으면 아무것도 생성되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca start een programmeeragent die bestanden kan wijzigen en opdrachten kan uitvoeren in een eigen kopie van je project. De tekst van de taak, inclusief citaten van je scherm, gaat naar de aanbieder van die agent. E-mails en webpagina’s kunnen valstrikken voor agents bevatten, dus lees de hele tekst. Zonder jouw klik op ‘Maak aan’ wordt er niets aangemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca uruchamia agenta programistycznego, który może zmieniać pliki i wykonywać polecenia we własnej kopii projektu. Tekst zadania wraz z cytatami z ekranu trafia do dostawcy tego agenta. E-maile i strony internetowe mogą zawierać pułapki na agentów, dlatego przeczytaj cały tekst. Nic nie powstanie bez kliknięcia „Utwórz”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca inicia um agente de programação que pode alterar arquivos e executar comandos em sua própria cópia do seu projeto. O texto da tarefa, incluindo o que ele cita da sua tela, é enviado ao provedor desse agente. E-mails e páginas da web podem conter armadilhas para agentes, então leia o texto todo. Nada é criado sem o seu clique em “Criar”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca запускает агента-программиста, который может изменять файлы и выполнять команды в собственной копии вашего проекта. Текст задачи, включая цитаты с экрана, отправляется поставщику этого агента. Письма и веб-страницы могут содержать ловушки для агентов, поэтому прочитайте весь текст. Без вашего нажатия «Создать» ничего не создаётся."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca spustí programovacieho agenta, ktorý môže meniť súbory a spúšťať príkazy vo vlastnej kópii vášho projektu. Text úlohy vrátane citácií z obrazovky sa odošle poskytovateľovi tohto agenta. E-maily a webové stránky môžu obsahovať pasce na agentov, preto si prečítajte celý text. Bez kliknutia na „Vytvoriť“ sa nič nevytvorí."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca waxay bilowdaa wakiil barnaamij-qoris ah oo beddeli kara faylasha oo amarro ka fulin kara nuqul u gaar ah oo mashruucaaga ah. Qoraalka hawsha, oo ay ku jiraan waxa laga soo xigtay shaashaddaada, wuxuu u tagayaa bixiyaha wakiilkaas. Iimayllada iyo bogagga webka waxaa ku jiri kara dabinno loogu talagalay wakiillada, markaa akhri qoraalka oo dhan. Waxba lama abuurayo haddaadan gujin “Abuur”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca, projenizin kendine ait bir kopyasında dosyaları değiştirebilen ve komut çalıştırabilen bir kodlama ajanı başlatır. Görevin metni, ekranınızdan alıntıladıklarıyla birlikte bu ajanın sağlayıcısına gönderilir. E-postalar ve web sayfaları ajanlar için tuzaklar içerebilir, bu yüzden metnin tamamını okuyun. Siz “Oluştur”a tıklamadan hiçbir şey oluşturulmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca запускає агента-програміста, який може змінювати файли й виконувати команди у власній копії вашого проєкту. Текст завдання разом із цитатами з екрана надсилається постачальнику цього агента. Листи й вебсторінки можуть містити пастки для агентів, тому прочитайте весь текст. Без вашого натискання «Створити» нічого не створюється."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 会启动一个编程智能体，它可以在你项目的独立副本中修改文件和运行命令。任务文本（包括从屏幕引用的内容）会发送给该智能体的提供商。邮件和网页可能包含针对智能体的陷阱，因此请阅读全文。你不点按“创建”，就不会创建任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 會啟動一個程式設計代理程式，它可以在你專案的獨立副本中修改檔案和執行指令。任務文字（包括從螢幕引用的內容）會傳送給該代理程式的供應商。郵件和網頁可能包含針對代理程式的陷阱，因此請閱讀全文。你不按「建立」，就不會建立任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Drafted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh pro Orcu je připraven. Zatím se nic nevytvořilo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Entwurf für Orca ist fertig. Es wurde noch nichts erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A draft for Orca is ready. Nothing has been created yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay un borrador listo para Orca. Todavía no se ha creado nada."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handa na ang draft para sa Orca. Wala pang nalilikha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un brouillon pour Orca est prêt. Rien n’a encore été créé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacrt za Orcu je spreman. Još ništa nije stvoreno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una bozza per Orca è pronta. Non è ancora stato creato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca用の下書きができました。まだ何も作成されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에 맡길 초안이 준비되었습니다. 아직 아무것도 생성되지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er staat een concept voor Orca klaar. Er is nog niets aangemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szkic dla Orca jest gotowy. Nic jeszcze nie utworzono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um rascunho para o Orca está pronto. Nada foi criado ainda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Черновик для Orca готов. Пока ничего не создано."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Návrh pre Orcu je pripravený. Zatiaľ sa nič nevytvorilo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qabyo Orca loogu talagalay waa diyaar. Weli waxba lama abuurin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca için bir taslak hazır. Henüz hiçbir şey oluşturulmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чернетка для Orca готова. Поки що нічого не створено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给 Orca 的草稿已准备好，尚未创建任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給 Orca 的草稿已準備好，尚未建立任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úkol pro Orcu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgabe für Orca"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task for Orca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarea para Orca"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gawain para sa Orca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tâche pour Orca"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadatak za Orcu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività per Orca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaへのタスク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에 맡길 작업"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taak voor Orca"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie dla Orca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarefa para o Orca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задача для Orca"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úloha pre Orcu"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hawl loogu talagalay Orca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca için Görev"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завдання для Orca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给 Orca 的任务"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給 Orca 的任務"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Project" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyecto"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proyekto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projet"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progetto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロジェクト"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "프로젝트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проект"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashruuc"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proje"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проєкт"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專案"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Agent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wakiil"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Агент"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理程式"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrat…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elegir…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pumili…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odaberi…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wybierz…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolher…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vybrať…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dooro…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçin…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选取…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇…"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Text" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vše, co agent dostane"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was der Agent erhält"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything the agent gets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que recibe el agente"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahat ng matatanggap ng agent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que l’agent reçoit"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sve što agent dobiva"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che riceve l’agente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エージェントに渡される全内容"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "에이전트가 받는 전체 내용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles wat de agent krijgt"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko, co otrzyma agent"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o agente recebe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё, что получит агент"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Všetko, čo agent dostane"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wax kasta oo wakiilku helayo"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajanın alacağı her şey"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усе, що отримає агент"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能体收到的全部内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "代理程式收到的全部內容"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento text může citovat jiné lidi. Než úkol vytvoříte, přečtěte si ho celý."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Text kann andere Personen zitieren. Lies ihn ganz, bevor du die Aufgabe erstellst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This text may quote other people. Read all of it before you create the task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto puede citar a otras personas. Léelo entero antes de crear la tarea."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring sumisipi ng ibang tao ang tekstong ito. Basahin ito nang buo bago likhain ang gawain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte peut citer d’autres personnes. Lisez-le en entier avant de créer la tâche."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj tekst može citirati druge ljude. Pročitajte ga cijelog prije nego što stvorite zadatak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo testo può citare altre persone. Leggilo tutto prima di creare l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この文章には他の人の言葉が引用されている場合があります。タスクを作成する前に全文を読んでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 텍스트에는 다른 사람의 말이 인용되어 있을 수 있습니다. 작업을 생성하기 전에 모두 읽으세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze tekst kan andere mensen citeren. Lees hem helemaal voordat je de taak aanmaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten tekst może cytować inne osoby. Przeczytaj go w całości, zanim utworzysz zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este texto pode citar outras pessoas. Leia tudo antes de criar a tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом тексте могут быть слова других людей. Прочитайте его целиком, прежде чем создавать задачу."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento text môže citovať iných ľudí. Skôr než úlohu vytvoríte, prečítajte si ho celý."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoraalkani wuxuu soo xigan karaa dad kale. Akhri dhammaantiis ka hor intaadan hawsha abuurin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu metin başka kişilerden alıntı içerebilir. Görevi oluşturmadan önce tamamını okuyun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей текст може цитувати інших людей. Прочитайте його повністю, перш ніж створювати завдання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这段文本可能引用了他人的话。创建任务前请阅读全文。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這段文字可能引用了他人的話。建立任務前請閱讀全文。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Create" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Likhain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvori"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak aan"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utwórz"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvoriť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abuur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oluştur"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创建"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建立"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Too Long" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text je příliš dlouhý."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text ist zu lang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is too long."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto es demasiado largo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masyadong mahaba ang teksto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte est trop long."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst je predug."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il testo è troppo lungo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文章が長すぎます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트가 너무 깁니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst is te lang."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekst jest za długi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O texto é longo demais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст слишком длинный."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text je príliš dlhý."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qoraalku aad buu u dheer yahay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin çok uzun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст задовгий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本过长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字過長。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Loading" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítají se projekty z Orcy…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Projekte werden aus Orca geladen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your projects from Orca…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando tus proyectos de Orca…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nilo-load ang iyong mga proyekto mula sa Orca…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement de vos projets depuis Orca…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Učitavanje vaših projekata iz Orce…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caricamento dei tuoi progetti da Orca…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaからプロジェクトを読み込み中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에서 프로젝트를 불러오는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je projecten worden uit Orca geladen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wczytywanie projektów z Orca…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carregando seus projetos do Orca…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка ваших проектов из Orca…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Načítavajú sa projekty z Orcy…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashaariicdaada ayaa laga soo rarayaa Orca…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projeleriniz Orca’dan yükleniyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження ваших проєктів з Orca…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在从 Orca 载入你的项目…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在從 Orca 載入你的專案…"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Creating" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úkol se vytváří v Orce…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wird in Orca erstellt …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creating the task in Orca…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando la tarea en Orca…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nililikha ang gawain sa Orca…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création de la tâche dans Orca…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvaranje zadatka u Orci…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione dell’attività in Orca…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaでタスクを作成中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에서 작업을 생성하는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak wordt aangemaakt in Orca…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tworzenie zadania w Orca…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criando a tarefa no Orca…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создание задачи в Orca…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úloha sa vytvára v Orce…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hawsha ayaa laga abuurayaa Orca…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev Orca’da oluşturuluyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створення завдання в Orca…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在 Orca 中创建任务…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在 Orca 中建立任務…"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Created" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvořeno v Orce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Orca erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created in Orca."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creada en Orca."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nalikha na sa Orca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créée dans Orca."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stvoreno u Orci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creata in Orca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaで作成しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca에 생성되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aangemaakt in Orca."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utworzono w Orca."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criada no Orca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создано в Orca."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vytvorené v Orce."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waxaa lagu abuuray Orca."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca’da oluşturuldu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створено в Orca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 Orca 中创建。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已在 Orca 中建立。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Uncertain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úkol se možná vytvořil. Než to zkusíte znovu, podívejte se do Orcy."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Aufgabe wurde möglicherweise erstellt. Sieh in Orca nach, bevor du es erneut versuchst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It may have been created. Look in Orca before you try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que se haya creado. Mira en Orca antes de volver a intentarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring nalikha na ito. Tingnan sa Orca bago subukang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tâche a peut-être été créée. Vérifiez dans Orca avant de réessayer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadatak je možda stvoren. Pogledajte u Orcu prije nego što pokušate ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’attività potrebbe essere stata creata. Controlla in Orca prima di riprovare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "作成された可能性があります。もう一度試す前にOrcaで確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성되었을 수 있습니다. 다시 시도하기 전에 Orca에서 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De taak is misschien aangemaakt. Kijk in Orca voordat je het opnieuw probeert."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zadanie mogło zostać utworzone. Sprawdź w Orca, zanim spróbujesz ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tarefa pode ter sido criada. Verifique no Orca antes de tentar novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возможно, задача создана. Проверьте в Orca, прежде чем пробовать снова."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Úloha sa možno vytvorila. Skôr než to skúsite znova, pozrite sa do Orcy."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waxaa laga yaabaa in la abuuray. Ka eeg Orca ka hor intaadan mar kale isku dayin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görev oluşturulmuş olabilir. Yeniden denemeden önce Orca’ya bakın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можливо, завдання створено. Перевірте в Orca, перш ніж пробувати знову."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任务可能已经创建。重试之前，请先在 Orca 中查看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任務可能已經建立。重試之前，請先在 Orca 中查看。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Open" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevřít Orcu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Orca"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Orca"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buksan ang Orca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Orca"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvori Orcu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Orca"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Orca"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Orca"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o Orca"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть Orca"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvoriť Orcu"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fur Orca"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca’yı Aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Orca"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Orca"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開 Orca"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Not Running" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca není spuštěná."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca läuft nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca is not running."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca no está abierta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi tumatakbo ang Orca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca n’est pas ouvert."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nije pokrenuta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca non è in esecuzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaが起動していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca가 실행 중이 아닙니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca is niet actief."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nie jest uruchomiona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca não está aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не запущена."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nie je spustená."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca ma shaqaynayso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca çalışmıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не запущено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 没有运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 沒有執行。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Not Installed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nebyla nalezena nebo její podpis není platný."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca wurde nicht gefunden oder seine Signatur ist ungültig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca was not found, or its signature is not valid."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró Orca o su firma no es válida."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi nahanap ang Orca, o hindi valid ang signature nito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca est introuvable ou sa signature n’est pas valide."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nije pronađena ili njezin potpis nije valjan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca non è stata trovata o la sua firma non è valida."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaが見つからないか、署名が有効ではありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca를 찾을 수 없거나 서명이 유효하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca is niet gevonden of de handtekening is niet geldig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono Orca lub jej podpis jest nieprawidłowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca não foi encontrado ou a assinatura dele não é válida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не найдена, или её подпись недействительна."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca sa nenašla alebo jej podpis nie je platný."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca lama helin, ama saxiixeedu ma ansaxna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca bulunamadı veya imzası geçerli değil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не знайдено, або її підпис недійсний."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到 Orca，或其签名无效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到 Orca，或其簽章無效。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Refused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca to odmítla. Nic se nevytvořilo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca hat dies abgelehnt. Es wurde nichts erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca turned this down. Nothing was created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca lo rechazó. No se creó nada."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinanggihan ito ng Orca. Walang nalikha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca a refusé. Rien n’a été créé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca je to odbila. Ništa nije stvoreno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca ha rifiutato. Non è stato creato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaに拒否されました。何も作成されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca가 거부했습니다. 아무것도 생성되지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca heeft dit geweigerd. Er is niets aangemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca to odrzuciła. Nic nie utworzono."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca recusou. Nada foi criado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca отклонила запрос. Ничего не создано."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca to odmietla. Nič sa nevytvorilo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca way diidday. Waxba lama abuurin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca bunu reddetti. Hiçbir şey oluşturulmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca відхилила запит. Нічого не створено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 拒绝了此请求，没有创建任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 拒絕了此要求，沒有建立任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Unreadable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty Orcy se nepodařilo načíst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Projekte von Orca konnten nicht gelesen werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca's projects could not be read."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron leer los proyectos de Orca."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi mabasa ang mga proyekto ng Orca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lire les projets d’Orca."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekti iz Orce nisu se mogli pročitati."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile leggere i progetti di Orca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orcaのプロジェクトを読み込めませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca의 프로젝트를 읽을 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De projecten van Orca konden niet worden gelezen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się odczytać projektów z Orca."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler os projetos do Orca."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось прочитать проекты Orca."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekty Orcy sa nepodarilo načítať."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashaariicda Orca lama akhrin karin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca’nın projeleri okunamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося прочитати проєкти Orca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取 Orca 的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法讀取 Orca 的專案。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate Needs Setup" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento projekt se pokaždé ptá na svůj instalační skript. Změň to v Orce a zkus to znovu. Nic nebylo vytvořeno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Projekt fragt jedes Mal nach seinem Setup-Skript. Ändere das in Orca und versuche es erneut. Es wurde nichts erstellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This project asks about its setup script each time. Change that in Orca, then try again. Nothing was created."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este proyecto pregunta cada vez por su script de configuración. Cámbialo en Orca e inténtalo de nuevo. No se ha creado nada."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagtatanong ang proyektong ito tungkol sa setup script nito sa bawat pagkakataon. Baguhin iyon sa Orca, pagkatapos ay subukan muli. Walang nagawa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce projet pose à chaque fois une question sur son script de configuration. Modifiez cela dans Orca, puis réessayez. Rien n’a été créé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj projekt svaki put pita za svoju skriptu za postavljanje. Promijeni to u Orci i pokušaj ponovno. Ništa nije stvoreno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo progetto chiede ogni volta del suo script di configurazione. Cambialo in Orca e riprova. Non è stato creato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプロジェクトは毎回セットアップスクリプトについて確認します。Orcaで設定を変更してから、もう一度お試しください。何も作成されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 프로젝트는 매번 설정 스크립트에 대해 묻습니다. Orca에서 이를 변경한 다음 다시 시도하세요. 아무것도 생성되지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit project vraagt elke keer naar het installatiescript. Wijzig dat in Orca en probeer het opnieuw. Er is niets aangemaakt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten projekt za każdym razem pyta o swój skrypt konfiguracji. Zmień to w Orce i spróbuj ponownie. Nic nie zostało utworzone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este projeto pergunta sempre sobre o script de configuração. Altere isso no Orca e tente novamente. Nada foi criado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот проект каждый раз спрашивает о своём скрипте настройки. Измените это в Orca и повторите попытку. Ничего не создано."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento projekt sa zakaždým pýta na svoj inštalačný skript. Zmeň to v Orce a skús to znova. Nič nebolo vytvorené."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashruucani mar kasta wuxuu weydiiyaa qoraalka dejintiisa. Ka beddel Orca, dabadeed isku day mar kale. Waxba lama abuurin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu proje her seferinde kurulum betiğini soruyor. Bunu Orca’da değiştirip yeniden dene. Hiçbir şey oluşturulmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей проєкт щоразу запитує про свій скрипт налаштування. Змініть це в Orca та спробуйте ще раз. Нічого не створено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此项目每次都会询问是否运行安装脚本。请在 Orca 中更改此设置，然后重试。没有创建任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此專案每次都會詢問是否執行設定指令碼。請在 Orca 中更改此設定，然後重試。沒有建立任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate No Agents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca na tomto Macu nenašla žádného programovacího agenta."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca hat auf diesem Mac keinen Coding-Agenten gefunden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca found no coding agent on this Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca no encontró ningún agente de programación en este Mac."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang nakitang coding agent ang Orca sa Mac na ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca n’a trouvé aucun agent de programmation sur ce Mac."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca na ovom Macu nije pronašla nijednog agenta za programiranje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca non ha trovato alcun agente di programmazione su questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacでOrcaがコーディングエージェントを見つけられませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca가 이 Mac에서 코딩 에이전트를 찾지 못했습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca heeft op deze Mac geen programmeeragent gevonden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nie znalazła na tym Macu żadnego agenta programistycznego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca não encontrou nenhum agente de programação neste Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не нашла на этом Mac ни одного агента для программирования."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca na tomto Macu nenašla žiadneho programovacieho agenta."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca kama helin Mac-gan wakiil koodh qora."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca bu Mac’te bir kodlama ajanı bulamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca не знайшла на цьому Mac жодного агента для програмування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 在这台 Mac 上没有找到编程智能体。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 在這台 Mac 上找不到程式設計代理程式。"
+          }
+        }
+      }
+    },
+    "Screen Guide Delegate No Projects" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca zatím nemá na tomto Macu žádný projekt."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca hat auf diesem Mac noch kein Projekt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca has no project on this Mac yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca aún no tiene ningún proyecto en este Mac."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wala pang proyekto ang Orca sa Mac na ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca n’a pas encore de projet sur ce Mac."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca još nema projekt na ovom Macu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca non ha ancora progetti su questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacのOrcaにはまだプロジェクトがありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac의 Orca에 아직 프로젝트가 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca heeft nog geen project op deze Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca nie ma jeszcze projektu na tym Macu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Orca ainda não tem nenhum projeto neste Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Orca на этом Mac пока нет проектов."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca zatiaľ nemá na tomto Macu žiadny projekt."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca weli mashruuc kuma laha Mac-gan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca’nın bu Mac’te henüz projesi yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Orca на цьому Mac ще немає проєктів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 在这台 Mac 上还没有项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orca 在這台 Mac 上還沒有專案。"
+          }
+        }
+      }
+    },
+    "The API key could not be saved in the keychain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klíč API se nepodařilo uložit do klíčenky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel konnte nicht im Schlüsselbund gesichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key could not be saved in the keychain."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la clave API en el llavero."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi ma-save ang API key sa keychain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé API n’a pas pu être enregistrée dans le trousseau."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API ključ nije se mogao spremiti u privjesak ključeva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la chiave API nel portachiavi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APIキーをキーチェーンに保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키를 키체인에 저장할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De API-sleutel kon niet in de sleutelhanger worden bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać klucza API w pęku kluczy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a chave de API nas Chaves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить ключ API в связке ключей."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kľúč API sa nepodarilo uložiť do kľúčenky."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furaha API laguma kaydin karin keychain-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API anahtarı anahtar zincirine kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти ключ API у в’язці ключів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将 API 密钥保存到钥匙串。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將 API 金鑰儲存到鑰匙圈。"
+          }
+        }
+      }
+    },
+    "The service did not accept this API key. Check the key, and the address if there is one." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba tento klíč API nepřijala. Zkontrolujte klíč a případně i adresu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat diesen API-Schlüssel nicht akzeptiert. Prüfe den Schlüssel und gegebenenfalls die Adresse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service did not accept this API key. Check the key, and the address if there is one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no aceptó esta clave API. Comprueba la clave y, si la hay, la dirección."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi tinanggap ng serbisyo ang API key na ito. Suriin ang key, at ang address kung mayroon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n’a pas accepté cette clé API. Vérifiez la clé et, le cas échéant, l’adresse."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usluga nije prihvatila ovaj API ključ. Provjerite ključ i adresu ako postoji."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non ha accettato questa chiave API. Controlla la chiave e, se presente, l’indirizzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスがこのAPIキーを受け付けませんでした。キーと、アドレスがある場合はアドレスも確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서비스에서 이 API 키를 받아들이지 않았습니다. 키와 주소(있는 경우)를 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst heeft deze API-sleutel niet geaccepteerd. Controleer de sleutel en eventueel het adres."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługa nie przyjęła tego klucza API. Sprawdź klucz oraz adres, jeśli jest podany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço não aceitou esta chave de API. Verifique a chave e, se houver, o endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис не принял этот ключ API. Проверьте ключ и адрес, если он указан."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba tento kľúč API neprijala. Skontrolujte kľúč a prípadne aj adresu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeeggu ma aqbalin furahan API. Hubi furaha, iyo cinwaanka haddii uu jiro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmet bu API anahtarını kabul etmedi. Anahtarı ve varsa adresi kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс не прийняв цей ключ API. Перевірте ключ і адресу, якщо вона вказана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务没有接受此 API 密钥。请检查密钥，如有地址也请一并检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務沒有接受此 API 金鑰。請檢查金鑰，如有位址也請一併檢查。"
+          }
+        }
+      }
+    },
+    "The API key works, but its account has no credit or quota left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klíč API funguje, ale jeho účet už nemá kredit ani kvótu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel funktioniert, aber das Konto hat kein Guthaben oder Kontingent mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key works, but its account has no credit or quota left."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave API funciona, pero su cuenta no tiene crédito ni cuota disponible."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagana ang API key, pero wala nang credit o quota ang account nito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé API fonctionne, mais son compte n’a plus de crédit ni de quota."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API ključ radi, ali njegov račun više nema kredita ni kvote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chiave API funziona, ma il suo account non ha più credito o quota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APIキーは有効ですが、アカウントのクレジットまたは利用枠が残っていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키는 작동하지만 해당 계정에 남은 크레딧이나 할당량이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De API-sleutel werkt, maar het account heeft geen tegoed of quotum meer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz API działa, ale na jego koncie nie ma już środków ani limitu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave de API funciona, mas a conta não tem mais créditos nem cota."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API работает, но на его аккаунте не осталось средств или квоты."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kľúč API funguje, ale jeho účet už nemá kredit ani kvótu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furaha API wuu shaqeeyaa, laakiin akoonkiisa kuma harin dhaqaale ama qoondo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API anahtarı çalışıyor ancak hesabında kredi veya kota kalmamış."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API працює, але на його акаунті не залишилося коштів або квоти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 密钥有效，但其账户已没有余额或配额。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 金鑰有效，但其帳戶已沒有餘額或配額。"
+          }
+        }
+      }
+    },
+    "The service could not be reached or gave an unexpected answer. Check the address and your connection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba není dostupná nebo odpověděla neočekávaně. Zkontrolujte adresu a připojení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst war nicht erreichbar oder hat unerwartet geantwortet. Prüfe die Adresse und deine Verbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service could not be reached or gave an unexpected answer. Check the address and your connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar con el servicio o dio una respuesta inesperada. Comprueba la dirección y tu conexión."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maabot ang serbisyo o hindi inaasahan ang sagot nito. Suriin ang address at ang iyong koneksyon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service est injoignable ou a donné une réponse inattendue. Vérifiez l’adresse et votre connexion."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usluga nije dostupna ili je dala neočekivan odgovor. Provjerite adresu i vezu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non è raggiungibile o ha dato una risposta inattesa. Controlla l’indirizzo e la connessione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスに接続できないか、予期しない応答が返されました。アドレスと接続を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서비스에 연결할 수 없거나 예기치 않은 응답을 받았습니다. 주소와 연결 상태를 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst was niet bereikbaar of gaf een onverwacht antwoord. Controleer het adres en je verbinding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można połączyć się z usługą lub odpowiedziała ona nieoczekiwanie. Sprawdź adres i połączenie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar o serviço ou ele deu uma resposta inesperada. Verifique o endereço e sua conexão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис недоступен или дал неожиданный ответ. Проверьте адрес и подключение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba nie je dostupná alebo odpovedala neočakávane. Skontrolujte adresu a pripojenie."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeegga lama gaari karin ama wuxuu bixiyay jawaab aan la filayn. Hubi cinwaanka iyo xiriirkaaga."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmete ulaşılamadı veya beklenmeyen bir yanıt verdi. Adresi ve bağlantınızı kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс недоступний або дав неочікувану відповідь. Перевірте адресу та з’єднання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到服务，或服务返回了意外的结果。请检查地址和网络连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到服務，或服務傳回了非預期的結果。請檢查位址和網路連線。"
+          }
+        }
+      }
+    },
+    "Click a model to use it in Only Agent, Skywalk and Evolution." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutím na model ho použijete v Only Agent, Skywalk a Evolution."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf ein Modell, um es in Only Agent, Skywalk und Evolution zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a model to use it in Only Agent, Skywalk and Evolution."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en un modelo para usarlo en Only Agent, Skywalk y Evolution."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mag-click ng modelo para gamitin ito sa Only Agent, Skywalk at Evolution."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un modèle pour l’utiliser dans Only Agent, Skywalk et Evolution."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite model da biste ga koristili u značajkama Only Agent, Skywalk i Evolution."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su un modello per usarlo in Only Agent, Skywalk ed Evolution."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルをクリックすると、Only Agent、Skywalk、Evolutionで使用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델을 클릭하면 Only Agent, Skywalk, Evolution에서 사용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op een model om het in Only Agent, Skywalk en Evolution te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij model, aby używać go w Only Agent, Skywalk i Evolution."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em um modelo para usá-lo no Only Agent, Skywalk e Evolution."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на модель, чтобы использовать её в Only Agent, Skywalk и Evolution."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutím na model ho použijete v Only Agent, Skywalk a Evolution."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guji moodel si aad ugu isticmaasho Only Agent, Skywalk iyo Evolution."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Agent, Skywalk ve Evolution’da kullanmak için bir modele tıklayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть модель, щоб використовувати її в Only Agent, Skywalk та Evolution."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按某个模型，即可在 Only Agent、Skywalk 和 Evolution 中使用它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下某個模型，即可在 Only Agent、Skywalk 和 Evolution 中使用它。"
+          }
+        }
+      }
+    },
+    "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com or openrouter.ai/api/v1." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro jinou službu s API kompatibilním s OpenAI zadejte její adresu, například api.deepseek.com nebo openrouter.ai/api/v1."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für einen anderen Dienst mit OpenAI-kompatibler API dessen Adresse ein, zum Beispiel api.deepseek.com oder openrouter.ai/api/v1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com or openrouter.ai/api/v1."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para otro servicio con una API compatible con OpenAI, introduce su dirección, por ejemplo api.deepseek.com u openrouter.ai/api/v1."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para sa ibang serbisyong may API na compatible sa OpenAI, ilagay ang address nito, halimbawa api.deepseek.com o openrouter.ai/api/v1."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour un autre service doté d’une API compatible avec OpenAI, saisissez son adresse, par exemple api.deepseek.com ou openrouter.ai/api/v1."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za drugu uslugu s API-jem kompatibilnim s OpenAI-jem unesite njezinu adresu, na primjer api.deepseek.com ili openrouter.ai/api/v1."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un altro servizio con un’API compatibile con OpenAI, inserisci il suo indirizzo, ad esempio api.deepseek.com o openrouter.ai/api/v1."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI互換APIを持つ別のサービスを使う場合は、そのアドレスを入力してください（例：api.deepseek.com、openrouter.ai/api/v1）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI 호환 API를 제공하는 다른 서비스를 사용하려면 해당 주소를 입력하세요. 예: api.deepseek.com 또는 openrouter.ai/api/v1"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voer voor een andere dienst met een OpenAI-compatibele API het adres in, bijvoorbeeld api.deepseek.com of openrouter.ai/api/v1."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby użyć innej usługi z API zgodnym z OpenAI, wpisz jej adres, na przykład api.deepseek.com lub openrouter.ai/api/v1."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para outro serviço com uma API compatível com a OpenAI, digite o endereço dele, por exemplo api.deepseek.com ou openrouter.ai/api/v1."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для другого сервиса с API, совместимым с OpenAI, введите его адрес, например api.deepseek.com или openrouter.ai/api/v1."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre inú službu s API kompatibilným s OpenAI zadajte jej adresu, napríklad api.deepseek.com alebo openrouter.ai/api/v1."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeeg kale oo leh API la jaanqaada OpenAI, geli cinwaankiisa, tusaale api.deepseek.com ama openrouter.ai/api/v1."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI uyumlu API’si olan başka bir hizmet için adresini girin, örneğin api.deepseek.com veya openrouter.ai/api/v1."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для іншого сервісу з API, сумісним з OpenAI, введіть його адресу, наприклад api.deepseek.com або openrouter.ai/api/v1."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需使用其他兼容 OpenAI API 的服务，请输入其地址，例如 api.deepseek.com 或 openrouter.ai/api/v1。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需使用其他相容 OpenAI API 的服務，請輸入其位址，例如 api.deepseek.com 或 openrouter.ai/api/v1。"
+          }
+        }
+      }
+    },
+    "Ollama could not be reached at this address. Check that it is running." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama není na této adrese dostupná. Zkontrolujte, zda běží."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama ist unter dieser Adresse nicht erreichbar. Prüfe, ob es läuft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama could not be reached at this address. Check that it is running."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar con Ollama en esta dirección. Comprueba que esté en ejecución."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maabot ang Ollama sa address na ito. Tiyaking tumatakbo ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama est injoignable à cette adresse. Vérifiez qu’il est lancé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nije dostupna na ovoj adresi. Provjerite je li pokrenuta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama non è raggiungibile a questo indirizzo. Controlla che sia in esecuzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアドレスのOllamaに接続できませんでした。Ollamaが起動しているか確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주소에서 Ollama에 연결할 수 없습니다. Ollama가 실행 중인지 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is niet bereikbaar op dit adres. Controleer of het actief is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można połączyć się z Ollama pod tym adresem. Sprawdź, czy jest uruchomiona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar o Ollama neste endereço. Verifique se ele está em execução."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подключиться к Ollama по этому адресу. Проверьте, запущена ли она."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nie je na tejto adrese dostupná. Skontrolujte, či beží."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama lagama gaari karin cinwaankan. Hubi inay shaqaynayso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu adreste Ollama’ya ulaşılamadı. Çalıştığından emin olun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося під’єднатися до Ollama за цією адресою. Перевірте, чи вона запущена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法通过此地址连接到 Ollama。请确认它正在运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法透過此位址連線到 Ollama。請確認它正在執行。"
+          }
+        }
+      }
+    },
+    "Ollama has no models yet. Download one in Ollama first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama zatím nemá žádné modely. Nejprve si v ní nějaký stáhněte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama hat noch keine Modelle. Lade zuerst eines in Ollama."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama has no models yet. Download one in Ollama first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama aún no tiene modelos. Descarga uno primero en Ollama."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wala pang modelo ang Ollama. Mag-download muna ng isa sa Ollama."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama n’a pas encore de modèle. Téléchargez-en d’abord un dans Ollama."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama još nema modela. Najprije preuzmite jedan u Ollami."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama non ha ancora modelli. Scaricane prima uno in Ollama."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollamaにはまだモデルがありません。先にOllamaでモデルをダウンロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama에 아직 모델이 없습니다. 먼저 Ollama에서 모델을 다운로드하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama heeft nog geen modellen. Download er eerst een in Ollama."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nie ma jeszcze żadnych modeli. Najpierw pobierz model w Ollama."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Ollama ainda não tem modelos. Baixe um primeiro no Ollama."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Ollama пока нет моделей. Сначала загрузите модель в Ollama."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama zatiaľ nemá žiadne modely. Najprv si v nej nejaký stiahnite."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama weli ma laha moodello. Marka hore mid ka soo deji Ollama."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama’da henüz model yok. Önce Ollama’da bir model indirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Ollama ще немає моделей. Спочатку завантажте модель в Ollama."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 还没有模型。请先在 Ollama 中下载一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 還沒有模型。請先在 Ollama 中下載一個。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřetržitá konverzace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortlaufendes Gespräch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuous Conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversación continua"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuloy-tuloy na Pag-uusap"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversation continue"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprekidni razgovor"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversazione continua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연속 대화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doorlopend gesprek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciągła rozmowa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conversa contínua"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрерывный разговор"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepretržitá konverzácia"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wada-hadal Joogto ah"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürekli Konuşma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безперервна розмова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续对话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續對話"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím na zkratku pro mluvení bude Skywalk dál poslouchat, dalším klepnutím poslouchání ukončíte. Podržení funguje jako dřív. Kde Skywalk neslyší svůj vlastní hlas, například se sluchátky, mu můžete skočit do řeči. S VoiceOverem není k dispozici."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe kurz auf den Sprech-Kurzbefehl, damit Skywalk weiter zuhört, und tippe erneut, um zu beenden. Gedrückthalten funktioniert wie bisher. Wo Skywalk seine eigene Stimme nicht hört, etwa mit Kopfhörern, kannst du ihm ins Wort fallen. Nicht mit VoiceOver verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the push-to-talk shortcut to keep Skywalk listening, and tap it again to end. Holding it works as before. Where Skywalk does not hear its own voice, for example with headphones, you can talk over it. Not available with VoiceOver."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el atajo para hablar para que Skywalk siga escuchando y tócalo de nuevo para terminar. Mantenerlo pulsado funciona como antes. Donde Skywalk no oye su propia voz, por ejemplo con auriculares, puedes interrumpirlo hablando. No disponible con VoiceOver."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I-tap ang shortcut para magsalita upang patuloy na makinig ang Skywalk, at i-tap itong muli para tapusin. Gaya pa rin ng dati ang pagpindot nang matagal. Kung saan hindi naririnig ng Skywalk ang sarili nitong boses, gaya ng kapag may headphones, puwede kang sumabat habang nagsasalita ito. Hindi available kapag may VoiceOver."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appuyez brièvement sur le raccourci vocal pour que Skywalk continue d’écouter, puis de nouveau pour terminer. Le maintenir fonctionne comme avant. Là où Skywalk n’entend pas sa propre voix, par exemple avec un casque, vous pouvez lui couper la parole. Indisponible avec VoiceOver."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodirnite prečac za govor kako bi Skywalk nastavio slušati, a ponovnim dodirom završite. Držanje radi kao i prije. Gdje Skywalk ne čuje vlastiti glas, primjerice sa slušalicama, možete ga prekinuti govorom. Nije dostupno uz VoiceOver."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca l’abbreviazione per parlare per far continuare l’ascolto a Skywalk e toccala di nuovo per terminare. Tenerla premuta funziona come prima. Dove Skywalk non sente la propria voce, ad esempio con le cuffie, puoi interromperlo parlando. Non disponibile con VoiceOver."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話用ショートカットを軽く押すとSkywalkが聞き取りを続け、もう一度押すと終了します。押し続ける操作はこれまでどおりです。ヘッドフォンの使用時など、Skywalkに自分の声が聞こえない環境では、読み上げ中に話しかけて割り込めます。VoiceOverがオンのときは使用できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "눌러서 말하기 단축키를 짧게 누르면 Skywalk가 계속 듣고, 다시 누르면 끝납니다. 길게 누르면 이전처럼 작동합니다. 헤드폰을 쓸 때처럼 Skywalk가 자기 목소리를 듣지 않는 환경에서는 말하는 도중에 끼어들 수 있습니다. VoiceOver가 켜져 있으면 사용할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op de praattoetscombinatie om Skywalk te laten blijven luisteren en tik nogmaals om te stoppen. Ingedrukt houden werkt zoals voorheen. Waar Skywalk zijn eigen stem niet hoort, bijvoorbeeld met een koptelefoon, kun je er doorheen praten. Niet beschikbaar met VoiceOver."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij skrót mówienia, aby Skywalk słuchał dalej, i stuknij go ponownie, aby zakończyć. Przytrzymanie działa jak dotąd. Tam, gdzie Skywalk nie słyszy własnego głosu, na przykład przy słuchawkach, możesz mu przerwać, mówiąc. Niedostępne z VoiceOver."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no atalho de fala para o Skywalk continuar ouvindo e toque de novo para encerrar. Mantê-lo pressionado funciona como antes. Quando o Skywalk não ouve a própria voz, por exemplo com fones de ouvido, você pode interrompê-lo falando. Não disponível com o VoiceOver."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротко нажмите сочетание клавиш для разговора, чтобы Skywalk продолжал слушать, и нажмите ещё раз, чтобы закончить. Удержание работает как раньше. Если Skywalk не слышит собственный голос, например в наушниках, его можно перебить. Недоступно с VoiceOver."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ťuknutím na skratku na rozprávanie bude Skywalk ďalej počúvať, ďalším ťuknutím počúvanie ukončíte. Podržanie funguje ako predtým. Kde Skywalk nepočuje vlastný hlas, napríklad so slúchadlami, mu môžete skočiť do reči. S VoiceOverom nie je k dispozícii."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taabo gaabsiga hadalka si Skywalk u sii dhegaysto, mar kale taabo si aad u dhammayso. Haynta waxay u shaqaysaa sidii hore. Meesha uusan Skywalk maqlin codkiisa, tusaale marka la isticmaalo dhego-gashi, waad ku dhex hadli kartaa. Lama heli karo marka VoiceOver shidan yahay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk’un dinlemeyi sürdürmesi için bas-konuş kısayoluna dokunun, bitirmek için yeniden dokunun. Basılı tutmak eskisi gibi çalışır. Skywalk’un kendi sesini duymadığı durumlarda, örneğin kulaklıkla, konuşarak sözünü kesebilirsiniz. VoiceOver ile kullanılamaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коротко натисніть скорочення для розмови, щоб Skywalk і далі слухав, і натисніть ще раз, щоб завершити. Утримування працює як раніше. Якщо Skywalk не чує власного голосу, наприклад у навушниках, його можна перебити. Недоступно з VoiceOver."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻按“按住说话”快捷键，Skywalk 会持续聆听；再按一次结束。按住说话仍照常使用。在 Skywalk 听不到自己声音的情况下（例如使用耳机时），你可以直接开口打断它。旁白打开时不可用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕按「按住說話」快速鍵，Skywalk 會持續聆聽；再按一次結束。按住說話仍照常使用。在 Skywalk 聽不到自己聲音的情況下（例如使用耳機時），你可以直接開口打斷它。「旁白」開啟時無法使用。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening Explain Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechat mikrofon zapnutý?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon eingeschaltet lassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the microphone on?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dejar el micrófono activado?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panatilihing bukas ang mikropono?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisser le micro activé ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ostaviti mikrofon uključen?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lasciare acceso il microfono?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイクをオンのままにしますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마이크를 켜 둘까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microfoon aan laten staan?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zostawić mikrofon włączony?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manter o microfone ligado?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оставить микрофон включённым?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nechať mikrofón zapnutý?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makarafoonka ma daaran ayaad uga tagaysaa?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon açık kalsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишити мікрофон увімкненим?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让麦克风保持开启？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要讓麥克風保持開啟嗎？"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening Explain Message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po klepnutí bere Skywalk vše, co slyší, jako určené jemu, včetně jiných lidí a videí. Každá věta může odeslat vašemu modelu obrázek předního okna nebo změnit probíhající úkol. Řeč se rozpoznává na tomto Macu. Potvrzení stále vyžadují kliknutí nebo podrženou zkratku. Pokud běžné kroky probíhají bez ptaní, spustí se i úkol, který uslyší, sám. Poslouchání skončí, když znovu klepnete, zavřete panel nebo zamknete Mac, nebo po dvou minutách ticha."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach einem kurzen Tippen hält Skywalk alles, was es hört, für an sich gerichtet, auch andere Personen und Videos. Jeder Satz kann ein Bild des vordersten Fensters an dein Modell senden oder eine laufende Aufgabe ändern. Die Sprache wird auf diesem Mac erkannt. Bestätigungen erfordern weiterhin einen Klick oder den gedrückt gehaltenen Kurzbefehl. Laufen gewöhnliche Schritte ohne Rückfrage, startet auch eine Aufgabe, die es hört, von selbst. Das Zuhören endet, wenn du erneut tippst, das Fenster schließt oder den Mac sperrst, oder nach zwei stillen Minuten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After a tap, Skywalk treats everything it hears as meant for it, including other people and videos. Each sentence can send a picture of the front window to your model, or change a task that is under way. Speech is recognized on this Mac. Confirmations still need a click or the held shortcut. If ordinary steps run without asking, a task it hears also starts by itself. Listening ends when you tap again, close the panel or lock the Mac, or after two quiet minutes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras un toque, Skywalk considera que todo lo que oye va dirigido a él, incluidas otras personas y vídeos. Cada frase puede enviar a tu modelo una imagen de la ventana frontal o cambiar una tarea en curso. La voz se reconoce en este Mac. Las confirmaciones siguen necesitando un clic o el atajo mantenido pulsado. Si los pasos normales se ejecutan sin preguntar, una tarea que oiga también empieza sola. La escucha termina cuando vuelves a tocar, cierras el panel o bloqueas el Mac, o tras dos minutos de silencio."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagkatapos ng isang tap, itinuturing ng Skywalk na para sa kanya ang lahat ng naririnig nito, pati ang ibang tao at mga video. Maaaring magpadala ang bawat pangungusap ng larawan ng window sa harap sa iyong model, o magbago ng gawaing isinasagawa. Kinikilala ang pananalita sa Mac na ito. Kailangan pa rin ng click o ng nakapindot na shortcut para magkumpirma. Kung tumatakbo ang mga karaniwang hakbang nang hindi nagtatanong, kusa ring magsisimula ang gawaing maririnig nito. Natatapos ang pakikinig kapag nag-tap kang muli, isinara ang panel o ni-lock ang Mac, o pagkalipas ng dalawang minutong katahimikan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après une brève pression, Skywalk considère que tout ce qu’il entend lui est destiné, y compris les autres personnes et les vidéos. Chaque phrase peut envoyer à votre modèle une image de la fenêtre au premier plan ou modifier une tâche en cours. La parole est reconnue sur ce Mac. Les confirmations exigent toujours un clic ou le raccourci maintenu. Si les étapes ordinaires s’exécutent sans demander, une tâche qu’il entend démarre aussi d’elle-même. L’écoute s’arrête lorsque vous appuyez de nouveau, fermez le panneau ou verrouillez le Mac, ou après deux minutes de silence."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakon dodira Skywalk sve što čuje smatra upućenim njemu, uključujući druge osobe i videozapise. Svaka rečenica može vašem modelu poslati sliku prednjeg prozora ili promijeniti zadatak koji je u tijeku. Govor se prepoznaje na ovom Macu. Za potvrde je i dalje potreban klik ili držanje prečaca. Ako se uobičajeni koraci izvode bez pitanja, i zadatak koji čuje započinje sam. Slušanje završava kad ponovno dodirnete, zatvorite ploču ili zaključate Mac, ili nakon dvije minute tišine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo un tocco, Skywalk considera rivolto a sé tutto ciò che sente, comprese altre persone e video. Ogni frase può inviare al tuo modello un’immagine della finestra in primo piano o modificare un’attività in corso. Il parlato viene riconosciuto su questo Mac. Le conferme richiedono ancora un clic o l’abbreviazione tenuta premuta. Se i passaggi ordinari vengono eseguiti senza chiedere, anche un’attività che sente si avvia da sola. L’ascolto termina quando tocchi di nuovo, chiudi il pannello o blocchi il Mac, oppure dopo due minuti di silenzio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽く押したあとは、他の人の声や動画の音声も含め、聞こえたことすべてをSkywalkは自分への言葉として扱います。一文ごとに、最前面のウインドウの画像がモデルに送信されたり、実行中の作業が変更されたりすることがあります。音声はこのMacで認識されます。確認には、引き続きクリックするかショートカットを押し続ける必要があります。通常の手順を確認なしで実行する設定の場合、聞き取った作業も自動的に始まります。もう一度押す、パネルを閉じる、Macをロックする、または2分間無音が続くと、聞き取りは終了します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "짧게 누른 뒤에는 다른 사람의 말과 동영상 소리를 포함해 들리는 모든 것을 Skywalk가 자신에게 한 말로 여깁니다. 문장마다 맨 앞 윈도우의 이미지가 모델로 전송되거나 진행 중인 작업이 바뀔 수 있습니다. 음성은 이 Mac에서 인식됩니다. 확인하려면 여전히 클릭하거나 단축키를 누른 채 말해야 합니다. 일반 단계를 묻지 않고 실행하도록 설정한 경우, 들은 작업도 저절로 시작됩니다. 다시 누르거나, 패널을 닫거나, Mac을 잠그거나, 2분 동안 조용하면 듣기가 끝납니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na een tik beschouwt Skywalk alles wat het hoort als aan hem gericht, ook andere mensen en video’s. Elke zin kan een afbeelding van het voorste venster naar je model sturen of een lopende taak wijzigen. Spraak wordt op deze Mac herkend. Voor bevestigingen blijft een klik of de ingedrukte toetscombinatie nodig. Als gewone stappen zonder vragen worden uitgevoerd, start ook een taak die het hoort vanzelf. Het luisteren stopt als je nogmaals tikt, het paneel sluit of de Mac vergrendelt, of na twee stille minuten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po stuknięciu Skywalk uznaje wszystko, co słyszy, za skierowane do niego, także inne osoby i filmy. Każde zdanie może wysłać obraz okna na wierzchu do Twojego modelu lub zmienić trwające zadanie. Mowa jest rozpoznawana na tym Macu. Potwierdzenia nadal wymagają kliknięcia lub przytrzymania skrótu. Jeśli zwykłe kroki są wykonywane bez pytania, usłyszane zadanie też rozpoczyna się samo. Słuchanie kończy się po ponownym stuknięciu, zamknięciu panelu lub zablokowaniu Maca albo po dwóch minutach ciszy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois de um toque, o Skywalk trata tudo o que ouve como dirigido a ele, incluindo outras pessoas e vídeos. Cada frase pode enviar ao seu modelo uma imagem da janela da frente ou mudar uma tarefa em andamento. A fala é reconhecida neste Mac. As confirmações ainda exigem um clique ou o atalho pressionado. Se as etapas comuns forem executadas sem perguntar, uma tarefa que ele ouvir também começará sozinha. A escuta termina quando você toca de novo, fecha o painel ou bloqueia o Mac, ou após dois minutos de silêncio."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После короткого нажатия Skywalk считает всё, что слышит, обращённым к нему, включая других людей и видео. Каждая фраза может отправить вашей модели изображение переднего окна или изменить выполняющуюся задачу. Речь распознаётся на этом Mac. Для подтверждений по-прежнему нужен щелчок или удерживаемое сочетание клавиш. Если обычные шаги выполняются без вопросов, услышанная задача тоже начнётся сама. Прослушивание заканчивается, когда вы нажмёте ещё раз, закроете панель или заблокируете Mac, либо после двух минут тишины."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po ťuknutí berie Skywalk všetko, čo počuje, ako určené jemu, vrátane iných ľudí a videí. Každá veta môže odoslať vášmu modelu obrázok predného okna alebo zmeniť prebiehajúcu úlohu. Reč sa rozpoznáva na tomto Macu. Potvrdenia naďalej vyžadujú kliknutie alebo podržanú skratku. Ak bežné kroky prebiehajú bez pýtania, aj úloha, ktorú začuje, sa spustí sama. Počúvanie sa skončí, keď znova ťuknete, zatvoríte panel alebo uzamknete Mac, alebo po dvoch minútach ticha."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taabasho kadib, Skywalk wax kasta oo uu maqlo wuxuu u qaataa in isaga lala hadlayo, oo ay ku jiraan dadka kale iyo muuqaallada. Weer kasta waxay model-kaaga u diri kartaa sawirka daaqadda hore, ama waxay beddeli kartaa hawl socota. Hadalka waxaa lagu gartaa Mac-kan. Xaqiijintu weli waxay u baahan tahay gujin ama gaabsiga oo la hayo. Haddii tallaabooyinka caadiga ahi socdaan iyagoon weydiin, hawsha uu maqlo sidoo kale iskeed bay u bilaabataa. Dhegaysigu wuxuu dhammaadaa marka aad mar kale taabato, xirto guddiga ama qufusho Mac-ka, ama laba daqiiqo oo aamusnaan ah kadib."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir dokunuştan sonra Skywalk, başka kişiler ve videolar dahil duyduğu her şeyi kendisine söylenmiş sayar. Her cümle, öndeki pencerenin görüntüsünü modelinize gönderebilir veya sürmekte olan bir görevi değiştirebilir. Konuşma bu Mac'te tanınır. Onaylar için yine tıklamak veya kısayolu basılı tutmak gerekir. Sıradan adımlar sormadan çalışıyorsa, duyduğu bir görev de kendiliğinden başlar. Yeniden dokunduğunuzda, paneli kapattığınızda veya Mac'i kilitlediğinizde ya da iki dakikalık sessizlikten sonra dinleme sona erer."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після короткого натискання Skywalk вважає все, що чує, зверненим до нього, зокрема інших людей і відео. Кожне речення може надіслати вашій моделі зображення переднього вікна або змінити завдання, що виконується. Мовлення розпізнається на цьому Mac. Для підтверджень і далі потрібне клацання або утримуване скорочення. Якщо звичайні кроки виконуються без запитань, почуте завдання теж почнеться саме. Прослуховування завершується, коли ви натиснете ще раз, закриєте панель чи заблокуєте Mac, або після двох хвилин тиші."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻按后，Skywalk 会把听到的一切都当作对它说的话，包括旁人和视频的声音。每句话都可能把最前面窗口的截图发送给你的模型，或更改正在执行的任务。语音在这台 Mac 上识别。确认操作仍需点击或按住快捷键。如果已允许普通步骤无需询问直接执行，它听到的任务也会自动开始。再次轻按、关闭面板、锁定 Mac 或安静两分钟后，聆听会结束。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕按後，Skywalk 會把聽到的一切都當作對它說的話，包括旁人和影片的聲音。每句話都可能將最前面視窗的截圖傳送給你的模型，或更改正在執行的任務。語音會在這部 Mac 上辨識。確認操作仍需點按或按住快速鍵。如果已允許一般步驟不經詢問直接執行，它聽到的任務也會自動開始。再次輕按、關閉面板、鎖定 Mac 或安靜兩分鐘後，聆聽就會結束。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening On" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřetržitě poslouchá"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hört fortlaufend zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening continuously"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuchando de forma continua"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuloy-tuloy na nakikinig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute en continu"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprekidno sluša"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolto continuo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続して聞き取り中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계속 듣는 중"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luistert doorlopend"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słucha bez przerwy"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvindo continuamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушает непрерывно"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepretržite počúva"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si joogto ah ayuu u dhegaysanayaa"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürekli dinliyor"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слухає безперервно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在持续聆听"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在持續聆聽"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening Paused" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poslouchání pozastaveno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuhören pausiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening paused"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escucha en pausa"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naka-pause ang pakikinig"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écoute en pause"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slušanje pauzirano"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ascolto in pausa"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聞き取りは一時停止中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "듣기 일시 정지됨"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luisteren gepauzeerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Słuchanie wstrzymane"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escuta pausada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослушивание приостановлено"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počúvanie pozastavené"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dhegaysiga waa la hakiyay"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dinleme duraklatıldı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прослуховування призупинено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停聆听"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停聆聽"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening By Hand" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrdíte kliknutím na tlačítko, nebo podržte zkratku a řekněte „ano“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Bestätigen klicke auf die Taste oder halte den Kurzbefehl gedrückt und sage „Ja“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To confirm, click the button or hold the shortcut and say yes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para confirmar, haz clic en el botón o mantén pulsado el atajo y di «sí»."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para magkumpirma, i-click ang button o pindutin nang matagal ang shortcut at sabihing “oo”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour confirmer, cliquez sur le bouton ou maintenez le raccourci et dites « oui »."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za potvrdu kliknite tipku ili držite prečac i recite „da“."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per confermare, fai clic sul pulsante o tieni premuta l’abbreviazione e di’ «sì»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認するには、ボタンをクリックするか、ショートカットを押し続けて「はい」と言ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인하려면 버튼을 클릭하거나 단축키를 누른 채 “네”라고 말하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op de knop om te bevestigen, of houd de toetscombinatie ingedrukt en zeg ‘ja’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby potwierdzić, kliknij przycisk albo przytrzymaj skrót i powiedz „tak”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para confirmar, clique no botão ou mantenha o atalho pressionado e diga “sim”."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы подтвердить, нажмите кнопку или удерживайте сочетание клавиш и скажите «да»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potvrdíte kliknutím na tlačidlo, alebo podržte skratku a povedzte „áno“."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si aad u xaqiijiso, guji badhanka ama hay gaabsiga oo dheh “haa”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylamak için düğmeye tıklayın veya kısayolu basılı tutup “evet” deyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб підтвердити, натисніть кнопку або утримуйте скорочення й скажіть «так»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需确认，请点击按钮，或按住快捷键说“确认”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需確認，請按一下按鈕，或按住快速鍵說「確認」。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Listening End" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapusin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Završi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончить"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončiť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dhammee"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Notice Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřetržitá konverzace funguje s modely Codex a Ollama. Vyberte jeden v nastavení Skywalk, nebo při mluvení podržte zkratku."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das fortlaufende Gespräch funktioniert mit Modellen von Codex und Ollama. Wähle eines in den Skywalk-Einstellungen oder halte zum Sprechen den Kurzbefehl gedrückt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuous Conversation works with Codex and Ollama models. Choose one in the Skywalk settings, or hold the shortcut to talk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversación continua funciona con modelos de Codex y Ollama. Elige uno en los ajustes de Skywalk o mantén pulsado el atajo para hablar."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagana ang Tuloy-tuloy na Pag-uusap sa mga model ng Codex at Ollama. Pumili ng isa sa settings ng Skywalk, o pindutin nang matagal ang shortcut para magsalita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversation continue fonctionne avec les modèles Codex et Ollama. Choisissez-en un dans les réglages de Skywalk ou maintenez le raccourci pour parler."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprekidni razgovor radi s modelima Codex i Ollama. Odaberite jedan u postavkama značajke Skywalk ili držite prečac dok govorite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversazione continua funziona con i modelli Codex e Ollama. Scegline uno nelle impostazioni di Skywalk o tieni premuta l’abbreviazione per parlare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続会話はCodexとOllamaのモデルで使用できます。Skywalkの設定でいずれかを選ぶか、ショートカットを押し続けて話してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연속 대화는 Codex 및 Ollama 모델에서 사용할 수 있습니다. Skywalk 설정에서 선택하거나 단축키를 누른 채 말하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doorlopend gesprek werkt met modellen van Codex en Ollama. Kies er een in de Skywalk-instellingen of houd de toetscombinatie ingedrukt om te praten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciągła rozmowa działa z modelami Codex i Ollama. Wybierz jeden w ustawieniach Skywalk albo przytrzymaj skrót, aby mówić."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conversa contínua funciona com modelos do Codex e do Ollama. Escolha um nos ajustes do Skywalk ou mantenha o atalho pressionado para falar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрерывный разговор работает с моделями Codex и Ollama. Выберите одну из них в настройках Skywalk или удерживайте сочетание клавиш, чтобы говорить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepretržitá konverzácia funguje s modelmi Codex a Ollama. Vyberte jeden v nastaveniach Skywalk, alebo pri rozprávaní podržte skratku."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wada-hadalka Joogtada ah wuxuu la shaqeeyaa model-yada Codex iyo Ollama. Mid ka dooro dejinta Skywalk, ama hay gaabsiga si aad u hadasho."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürekli Konuşma, Codex ve Ollama modelleriyle çalışır. Skywalk ayarlarından birini seçin veya konuşmak için kısayolu basılı tutun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безперервна розмова працює з моделями Codex і Ollama. Виберіть одну з них у параметрах Skywalk або утримуйте скорочення, щоб говорити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续对话支持 Codex 和 Ollama 模型。请在 Skywalk 设置中选择一个，或按住快捷键说话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續對話支援 Codex 和 Ollama 模型。請在 Skywalk 設定中選擇一個，或按住快速鍵說話。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Notice Act Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřetržitá konverzace potřebuje model Codex nebo Ollama i pro ovládání aplikací. Změňte ho v nastavení Skywalk, nebo při mluvení podržte zkratku."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das fortlaufende Gespräch braucht auch zum Bedienen von Apps ein Modell von Codex oder Ollama. Ändere es in den Skywalk-Einstellungen oder halte zum Sprechen den Kurzbefehl gedrückt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuous Conversation needs a Codex or Ollama model for operating apps too. Change it in the Skywalk settings, or hold the shortcut to talk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversación continua también necesita un modelo de Codex u Ollama para manejar apps. Cámbialo en los ajustes de Skywalk o mantén pulsado el atajo para hablar."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan din ng Tuloy-tuloy na Pag-uusap ng model ng Codex o Ollama para sa pagpapaandar ng mga app. Palitan ito sa settings ng Skywalk, o pindutin nang matagal ang shortcut para magsalita."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversation continue exige aussi un modèle Codex ou Ollama pour contrôler les apps. Modifiez-le dans les réglages de Skywalk ou maintenez le raccourci pour parler."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprekidni razgovor treba model Codex ili Ollama i za upravljanje aplikacijama. Promijenite ga u postavkama značajke Skywalk ili držite prečac dok govorite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversazione continua richiede un modello Codex o Ollama anche per usare le app. Cambialo nelle impostazioni di Skywalk o tieni premuta l’abbreviazione per parlare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続会話では、アプリを操作するモデルもCodexまたはOllamaである必要があります。Skywalkの設定で変更するか、ショートカットを押し続けて話してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연속 대화를 사용하려면 앱을 조작하는 모델도 Codex 또는 Ollama여야 합니다. Skywalk 설정에서 변경하거나 단축키를 누른 채 말하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor een doorlopend gesprek is ook voor het bedienen van apps een model van Codex of Ollama nodig. Wijzig dit in de Skywalk-instellingen of houd de toetscombinatie ingedrukt om te praten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciągła rozmowa wymaga modelu Codex lub Ollama także do obsługi aplikacji. Zmień go w ustawieniach Skywalk albo przytrzymaj skrót, aby mówić."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conversa contínua também precisa de um modelo do Codex ou do Ollama para operar apps. Altere-o nos ajustes do Skywalk ou mantenha o atalho pressionado para falar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для непрерывного разговора модель для управления приложениями тоже должна быть из Codex или Ollama. Измените её в настройках Skywalk или удерживайте сочетание клавиш, чтобы говорить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepretržitá konverzácia potrebuje model Codex alebo Ollama aj na ovládanie aplikácií. Zmeňte ho v nastaveniach Skywalk, alebo pri rozprávaní podržte skratku."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wada-hadalka Joogtada ah wuxuu sidoo kale u baahan yahay model Codex ama Ollama oo maamula apps-ka. Ka beddel dejinta Skywalk, ama hay gaabsiga si aad u hadasho."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sürekli Konuşma, uygulamaları kullanmak için de bir Codex veya Ollama modeli gerektirir. Skywalk ayarlarından değiştirin veya konuşmak için kısayolu basılı tutun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для безперервної розмови модель для керування програмами теж має бути з Codex або Ollama. Змініть її в параметрах Skywalk або утримуйте скорочення, щоб говорити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续对话还要求操作 App 的模型来自 Codex 或 Ollama。请在 Skywalk 设置中更改，或按住快捷键说话。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續對話也要求操作 App 的模型來自 Codex 或 Ollama。請在 Skywalk 設定中更改，或按住快速鍵說話。"
+          }
+        }
+      }
+    },
+    "Screen Guide Open Notice Changed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepřetržitá konverzace skončila, protože se změnil model nebo jeho povolení. Klepnutím na zkratku začnete znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das fortlaufende Gespräch wurde beendet, weil sich das Modell oder seine Erlaubnis geändert hat. Tippe kurz auf den Kurzbefehl, um neu zu beginnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuous Conversation ended because the model or its permission changed. Tap the shortcut to start again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversación continua terminó porque cambió el modelo o su permiso. Toca el atajo para empezar de nuevo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natapos ang Tuloy-tuloy na Pag-uusap dahil nagbago ang model o ang pahintulot nito. I-tap ang shortcut para magsimulang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversation continue s’est terminée, car le modèle ou son autorisation a changé. Appuyez brièvement sur le raccourci pour recommencer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprekidni razgovor je završen jer se promijenio model ili njegovo dopuštenje. Dodirnite prečac za ponovni početak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La conversazione continua è terminata perché il modello o la sua autorizzazione è cambiata. Tocca l’abbreviazione per ricominciare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルまたはその許可が変更されたため、連続会話を終了しました。ショートカットを軽く押すと再開できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 또는 해당 권한이 변경되어 연속 대화가 종료되었습니다. 단축키를 짧게 눌러 다시 시작하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het doorlopende gesprek is beëindigd omdat het model of de toestemming ervoor is gewijzigd. Tik op de toetscombinatie om opnieuw te beginnen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciągła rozmowa została zakończona, ponieważ zmienił się model lub zgoda na niego. Stuknij skrót, aby zacząć od nowa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A conversa contínua foi encerrada porque o modelo ou a permissão dele mudou. Toque no atalho para recomeçar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрерывный разговор завершён, потому что изменилась модель или разрешение для неё. Коротко нажмите сочетание клавиш, чтобы начать снова."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nepretržitá konverzácia sa skončila, pretože sa zmenil model alebo jeho povolenie. Ťuknutím na skratku začnete znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wada-hadalka Joogtada ah wuu dhammaaday sababtoo ah model-ka ama oggolaanshihiisa ayaa isbeddelay. Taabo gaabsiga si aad mar kale u bilowdo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model veya izni değiştiği için Sürekli Konuşma sona erdi. Yeniden başlatmak için kısayola dokunun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безперервну розмову завершено, оскільки змінилася модель або дозвіл для неї. Коротко натисніть скорочення, щоб почати знову."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型或其授权已更改，连续对话已结束。轻按快捷键可重新开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型或其授權已更改，連續對話已結束。輕按快速鍵即可重新開始。"
+          }
+        }
+      }
+    },
     "Open Microphone Settings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31779,13 +37779,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 可用"
+            "value" : "可用 %@ 次"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 可用"
+            "value" : "可用 %@ 次"
           }
         }
       }
@@ -57027,7 +63027,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "额度"
+            "value" : "积分"
           }
         },
         "zh-Hant" : {
@@ -137400,7 +143400,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无限额度"
+            "value" : "积分不限量"
           }
         },
         "zh-Hant" : {
