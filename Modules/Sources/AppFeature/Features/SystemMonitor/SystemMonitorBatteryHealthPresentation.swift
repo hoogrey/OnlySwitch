@@ -50,6 +50,15 @@ enum SystemMonitorBatteryHealthPresentation {
         return result
     }
 
+    static func currentPowerPointIndex(
+        history: SystemMonitorHistory, points: [SystemMonitorBatteryPowerPoint]
+    ) -> Int? {
+        guard let watts = history.snapshots.last?.battery?.value?.health?.netPowerWatts, watts.isFinite else {
+            return nil
+        }
+        return points.indices.last
+    }
+
     static func powerDomain(points: [SystemMonitorBatteryPowerPoint]) -> ClosedRange<Double> {
         let values = points.map(\.watts).filter(\.isFinite)
         let lower = min(values.min() ?? 0, 0)

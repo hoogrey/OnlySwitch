@@ -1,4 +1,4 @@
-# OnlySwitch Local 3.17.0 validation
+# OnlySwitch Local 3.17.1 validation
 
 The macOS scheme targets macOS 14. Use Xcode 27.3 from the repository root. The focused tests below use the scheme's package graph and a separate build directory. They do not install the app.
 
@@ -34,7 +34,7 @@ xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
 | Area | Checks |
 | --- | --- |
 | Tailscale | Parse real pong syntax, reject malformed durations and untrusted regions, verify three-second probe timeout gaps, CLI deadline failures, latency at or above 1000 ms and the 30-result limit. Check jitter across adjacent replies, stale generations, address changes, account isolation and the redacted pasteboard payload. |
-| Battery | Inject power sources and check charging, discharging, full, unavailable and absent internal batteries. Verify capacity estimates, cycle count, adapter and signed battery power, temperature fallback, gaps in the 60-sample chart, local-only collection and compatibility with the existing remote format. |
+| Battery | Inject power sources and check charging, discharging, full, unavailable and absent internal batteries. Verify capacity estimates, cycle count, adapter and signed battery power, temperature fallback, local-only collection and compatibility with the existing remote format. Check that clicking the Battery Health heading toggles details once in both layouts. In the 60-sample chart, verify that gaps stay narrow and disconnected, and a missing final reading has no current marker. |
 | Settings | Match fixed labels in the current language and English, distinguish available controls by build and OS, repeat a jump on the same page and reject stale highlight completions. Resolve station data only on explicit navigation. |
 | Permissions | Inject system versions, enabled features, optional capabilities and authorization states. Verify refresh performs passive checks and a button press is required to open a system pane. |
 | Disk ejection | Inject the enumerator, preference store and operation. Cover APFS grouping, root snapshots, duplicate IDs, device-number reuse during a hardware query, changed membership, unreadable exclusions, cancellation and partial failure. |
@@ -47,6 +47,8 @@ For Tailscale, use a direct reply at 10 ms, a three-second probe timeout and a D
 The radio test times a request until the first nonempty body callback for a successful HTTP response. A server can leave the connection open. A response with no body must fail. If the server omits its content type, macOS can buffer short chunks for format detection. These measurements cover startup latency only. They do not predict sustained audio quality or bitrate.
 
 ## Local observations
+
+For 3.17.1, a separately compiled macOS host collected 60 valid live readings using `MacBatteryReader.live`, with a 20-second pause between two groups of 30. Both charts used the same readings. In the updated chart the gap took up 12 points of the 494-point plot. The Chinese, English and German README battery images are actual interface renders using synthetic sample data. The About images show build 350 and the release history recorded before publication.
 
 In 3.17.0, the Chinese, English and German battery and Tailscale screenshots show the compiled views with sample readings. The About screenshots show the new build and the public history as it stood before publication. The battery reader was checked on an Apple silicon Mac while charging. The device sampler was checked with a live peer over DERP, including replies above 1000 ms. The timing tests also cover cancellation, delayed replies and the cleanup of a CLI process that ignores the initial termination signal.
 

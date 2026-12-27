@@ -25,9 +25,17 @@ struct SystemMonitorPanelContainer: View {
 struct SystemMonitorPanelView: View {
     @Environment(\.colorScheme) private var colorScheme
     let store: StoreOf<SystemMonitorReducer>
-    @State private var preferences = Preferences.shared.systemMonitorPreferences
+    @State private var preferences: SystemMonitorPreferences
     @State var hoveredProcessRow: String?
     @FocusState var focusedProcessRow: String?
+
+    init(
+        store: StoreOf<SystemMonitorReducer>,
+        preferences: SystemMonitorPreferences = Preferences.shared.systemMonitorPreferences
+    ) {
+        self.store = store
+        _preferences = State(initialValue: preferences)
+    }
 
     var body: some View {
         @Bindable var store = store
@@ -189,6 +197,7 @@ struct SystemMonitorPanelView: View {
         ) {
             processRows(snapshot.processes, metric: .cpu, store: store)
         }
+        .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
     }
 
     private func memoryCard(
@@ -229,6 +238,7 @@ struct SystemMonitorPanelView: View {
                 ) {
                     processRows(snapshot.processes, metric: .memory, store: store)
                 }
+                .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
             case .unavailable:
                 Text("Unavailable".localized()).foregroundStyle(.secondary)
             }

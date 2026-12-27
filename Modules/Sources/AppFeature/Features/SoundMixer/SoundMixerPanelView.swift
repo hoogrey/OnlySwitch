@@ -137,51 +137,19 @@ struct SoundMixerPanelView: View {
 
     // MARK: Rows
 
-    private func speakerSymbol(for row: SoundMixerVM.AppRow) -> String {
-        if row.isMuted { return "speaker.slash.fill" }
-        if row.volume <= 0 { return "speaker.fill" }
-        if row.volume < 34 { return "speaker.wave.1.fill" }
-        if row.volume < 67 { return "speaker.wave.2.fill" }
-        return "speaker.wave.3.fill"
-    }
-
     private func appRow(_ row: SoundMixerVM.AppRow) -> some View {
         let expanded = vm.equalizerStore.apps[row.id]?.isExpanded ?? false
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 appIcon(row.icon)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(row.name).font(.system(size: 11)).lineLimit(1)
-                    MixerSlider(value: row.volume, height: 12, leadingSymbol: nil, trailingSymbol: nil,
-                                label: row.name,
-                                onChange: { vm.updateVolume($0, for: row.id, live: true) },
-                                onCommit: { vm.updateVolume($0, for: row.id, live: false) })
-                }
-                Button {
-                    vm.toggleMute(for: row.id)
-                } label: {
-                    Image(systemName: speakerSymbol(for: row))
-                        .font(.system(size: 10))
-                        .foregroundStyle(row.isMuted ? .secondary : .primary)
-                        .frame(width: 20, height: 20, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(row.isMuted ? "Unmute".localized() : "Mute".localized()))
-
-                Button {
-                    vm.equalizerStore.send(.toggleExpanded(row.id))
-                } label: {
-                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 20, height: 24)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(String(format: "Equalizer for %@".localized(), row.name))
-                .accessibilityLabel(Text(String(format: "Equalizer for %@".localized(), row.name)))
-                .accessibilityValue(Text(expanded ? "Expanded".localized() : "Collapsed".localized()))
+                SoundMixerAppControls(
+                    row: row,
+                    isExpanded: expanded,
+                    onToggleExpanded: { vm.equalizerStore.send(.toggleExpanded(row.id)) },
+                    onToggleMute: { vm.toggleMute(for: row.id) },
+                    onChange: { vm.updateVolume($0, for: row.id, live: true) },
+                    onCommit: { vm.updateVolume($0, for: row.id, live: false) }
+                )
             }
             OutputRoutingView(store: vm.outputRoutingStore, appID: row.id, appName: row.name,
                               localize: { $0.localized() })

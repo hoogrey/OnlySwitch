@@ -41,7 +41,7 @@ struct SystemMonitorBatteryHealthView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 6)
+            .padding(.bottom, 6)
         } label: {
             HStack {
                 Text("Battery Health".localized())
@@ -51,11 +51,12 @@ struct SystemMonitorBatteryHealthView: View {
                     Text("≈\(capacity)")
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .accessibilityLabel(Text("Estimated Maximum Capacity".localized()))
-                        .accessibilityValue(Text(capacity))
+                        .accessibilityLabel(Text(verbatim: "\("Estimated Maximum Capacity".localized()) \(capacity)"))
                 }
             }
+            .accessibilityElement(children: .combine)
         }
+        .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
     }
 
     private func fact(_ key: String, value: String?) -> some View {

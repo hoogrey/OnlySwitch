@@ -65,7 +65,7 @@ Desktop pet window creation and skin loading wait until the pet is enabled. Nigh
 
 The menu bar panel and Only Control opt into battery health through their local `MacSystemMonitorCollector`. The standalone status item and remote host use the default, which skips health sampling. The collector reuses the internal battery's power source description and existing sampling lifetime. It reads optional AppleSmartBattery properties, adapter details and, where needed, battery-specific Apple Silicon SMC sensors. These hardware interfaces vary by model. A missing field leaves the other readings and the original charge estimate intact.
 
-`SystemMonitorBattery.health` is an in-memory value excluded from the coding keys. The signed power graph reuses the last 60 monitor snapshots. Sampling stops, stream interruptions and missing readings break the line. No battery history is stored on disk or sent to OnlyRemote.
+`SystemMonitorBattery.health` is an in-memory value excluded from the coding keys. The signed power graph reuses the last 60 monitor snapshots. Sampling stops, stream interruptions and missing readings break the line. The chart compresses gaps on the time axis and uses the same elapsed-time scale across continuous segments. This changes only the display coordinates. No battery history is stored on disk or sent to OnlyRemote.
 
 ## Desktop pet agent activity
 

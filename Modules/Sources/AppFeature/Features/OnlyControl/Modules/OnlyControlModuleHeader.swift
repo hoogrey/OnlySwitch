@@ -3,13 +3,26 @@ import Extensions
 import OnlyControl
 import SwiftUI
 
-/// Title row of a summary module. The chevron opens the module's full tab.
+/// Title row of a summary module. The whole row opens the module's full tab.
 struct OnlyControlModuleHeader: View {
     let entry: OnlyControlCatalogEntry
     var showsDetails = true
     let onShowDetails: () -> Void
 
     var body: some View {
+        if showsDetails {
+            Button(action: onShowDetails) {
+                headerLabel.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Show Details".localized())
+            .accessibilityHint(Text("Show Details".localized()))
+        } else {
+            headerLabel
+        }
+    }
+
+    private var headerLabel: some View {
         HStack(spacing: 6) {
             icon
                 .frame(width: 16, height: 16)
@@ -19,12 +32,10 @@ struct OnlyControlModuleHeader: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
             if showsDetails {
-                Button("Show Details".localized(), systemImage: "chevron.right", action: onShowDetails)
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(.plain)
+                Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .help("Show Details".localized())
+                    .accessibilityHidden(true)
             }
         }
     }

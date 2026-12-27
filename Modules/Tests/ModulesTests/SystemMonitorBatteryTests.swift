@@ -117,7 +117,7 @@ struct SystemMonitorBatteryTests {
             "Battery", "Battery %@", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full",
             "Battery Health", "Estimated Maximum Capacity", "Cycle Count", "Net Battery Power", "Adapter Power",
             "Battery Temperature", "Battery power history", "Positive values mean charging, negative values mean discharging.",
-            "Power reported by the adapter, not the current draw.",
+            "Power reported by the adapter, not the current draw.", "Sampling gaps compressed",
         ] {
             let entry = try #require(strings[key], "Missing \(key)")
             #expect(entry["extractionState"] as? String == "manual")

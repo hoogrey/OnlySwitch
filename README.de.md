@@ -60,12 +60,12 @@ Drücke in den Einstellungen ⌘F, gib einen Suchbegriff ein und wähle einen Tr
 
 Auf Macs mit eingebauter Batterie zeigen Systemmonitor, Menüleistenanzeigen und Only Control den Ladestand, den Ladezustand und die vom System geschätzte Restzeit.
 
-### Batteriezustand in 3.17.0
+### Batteriezustand (seit 3.17.0)
 
-Öffne den Systemmonitor im Menüleistenfenster oder in Only Control und klappe **Batterie → Batteriezustand** auf. Das geht auch im Kompaktmodus. Falls die Karte fehlt, aktiviere „Batterie“ unter Einstellungen → Systemmonitor → Übersicht.
+Öffne den Systemmonitor im Menüleistenfenster oder in Only Control und klicke ab 3.17.1 auf die Überschrift **Batteriezustand**, um die Details ein- oder auszublenden. Die ganze Titelzeile ist auch im Kompaktmodus anklickbar. Falls die Karte fehlt, aktiviere „Batterie“ unter Einstellungen → Systemmonitor → Übersicht.
 
 - **Geschätzte maximale Kapazität** vergleicht die von der Batterie gemeldete Kapazität mit der Auslegungskapazität. Der Wert ist auf 100 % begrenzt und kann von den Systemeinstellungen abweichen. Die Karte zeigt auch Ladezyklen, Batterietemperatur und die vom Netzteil gemeldete verfügbare Leistung an.
-- **Nettoleistung der Batterie** ist beim Laden positiv und beim Entladen negativ. Das Diagramm hält die letzten 60 Messwerte im Arbeitsspeicher. Pausen und fehlende Messwerte erscheinen als Lücken. Aus der Batterie- oder Netzteilleistung allein lässt sich der Gesamtverbrauch des Mac nicht ablesen.
+- **Nettoleistung der Batterie** ist beim Laden positiv und beim Entladen negativ. Das Diagramm hält die letzten 60 Messwerte im Arbeitsspeicher. Ab 3.17.1 erscheinen Pausen und fehlende Messwerte als komprimierte Lücken in der Kurve, ohne Messwerte zu ergänzen. Innerhalb jedes Abschnitts entsprechen die Abstände der tatsächlich verstrichenen Zeit. Aus der Batterie- oder Netzteilleistung allein lässt sich der Gesamtverbrauch des Mac nicht ablesen.
 
 Die Karte erscheint nur auf Macs mit eingebauter Batterie. Fehlende Messwerte werden als „Nicht verfügbar“ angezeigt. Die Daten bleiben auf diesem Mac. Die separate Batterieanzeige in der Menüleiste löst keine zusätzlichen Messungen aus.
 
@@ -131,7 +131,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.17.0 (Build 349)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.17.1 (Build 350)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -147,7 +147,7 @@ Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-
 
 ![Über-Seite von OnlySwitch Local](doc/images/local/de/about.png)
 
-*Die Über-Seite in Local 3.17.0 (Build 349) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
+*Die Über-Seite in Local 3.17.1 (Build 350) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
 
 ## Daten und Migration
 

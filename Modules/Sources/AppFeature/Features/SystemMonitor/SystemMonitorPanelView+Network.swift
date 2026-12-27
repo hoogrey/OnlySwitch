@@ -36,8 +36,8 @@ extension SystemMonitorPanelView {
                     isExpanded: expansionBinding(for: .network, store: store)
                 ) {
                     networkDetails(network.details)
-                        .padding(.top, 6)
                 }
+                .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
             case .unavailable:
                 Text("Unavailable".localized()).foregroundStyle(.secondary)
             }
