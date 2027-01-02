@@ -31,6 +31,8 @@ final class OnlyControlWindow: NSPanel, NSWindowDelegate {
     var onVisibilityChanged: ((Bool) -> Void)?
     var outsideClickExclusionWindowNumbers = Set<Int>()
     var statusBarWindowNumber: Int?
+    /// A press on a menu bar item that opens, switches or closes this window itself.
+    var isOwnStatusItemClick: ((NSEvent) -> Bool)?
 
     private let onlyControlStore: StoreOf<OnlyControlReducer>
     var preventsOutsideClickDismissal: Bool {
@@ -244,7 +246,9 @@ final class OnlyControlWindow: NSPanel, NSWindowDelegate {
 
         globalMouseMonitor = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
-        ) { [weak self] _ in
+        ) { [weak self] event in
+            // Read now: the item can move before the task runs.
+            guard MainActor.assumeIsolated({ self?.isOwnStatusItemClick?(event) != true }) else { return }
             Task { @MainActor in
                 self?.dismissForOutsideClick()
             }
@@ -253,6 +257,7 @@ final class OnlyControlWindow: NSPanel, NSWindowDelegate {
         localMouseMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
         ) { [weak self] event in
+            guard MainActor.assumeIsolated({ self?.isOwnStatusItemClick?(event) != true }) else { return event }
             Task { @MainActor in
                 self?.handleLocalMouseDown(event)
             }
@@ -272,7 +277,8 @@ final class OnlyControlWindow: NSPanel, NSWindowDelegate {
     }
 
     private func handleLocalMouseDown(_ event: NSEvent) {
-        guard event.windowNumber != windowNumber,
+        // A confirmation sheet of this window has its own window number.
+        guard event.windowNumber != windowNumber, event.window?.sheetParent !== self,
               event.windowNumber != statusBarWindowNumber,
               !outsideClickExclusionWindowNumbers.contains(event.windowNumber) else {
             return

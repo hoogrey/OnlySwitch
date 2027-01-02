@@ -52,11 +52,17 @@ actor DesktopPetAgentLogMonitor {
     private let startedAt: Date
     private var cursors: [String: Cursor] = [:]
     private var knownPaths: [String] = []
+    private let inventoryLimit: Int
     private var codexInventory: [URL] = []
     private var codexRecentFiles: [String: Candidate] = [:]
     private var nextCodexInventoryAt = Date.distantPast
 
-    init(roots: Roots = .live(), startedAt: Date = Date()) {
+    init(
+        roots: Roots = .live(),
+        startedAt: Date = Date(),
+        inventoryLimit: Int = DesktopPetAgentLogMonitor.maximumDiscoveryEntries / 2
+    ) {
+        self.inventoryLimit = max(1, min(inventoryLimit, Self.maximumDiscoveryEntries / 2))
         self.roots = Roots(
             codex: roots.codex.standardizedFileURL.resolvingSymlinksInPath(),
             claude: roots.claude.standardizedFileURL.resolvingSymlinksInPath()
@@ -267,14 +273,16 @@ actor DesktopPetAgentLogMonitor {
             guard now >= nextCodexInventoryAt else { return }
             codexInventory = [roots.codex]
         }
-        var remaining = Self.maximumDiscoveryEntries / 2
-        while remaining > 0, let pendingURL = codexInventory.popLast(), !Task.isCancelled {
+        var remaining = inventoryLimit
+        let resourceKeys = Set(keys)
+        while remaining > 0, !Task.isCancelled, let url = codexInventory.popLast() {
             remaining -= 1
-            let url = URL(fileURLWithPath: pendingURL.path)
-            guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isSymbolicLink != true else { continue }
+            guard let values = try? url.resourceValues(forKeys: resourceKeys), values.isSymbolicLink != true else { continue }
             if values.isDirectory == true {
+                // Queue paths only. Read each entry's metadata once, when its turn arrives, even
+                // when a large directory spans multiple scans and its files change in between.
                 if let children = try? FileManager.default.contentsOfDirectory(
-                    at: url, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
+                    at: url, includingPropertiesForKeys: [], options: [.skipsHiddenFiles]
                 ) {
                     let available = max(0, 32_768 - codexInventory.count)
                     codexInventory.append(contentsOf: children.sorted { $0.path < $1.path }.suffix(available))

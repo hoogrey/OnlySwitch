@@ -1,4 +1,5 @@
 import AppKit
+import ComposableArchitecture
 import SwiftUI
 import SystemMonitor
 import Testing
@@ -18,20 +19,17 @@ struct SystemMonitorBatteryCardTests {
             )
         })
         let snapshot = try #require(history.snapshots.last)
-        let battery = try #require(snapshot.battery?.value)
+        try #require(snapshot.battery?.value != nil)
         let width = 290
         var heights: [Int] = []
         for expanded in [false, true] {
-            let details = SystemMonitorBatteryHealthView(
-                health: battery.health, history: history, isExpanded: .constant(expanded)
+            let store = Store(initialState: SystemMonitorReducer.State(
+                expandedMetrics: expanded ? [.battery] : [], snapshot: snapshot, history: history
+            )) { SystemMonitorReducer() }
+            let renderer = ImageRenderer(content: SystemMonitorPanelView(
+                store: store,
+                preferences: .init(enabledPanelMetrics: [.disk, .battery], isCompactMode: compact)
             )
-            let renderer = ImageRenderer(content: Group {
-                if compact {
-                    SystemMonitorCompactMetricView(metric: .battery, snapshot: snapshot, batteryDetails: details)
-                } else {
-                    SystemMonitorBatteryCard(battery: battery, batteryDetails: details)
-                }
-            }
             .environment(\.colorScheme, compact ? .dark : .light)
             .background(compact ? Color.black : Color.white))
             renderer.proposedSize = ProposedViewSize(width: CGFloat(width), height: nil)
@@ -65,17 +63,15 @@ struct SystemMonitorBatteryCardTests {
         ]
         var heights: [Int] = []
         for (index, history) in histories.enumerated() {
-            let details = SystemMonitorBatteryHealthView(
-                health: battery.health, history: history, isExpanded: .constant(true)
+            let store = Store(initialState: SystemMonitorReducer.State(
+                expandedMetrics: [.battery], snapshot: current, history: history
+            )) { SystemMonitorReducer() }
+            let renderer = ImageRenderer(content: SystemMonitorPanelView(
+                store: store,
+                preferences: .init(enabledPanelMetrics: [.disk, .battery], isCompactMode: compact)
             )
-            let renderer = ImageRenderer(content: Group {
-                if compact {
-                    SystemMonitorCompactMetricView(metric: .battery, snapshot: current, batteryDetails: details)
-                } else {
-                    SystemMonitorBatteryCard(battery: battery, batteryDetails: details)
-                }
-            }
-            .environment(\.colorScheme, dark ? .dark : .light))
+            .environment(\.colorScheme, dark ? .dark : .light)
+            .background(dark ? Color(white: 0.11) : Color.white))
             renderer.proposedSize = ProposedViewSize(width: 290, height: nil)
             let image = try #require(renderer.cgImage)
             #expect(image.width <= 290)

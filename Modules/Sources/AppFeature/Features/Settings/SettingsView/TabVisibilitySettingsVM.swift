@@ -75,6 +75,7 @@ extension SectionBar.Section {
         case .browser: UserDefaults.Key.showBrowserTab
         case .radio: UserDefaults.Key.showRadioTab
         case .tailscale: UserDefaults.Key.showTailscaleTab
+        case .menuBarSpacing: UserDefaults.Key.showMenuBarSpacingTab
         case .controls, .authenticator, .soundMixer: nil
         }
     }

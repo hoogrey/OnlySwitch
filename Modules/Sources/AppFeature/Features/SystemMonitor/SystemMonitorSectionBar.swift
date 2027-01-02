@@ -20,6 +20,7 @@ enum SectionBar {
         case browser
         case radio
         case tailscale
+        case menuBarSpacing
 
         /// Screenshots & Record keeps the host open unless the user opted into auto-close (issue #238).
         func allowsOutsideClickDismissal(screenshotsAutoClose: Bool) -> Bool {
@@ -49,6 +50,7 @@ enum SectionBar {
             case .browser: "Browser"
             case .radio: "Radio"
             case .tailscale: "Tailscale"
+            case .menuBarSpacing: "Menu Bar Spacing"
             }
         }
 
@@ -69,6 +71,7 @@ enum SectionBar {
             case .browser: "safari"
             case .radio: "radio"
             case .tailscale: "network"
+            case .menuBarSpacing: "arrow.left.and.right.square"
             }
         }
 
@@ -77,7 +80,7 @@ enum SectionBar {
             switch self {
             case .codexUsage: "openai_logo"
             case .claudeUsage: "claude_logo"
-            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser, .radio, .tailscale: nil
+            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser, .radio, .tailscale, .menuBarSpacing: nil
             }
         }
     }
@@ -97,6 +100,7 @@ enum SectionBar {
         browser: Bool = false,
         radio: Bool = false,
         tailscale: Bool = false,
+        menuBarSpacing: Bool = false,
         order: [Section] = Section.manageable
     ) -> [Section] {
         let isVisible: [Section: Bool] = [
@@ -105,6 +109,7 @@ enum SectionBar {
             .xcodeCleaner: xcodeCleaner, .appUninstaller: appUninstaller, .screenshots: screenshots,
             .brightness: brightness, .schedules: schedules, .browser: browser, .radio: radio,
             .tailscale: tailscale,
+            .menuBarSpacing: menuBarSpacing,
         ]
         return [.controls] + order.filter { isVisible[$0] == true }
     }
@@ -175,6 +180,11 @@ enum SystemMonitorTemperaturePresentation {
         case .unavailable:
             "Temperature unavailable".localized()
         }
+    }
+
+    /// The form that fits a tile header; `description` is what gets spoken.
+    static func short(_ celsius: Double) -> String {
+        String(format: "%.0f°C", celsius)
     }
 }
 

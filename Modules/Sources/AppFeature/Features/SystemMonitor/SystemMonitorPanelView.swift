@@ -1,4 +1,3 @@
-import AppKit
 import ComposableArchitecture
 import SwiftUI
 import SystemMonitor
@@ -7,10 +6,20 @@ import Utilities
 struct SystemMonitorPanelContainer: View {
     let isVisible: Bool
     // Defer the collector and its memory-pressure source until SwiftUI installs this host.
-    @StateObject private var store = Store(initialState: SystemMonitorReducer.State()) {
-        SystemMonitorReducer()
-    } withDependencies: {
-        $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
+    @StateObject private var store: StoreOf<SystemMonitorReducer>
+
+    init(isVisible: Bool) {
+        self.isVisible = isVisible
+        _store = StateObject(wrappedValue: Store(initialState: SystemMonitorReducer.State()) {
+            SystemMonitorReducer()
+        } withDependencies: {
+            $0.systemMonitor = MacSystemMonitorCollector.liveClient(includeBatteryHealth: true)
+        })
+    }
+
+    init(isVisible: Bool, store: @autoclosure @escaping () -> StoreOf<SystemMonitorReducer>) {
+        self.isVisible = isVisible
+        _store = StateObject(wrappedValue: store())
     }
 
     var body: some View {
@@ -22,12 +31,10 @@ struct SystemMonitorPanelContainer: View {
     }
 }
 
+/// Only shows the monitor. The owner of the store starts and stops sampling.
 struct SystemMonitorPanelView: View {
-    @Environment(\.colorScheme) private var colorScheme
     let store: StoreOf<SystemMonitorReducer>
     @State private var preferences: SystemMonitorPreferences
-    @State var hoveredProcessRow: String?
-    @FocusState var focusedProcessRow: String?
 
     init(
         store: StoreOf<SystemMonitorReducer>,
@@ -38,25 +45,25 @@ struct SystemMonitorPanelView: View {
     }
 
     var body: some View {
-        @Bindable var store = store
-
-        VStack(alignment: .leading, spacing: preferences.isCompactMode ? 6 : 12) {
+        VStack(alignment: .leading, spacing: preferences.isCompactMode ? 6 : SystemMonitorTileMetrics.spacing) {
             if let snapshot = store.snapshot {
-                ForEach(preferences.panelMetrics(for: snapshot), id: \.self) { metric in
-                    if preferences.isCompactMode {
+                if preferences.isCompactMode {
+                    ForEach(preferences.panelMetrics(for: snapshot), id: \.self) { metric in
                         SystemMonitorCompactMetricView(
-                            metric: metric,
-                            snapshot: snapshot,
-                            batteryDetails: metric == .battery ? batteryDetails(snapshot.battery, store: $store) : nil
+                            metric: metric, snapshot: snapshot,
+                            batteryDetails: metric == .battery ? batteryDetails(snapshot.battery) : nil
                         )
-                    } else {
-                        metricCard(metric, snapshot: snapshot, store: $store)
                     }
+                } else {
+                    SystemMonitorTileGrid(
+                        layout: SystemMonitorPanelLayout(metrics: preferences.panelMetrics(for: snapshot)),
+                        snapshot: snapshot,
+                        store: store
+                    )
                 }
             } else if let failure = store.lastFailure {
                 ContentUnavailableView(
-                    "System Monitor Unavailable".localized(),
-                    systemImage: "exclamationmark.triangle",
+                    "System Monitor Unavailable".localized(), systemImage: "exclamationmark.triangle",
                     description: Text(failure)
                 )
                 .frame(maxWidth: .infinity)
@@ -76,215 +83,24 @@ struct SystemMonitorPanelView: View {
             "Application unavailable".localized(),
             isPresented: Binding(
                 get: { store.processActivationFailure != nil },
-                set: { isPresented in
-                    if isPresented == false {
-                        store.send(.dismissProcessActivationFailure)
-                    }
-                }
+                set: { if !$0 { store.send(.dismissProcessActivationFailure) } }
             )
         ) {
-            Button("OK".localized()) {
-                store.send(.dismissProcessActivationFailure)
-            }
+            Button("OK".localized()) { store.send(.dismissProcessActivationFailure) }
         } message: {
             Text("The application for this process is no longer available.".localized())
         }
     }
 
-    private var processorAccent: Color {
-        colorScheme == .dark
-            ? Color(red: 0.20, green: 0.68, blue: 1)
-            : .accentColor
-    }
-
-    @ViewBuilder
-    private func metricCard(
-        _ metric: SystemMonitorMetric,
-        snapshot: SystemMonitorSnapshot,
-        store: Bindable<StoreOf<SystemMonitorReducer>>
-    ) -> some View {
-        switch metric {
-        case .cpu:
-            availabilityCard(
-                title: "CPU".localized(),
-                symbolName: "cpu",
-                availability: snapshot.cpuUsage,
-                temperature: snapshot.cpuTemperatureCelsius,
-                processor: snapshot.hardware.cpu,
-                detail: { cpuDetails(snapshot, store: store) }
-            ) { usage in
-                metricSummary(usage, history: store.wrappedValue.history.snapshots.map { $0.cpuUsage.value ?? 0 })
-            }
-        case .gpu:
-            availabilityCard(
-                title: "GPU".localized(),
-                symbolName: "rectangle.3.group",
-                availability: snapshot.gpuUsage,
-                temperature: snapshot.gpuTemperatureCelsius,
-                processor: snapshot.hardware.gpu,
-                detail: { EmptyView() }
-            ) { usage in
-                metricSummary(usage, history: store.wrappedValue.history.snapshots.map { $0.gpuUsage.value ?? 0 })
-            }
-        case .memory:
-            memoryCard(snapshot, store: store)
-        case .disk:
-            diskCard(snapshot.disks)
-        case .network:
-            networkCard(snapshot, store: store)
-        case .battery:
-            SystemMonitorBatteryCard(
-                battery: snapshot.battery?.value,
-                batteryDetails: batteryDetails(snapshot.battery, store: store)
+    private func batteryDetails(_ battery: MetricAvailability<SystemMonitorBattery>?) -> SystemMonitorBatteryHealthView? {
+        guard let battery else { return nil }
+        return SystemMonitorBatteryHealthView(
+            health: battery.value?.health,
+            history: store.history,
+            isExpanded: Binding(
+                get: { store.expandedMetrics.contains(.battery) },
+                set: { if $0 != store.expandedMetrics.contains(.battery) { store.send(.toggleExpandedMetric(.battery)) } }
             )
-        }
-    }
-
-    @ViewBuilder
-    private func availabilityCard<Detail: View, Content: View>(
-        title: String,
-        symbolName: String,
-        availability: MetricAvailability<Double>,
-        temperature: MetricAvailability<Double>,
-        processor: SystemMonitorProcessor,
-        @ViewBuilder detail: () -> Detail,
-        @ViewBuilder content: (Double) -> Content
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            metricHeader(title, symbolName: symbolName, tint: processorAccent)
-            processorDetails(processor, metricName: title)
-            switch availability {
-            case let .available(value):
-                content(value)
-                temperatureLabel(temperature)
-                detail()
-            case .unavailable:
-                Text("Unavailable".localized())
-                    .foregroundStyle(.secondary)
-                temperatureLabel(temperature)
-            }
-        }
-        .metricCardSurface()
-    }
-
-    private func metricSummary(_ usage: Double, history: [Double]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(SystemMonitorFormatter.percentage(usage))
-                    .font(.title2.bold())
-                Text("Current usage".localized())
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            ProgressView(value: usage)
-                .tint(processorAccent)
-            SystemMonitorChartView(
-                points: history,
-                tint: processorAccent,
-                accessibilityLabel: "Usage history".localized(),
-                valueDescription: SystemMonitorFormatter.percentage
-            )
-        }
-    }
-
-    private func cpuDetails(
-        _ snapshot: SystemMonitorSnapshot,
-        store: Bindable<StoreOf<SystemMonitorReducer>>
-    ) -> some View {
-        DisclosureGroup(
-            "Top Processes".localized(),
-            isExpanded: expansionBinding(for: .cpu, store: store)
-        ) {
-            processRows(snapshot.processes, metric: .cpu, store: store)
-        }
-        .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
-    }
-
-    private func memoryCard(
-        _ snapshot: SystemMonitorSnapshot,
-        store: Bindable<StoreOf<SystemMonitorReducer>>
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            metricHeader("Memory".localized(), symbolName: "memorychip", tint: .mint)
-            switch snapshot.memory {
-            case let .available(memory):
-                HStack(alignment: .firstTextBaseline) {
-                    Text(SystemMonitorFormatter.percentage(memory.usage))
-                        .font(.title2.bold())
-                    Text("%@ / %@".localizedFormat(
-                        SystemMonitorFormatter.bytes(bytes: Double(memory.usedBytes)),
-                        SystemMonitorFormatter.bytes(bytes: Double(memory.totalBytes))
-                    ))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                }
-                ProgressView(value: memory.usage)
-                    .tint(.mint)
-                SystemMonitorChartView(
-                    points: store.wrappedValue.history.snapshots.map { $0.memory.value?.usage ?? 0 },
-                    tint: .mint,
-                    accessibilityLabel: "Memory usage history".localized(),
-                    valueDescription: SystemMonitorFormatter.percentage
-                )
-                Label(
-                    SystemMonitorMemoryPressurePresentation.description(memory.pressure),
-                    systemImage: memoryPressureSymbol(memory.pressure)
-                )
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                DisclosureGroup(
-                    "Top Processes".localized(),
-                    isExpanded: expansionBinding(for: .memory, store: store)
-                ) {
-                    processRows(snapshot.processes, metric: .memory, store: store)
-                }
-                .disclosureGroupStyle(FullWidthDisclosureGroupStyle())
-            case .unavailable:
-                Text("Unavailable".localized()).foregroundStyle(.secondary)
-            }
-        }
-        .metricCardSurface()
-    }
-
-    private func diskCard(_ disks: [SystemMonitorDisk]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            metricHeader("Disk".localized(), symbolName: "internaldrive", tint: .orange)
-            if disks.isEmpty {
-                Text("Unavailable".localized()).foregroundStyle(.secondary)
-            } else {
-                ForEach(disks) { disk in
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack {
-                            Text(disk.name).lineLimit(1)
-                            Spacer()
-                            Text(SystemMonitorFormatter.percentage(disk.usage))
-                                .foregroundStyle(.secondary)
-                        }
-                        ProgressView(value: disk.usage).tint(.orange)
-                        Text("%@ / %@".localizedFormat(
-                            SystemMonitorFormatter.bytes(bytes: Double(disk.usedBytes)),
-                            SystemMonitorFormatter.bytes(bytes: Double(disk.totalBytes))
-                        ))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .metricCardSurface()
-    }
-
-    func metricHeader(_ title: String, symbolName: String, tint: Color) -> some View {
-        Label {
-            Text(title)
-                .font(.headline)
-        } icon: {
-            Image(systemName: symbolName)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(tint)
-                .frame(width: 28, height: 28)
-                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
-                .accessibilityHidden(true)
-        }
+        )
     }
 }

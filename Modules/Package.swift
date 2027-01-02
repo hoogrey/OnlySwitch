@@ -14,6 +14,7 @@ let package = Package(
         .library(name: "AudioVisualizer", targets: ["AudioVisualizer"]),
         .library(name: "DisplayDDC", targets: ["DisplayDDC"]),
         .library(name: "DisplayBrightness", targets: ["DisplayBrightness"]),
+        .library(name: "MenuBarSpacing", targets: ["MenuBarSpacing"]),
         .library(name: "Tailscale", targets: ["Tailscale"]),
         .library(name: "XcodeCleaner", targets: ["XcodeCleaner"]),
         .library(name: "AppUninstaller", targets: ["AppUninstaller"]),
@@ -144,7 +145,7 @@ let package = Package(
             name: "AppFeature",
             dependencies: [
                 "Aphrodite", "AppUninstaller", "AudioVisualizer", "Authenticator", "CPlaybackTap", "Defines", "Design", "DesktopPet",
-                "DisplayBrightness", "DisplayDDC", "Extensions", "Networking", "OnlyAgent", "OnlyControl",
+                "DisplayBrightness", "DisplayDDC", "Extensions", "MenuBarSpacing", "Networking", "OnlyAgent", "OnlyControl",
                 "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore", "PureColorView",
                 "RadioBrowser", "RemoteCore", "RemoteTransport", "Scheduler", "ScreenGuide", "Screenshots", "ScriptEditor",
                 "SoundMixerEQ", "StickerView", "Switches", "SystemMonitor", "Tailscale", "Utilities", "WebBrowser",
@@ -171,7 +172,7 @@ let package = Package(
             dependencies: [
                 "PureColorView",
                 "AppFeature", "Aphrodite", "AudioVisualizer", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
-                "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore",
+                "MenuBarSpacing", "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore",
                 "RemoteCore", "RemoteTransport", "ScreenGuide", "Screenshots", "SoundMixerEQ", "Switches", "SystemMonitor",
                 "Tailscale", "Utilities",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -183,8 +184,7 @@ let package = Package(
                 // Never members of the old OnlySwitchTests Xcode target; kept out to preserve the suite.
                 "CodexUsageIntegrationTests.swift",
                 "EverySwitchTests.swift",
-                "OnlySwitchListSectionTests.swift",
-                "SystemMonitor/SystemMonitorLocalizationTests.swift"
+                "OnlySwitchListSectionTests.swift"
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
@@ -221,6 +221,8 @@ let package = Package(
         .target(name: "DisplayDDC"),
         .target(name: "DisplayBrightness", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),
         .testTarget(name: "DisplayBrightnessTests", dependencies: ["DisplayBrightness", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
+        .target(name: "MenuBarSpacing", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),
+        .testTarget(name: "MenuBarSpacingTests", dependencies: ["MenuBarSpacing", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .testTarget(name: "DisplayDDCTests", dependencies: ["DisplayDDC"]),
         .testTarget(name: "SoundMixerEQTests", dependencies: ["SoundMixerEQ", "CSoundMixerEQ", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .target(name: "Tailscale", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),

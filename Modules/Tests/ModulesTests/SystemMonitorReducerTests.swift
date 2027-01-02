@@ -4,6 +4,43 @@ import SystemMonitor
 import Testing
 
 struct SystemMonitorReducerTests {
+    @MainActor
+    @Test func independentRootMonitorsDoNotCancelEachOther() async throws {
+        let firstStarts = LockIsolated(0)
+        let firstEnds = LockIsolated(0)
+        let secondStarts = LockIsolated(0)
+        let secondEnds = LockIsolated(0)
+        func makeStore(_ starts: LockIsolated<Int>, _ ends: LockIsolated<Int>) -> StoreOf<SystemMonitorReducer> {
+            Store(initialState: .init()) { SystemMonitorReducer() } withDependencies: {
+                $0.systemMonitor.snapshots = {
+                    starts.withValue { $0 += 1 }
+                    return AsyncThrowingStream { continuation in
+                        continuation.onTermination = { _ in ends.withValue { $0 += 1 } }
+                    }
+                }
+            }
+        }
+        func waitUntil(_ condition: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(5)
+            while !condition() {
+                try #require(ContinuousClock.now < deadline, "Timed out waiting for monitor stream")
+                try await Task.sleep(for: .milliseconds(5))
+            }
+        }
+        let first = makeStore(firstStarts, firstEnds)
+        let second = makeStore(secondStarts, secondEnds)
+        first.send(.visibilityChanged(true))
+        try await waitUntil { firstStarts.value == 1 }
+        second.send(.visibilityChanged(true))
+        try await waitUntil { secondStarts.value == 1 }
+        #expect(firstEnds.value == 0, "Starting another host must not cancel the first")
+        first.send(.visibilityChanged(false))
+        try await waitUntil { firstEnds.value == 1 }
+        #expect(secondEnds.value == 0, "Hiding one host must not cancel the other")
+        second.send(.visibilityChanged(false))
+        try await waitUntil { secondEnds.value == 1 }
+    }
+
     @Test func formatsNetworkRateUsingBinaryUnits() {
         #expect(SystemMonitorFormatter.rate(bytesPerSecond: 1_536) == "1.5 KB/s")
     }

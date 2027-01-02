@@ -24,7 +24,9 @@ extension StatusBarController {
             ownBundleIdentifier: { Bundle.main.bundleIdentifier },
             source: source
         )
-        let nativeApplier = MenuBarClientCoreVisibilityApplier(bridge: privateMenuBarBridge)
+        let nativeApplier = MenuBarClientCoreVisibilityApplier(
+            bridge: LoggingMenuBarBridge(wrapping: privateMenuBarBridge)
+        )
         nativeVisibilityApplier = nativeApplier
         menuBarIconHidingCoordinator = MenuBarIconHidingCoordinator(
             nativeApplier: nativeApplier,
@@ -80,6 +82,26 @@ extension StatusBarController {
             self.secondRow?.cancel()
             try await self.menuBarIconHidingCoordinator.setCollapsed(isCollapsed)
         }
+        observeMenuBarInterruptions()
+    }
+
+    private func observeMenuBarInterruptions() {
+        // The legacy spacer has no watchdog that sleep or lock could mislead.
+        guard menuBarIconHidingCoordinator.backend == .nativeVisibilityAssertion else { return }
+        let monitor = MenuBarSessionMonitor(
+            onSuspend: { [weak self] in
+                self?.menuBarIconHidingCoordinator.suspendControlMonitoring()
+            },
+            onSettled: { [weak self] in
+                self?.menuBarIconHidingCoordinator.resumeControlMonitoring()
+                guard self?.menubarCollaspable == true else { return }
+                if await HideMenubarIconsSwitch.shared.restoreAfterInterruption() {
+                    Logger.statusBar.info("Hid menu bar icons again after an interruption")
+                }
+            }
+        )
+        monitor.startObserving()
+        menuBarSessionMonitor = monitor
     }
 
     /// The collapse state a click on the marker asks for, or nil when the click changes nothing.

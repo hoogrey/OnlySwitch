@@ -8,6 +8,16 @@ OnlySwitch Local ist ein macOS-Menüleistenprogramm auf Grundlage von [OnlySwitc
 
 ## Local im Überblick
 
+### Neu in 3.19.0
+
+- Der **Systemmonitor** zeigt in zwei Spalten die Auslastung einzelner CPU-Kerne, verfügbare GPU-Statistiken und die Prozesse mit dem größten Speicherbedarf. Netzwerkdetails, Batteriezustand und die letzten 60 Leistungsmesswerte lassen sich aufklappen. Ein Klick auf die gemeinsame Menüleistenanzeige öffnet den Monitor. Ist der Tab ausgeblendet, öffnet oder schließt der Klick nur das Fenster. Nach dem Schließen endet die Messung für das jeweilige Fenster. Sichtbare Statusmodule werden weiter aktualisiert.
+- Den **Symbolabstand** kannst du im neuen Tab, in den Einstellungen zum Ausblenden der Menüleistensymbole oder in Only Control auf 0 bis 24 Punkte einstellen (Standard 16). Für die Suche nach Apps mit Menüleistensymbolen ist der Zugriff auf die Bedienungshilfen erforderlich. Der Regler funktioniert auch ohne diese Berechtigung. OnlySwitch startet ausgewählte Apps erst nach Bestätigung neu. Der eigene Neustart erfordert eine separate Bestätigung. Systemsymbole übernehmen den Abstand bei der nächsten Anmeldung.
+- Die **zweite Zeile** bleibt nach dem Klick geöffnet und zeigt unterstützte Menüs unter dem jeweiligen Symbol. Unter macOS 27 bleiben Symbole nach Ruhezustand und Bildschirmsperre ausgeblendet. Wenn OnlySwitch beim Ausblenden der Notch den Menüleistenhintergrund ausschaltet, stellt es ihn beim Entfernen des Streifens oder beim Beenden wieder her.
+
+Das Desktop-Haustier fragt Wiedergabedaten und Sitzungsprotokolle seltener ab. Die Dock-Schallwelle läuft mit 20 Bildern pro Sekunde. Die Version behebt außerdem die fehlerhafte Erkennung des Stromsparmodus auf einigen Macs, einen Absturz beim Abbrechen einer Passwortabfrage und ein Problem beim Beenden nach dem Herunterladen eines Updates.
+
+![Systemmonitor in 3.19.0 mit Beispieldaten zu CPU, GPU, Arbeitsspeicher, Festplatte, Batterie und Netzwerk](doc/images/local/de/monitor.png)
+
 ### Neu in 3.18.0
 
 - **Codex-Nutzung** und die Karten in Only Control zeigen bei Pro zuerst das Wochenlimit, bei Plus und Standard Business das Fünfstundenlimit und bei verbrauchsabhängiger Abrechnung das Guthaben. Es erscheinen nur gemeldete Limits. Bei Abos stehen Guthaben und Limit-Zurücksetzungen unter „Zusätzliche Nutzung“, auch wenn der gemeldete Wert null ist.
@@ -143,7 +153,7 @@ Einige Funktionen benötigen macOS-Berechtigungen, externe Apps oder Netzwerkdie
 
 ## Installation und Updates
 
-Der aktuelle Quellcode ergibt **3.18.0 (Build 351)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
+Der aktuelle Quellcode ergibt **3.19.0 (Build 352)**. Die Downloadseite enthält die zuletzt veröffentlichte Version. Die veröffentlichten Pakete unterstützen **macOS 14 oder neuer** auf Apple silicon und Intel.
 
 1. Öffne die [aktuelle Local-Version](https://github.com/hoogrey/OnlySwitch/releases/latest) und lade unter Assets das DMG oder ZIP herunter. Dort liegt auch `SHA256SUMS.txt`.
 2. Ziehe **Only Switch Local.app** in „Programme“ und starte die App. Sie kann neben der offiziellen App installiert werden.
@@ -159,7 +169,7 @@ Ab 3.9.2 verwenden die Pakete ein festes selbstsigniertes Zertifikat ohne Apple-
 
 ![Über-Seite von OnlySwitch Local](doc/images/local/de/about.png)
 
-*Die Über-Seite in Local 3.18.0 (Build 351) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
+*Die Über-Seite in Local 3.19.0 (Build 352) zeigt die installierte Version und den Versionsverlauf zum Aufnahmezeitpunkt vor der Veröffentlichung.*
 
 ## Daten und Migration
 

@@ -146,7 +146,7 @@ struct DisclosureHitAreaTests {
         #expect(height > 40)
         let window = makeWindow(panel)
         defer { window.close() }
-        let y = height - 15 - 14 - 11
+        let y = height - 15 - SystemMonitorTileMetrics.padding - 11
         for x in [CGFloat(69), 248] {
             try click(window: window, hostPoint: NSPoint(x: x, y: y))
             #expect(store.expandedMetrics == [metric])
@@ -191,7 +191,8 @@ struct DisclosureHitAreaTests {
                 if compact {
                     SystemMonitorCompactMetricView(metric: .battery, snapshot: snapshot, batteryDetails: details)
                 } else {
-                    SystemMonitorBatteryCard(battery: battery, batteryDetails: details)
+                    details.systemMonitorTileSurface()
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(width: 290)
@@ -206,8 +207,8 @@ struct DisclosureHitAreaTests {
         renderer.proposedSize = ProposedViewSize(width: 290, height: nil)
         renderer.scale = 1
         let image = try #require(renderer.cgImage)
-        let horizontal: CGFloat = compact ? 12 : 14
-        let bottom: CGFloat = compact ? 9 : 14
+        let horizontal: CGFloat = compact ? 12 : SystemMonitorTileMetrics.padding
+        let bottom: CGFloat = compact ? 9 : SystemMonitorTileMetrics.padding
         let height = CGFloat(image.height)
         #expect(height > bottom + 16, "The collapsed card must have a measurable height")
         return CGRect(x: horizontal, y: height - bottom - 16,

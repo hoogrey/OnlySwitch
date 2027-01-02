@@ -168,6 +168,34 @@ struct DesktopPetAgentLogMonitorTests {
         #expect(URL(fileURLWithPath: started.sessionID).resolvingSymlinksInPath().path == oldPartition.resolvingSymlinksInPath().path)
     }
 
+    @Test func largeHistoryStopsAtTheEntryBudgetAndResumesInsideTheSameFolder() async throws {
+        let fixture = try AgentLogFixture()
+        let older = fixture.roots.codex.appendingPathComponent("2025")
+        for name in ["a", "b"] {
+            try fixture.write(codex("task_started", at: 1),
+                              to: older.appendingPathComponent(name + ".jsonl"), modified: now)
+        }
+        // The first pass can inspect the root, the subdirectory and exactly one file.
+        let monitor = DesktopPetAgentLogMonitor(roots: fixture.roots, startedAt: now, inventoryLimit: 3)
+        let first = await monitor.scan(at: now.addingTimeInterval(1))
+        let second = await monitor.scan(at: now.addingTimeInterval(3))
+        let starts = [first, second].map { $0.events.filter { $0.kind == .started } }
+        #expect(starts.map(\.count) == [1, 1])
+        #expect(Set(starts.flatMap { $0 }.map(\.sessionID)).count == 2)
+    }
+
+    @Test func oldCodexSessionResumedAfterTheFirstInventoryIsDiscoveredByTheNextOne() async throws {
+        let fixture = try AgentLogFixture()
+        let oldPartition = fixture.roots.codex.appendingPathComponent("2025/01/02/resumed.jsonl")
+        try fixture.write("", to: oldPartition, modified: now.addingTimeInterval(-48 * 60 * 60))
+        let monitor = DesktopPetAgentLogMonitor(roots: fixture.roots, startedAt: now)
+        #expect(await monitor.scan(at: now).events.isEmpty)
+
+        try fixture.append(codex("task_started", at: 1), to: oldPartition, modified: now.addingTimeInterval(1))
+        let update = await monitor.scan(at: now.addingTimeInterval(20))
+        #expect(update.events.filter { $0.kind == .started }.count == 1)
+    }
+
     @Test func resumedPartitionRefreshesMetadataAcrossRepeatedAppendsAndDeletion() async throws {
         let fixture = try AgentLogFixture()
         let oldPartition = fixture.roots.codex.appendingPathComponent("2025/01/02/resumed.jsonl")

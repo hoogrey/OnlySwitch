@@ -82,9 +82,11 @@ final class MenuBarIconHidingCoordinator {
     var controlsVisible: (() async -> Bool)?
     var controlsPresent: (() async -> Bool)?
     var onControlLoss: (() -> Void)?
+    private let monitorClock: any Clock<Duration>
     private var monitor: Task<Void, Never>?
     private var monitorID: UUID?
     private var missedControls = false
+    private var isMonitoringSuspended = false
     var prepareInventory: ((Set<String>?) async -> [MenuBarRowItem])?
     var publishInventory: (([MenuBarRowItem]) -> Void)?
     // nil distinguishes a pending startup restore from a confirmed temporary reveal.
@@ -98,8 +100,10 @@ final class MenuBarIconHidingCoordinator {
         },
         nativeApplier: MenuBarVisibilityApplying,
         legacyApplier: MenuBarVisibilityApplying,
-        visibleItemResolver: MenuBarVisibleItemResolving
+        visibleItemResolver: MenuBarVisibleItemResolving,
+        monitorClock: any Clock<Duration> = ContinuousClock()
     ) {
+        self.monitorClock = monitorClock
         self.operatingSystemMajorVersion = operatingSystemMajorVersion
         self.nativeApplier = nativeApplier
         self.legacyApplier = legacyApplier
@@ -115,14 +119,15 @@ final class MenuBarIconHidingCoordinator {
     }
 
     private func startMonitoring() {
-        guard backend == .nativeVisibilityAssertion, controlsPresent != nil else { return }
+        guard !isMonitoringSuspended,
+              backend == .nativeVisibilityAssertion, controlsPresent != nil else { return }
         let id = UUID()
         monitorID = id
-        monitor = Task { [weak self] in
+        monitor = Task { [weak self, monitorClock] in
             var delay = Duration.seconds(1)
             while !Task.isCancelled {
                 do {
-                    try await Task.sleep(for: delay)
+                    try await monitorClock.sleep(for: delay)
                 } catch { return }
                 guard self?.monitorID == id else { return }
                 await self?.verifyControlVisibility()
@@ -138,23 +143,42 @@ final class MenuBarIconHidingCoordinator {
         missedControls = false
     }
 
+    /// Stops control monitoring, and keeps it stopped across new collapses, until `resumeControlMonitoring()`.
+    func suspendControlMonitoring() {
+        isMonitoringSuspended = true
+        stopMonitoring()
+    }
+
+    /// Allows control monitoring again after `suspendControlMonitoring()`, restarting it if the bar is collapsed.
+    func resumeControlMonitoring() {
+        guard isMonitoringSuspended else { return }
+        isMonitoringSuspended = false
+        if appliedCollapse == true {
+            startMonitoring()
+        }
+    }
+
     func verifyControlVisibility() async {
         guard let id = monitorID else { return }
         await gate.acquire()
         // A queued sample must never affect a replacement assertion.
         if !Task.isCancelled, id == monitorID, appliedCollapse == true,
            backend == .nativeVisibilityAssertion, let controlsPresent {
-            if await controlsPresent() {
-                missedControls = false
-            } else if missedControls {
-                await nativeApplier.applyExpansion()
-                stopMonitoring()
-                appliedCollapse = false
-                collapseAllowlist = nil
-                publishInventory?([])
-                onControlLoss?()
-            } else {
-                missedControls = true
+            let isPresent = await controlsPresent()
+            // Monitoring may have been suspended or replaced while reading, which makes the sample meaningless.
+            if id == monitorID {
+                if isPresent {
+                    missedControls = false
+                } else if missedControls {
+                    await nativeApplier.applyExpansion()
+                    stopMonitoring()
+                    appliedCollapse = false
+                    collapseAllowlist = nil
+                    publishInventory?([])
+                    onControlLoss?()
+                } else {
+                    missedControls = true
+                }
             }
         }
         await gate.release()
@@ -165,7 +189,12 @@ final class MenuBarIconHidingCoordinator {
     }
 
     func temporary(_ collapsed: Bool, id: UUID, session: MenuBarInteractionSession) async throws {
-        try await transition(collapsed) { session.accepts(id) && !Task.isCancelled }
+        try await temporary(collapsed) { session.accepts(id) && !Task.isCancelled }
+    }
+
+    /// Changes visibility without touching the collapse preference, only while `isValid` holds.
+    func temporary(_ collapsed: Bool, isValid: () -> Bool) async throws {
+        try await transition(collapsed, valid: isValid)
     }
 
     private func transition(_ collapsed: Bool, valid: () -> Bool) async throws {

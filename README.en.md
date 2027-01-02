@@ -8,6 +8,16 @@ OnlySwitch Local is a macOS menu-bar utility based on [OnlySwitch](https://githu
 
 ## Local highlights
 
+### New in 3.19.0
+
+- **System Monitor** shows per-core CPU load, available GPU statistics and the largest processes by memory in a two-column layout. Expand network details or battery health to view more information, including the latest 60 power samples. Click the combined menu bar indicator to open the monitor. If its tab is hidden, clicking only opens or closes the panel. Closing a panel stops its sampling while visible status modules keep updating.
+- **Menu Bar Spacing** is available as a tab, under Settings → Hide Menu Bar Icons, and as an Only Control module. Set the spacing from 0 to 24 points (default 16). OnlySwitch needs Accessibility access to find apps with menu bar icons. The slider works without this access. OnlySwitch asks before restarting selected apps and confirms its own relaunch separately. System icons update at the next login.
+- **The second row** stays open after a click and shows supported menus below their icons. On macOS 27, hiding resumes after sleep or screen lock. Hide Notch can turn off the system menu bar background temporarily and restores it when the strip is removed or OnlySwitch quits, provided the app turned it off.
+
+The desktop pet makes fewer player and session log reads. The Dock sound wave runs at 20 fps. This release also fixes Low Power Mode detection on some Macs, a crash when a password prompt is cancelled and a hang on quit after downloading an update.
+
+![System Monitor in 3.19.0 with sample CPU, GPU, memory, disk, battery and network data](doc/images/local/en/monitor.png)
+
 ### New in 3.18.0
 
 - **Codex Usage** and the Only Control cards prioritize the weekly limit for Pro, the five-hour limit for Plus and standard Business, and the credit balance for usage-based billing. Only reported limits appear. On subscription plans, the page groups the credit balance and limit resets under “Extra usage”, including reported zeros.
@@ -143,7 +153,7 @@ Some features require macOS permissions, external apps or network services. The 
 
 ## Install and update
 
-This source tree builds **3.18.0 (Build 351)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
+This source tree builds **3.19.0 (Build 352)**. The download page offers the latest published release. Release packages support **macOS 14 or later** on Apple silicon and Intel.
 
 1. Open the [latest Local release](https://github.com/hoogrey/OnlySwitch/releases/latest) and download the DMG or ZIP from Assets. `SHA256SUMS.txt` is also available there.
 2. Drag **Only Switch Local.app** to Applications and launch it. It can coexist with the official app.
@@ -159,7 +169,7 @@ Starting with 3.9.2, releases use a fixed self-signed certificate without Apple 
 
 ![OnlySwitch Local About page](doc/images/local/en/about.png)
 
-*About in Local 3.18.0 (Build 351) shows the installed version and the release history available when the screenshot was taken, before publication.*
+*About in Local 3.19.0 (Build 352) shows the installed version and the release history available when the screenshot was taken, before publication.*
 
 ## Data and migration
 

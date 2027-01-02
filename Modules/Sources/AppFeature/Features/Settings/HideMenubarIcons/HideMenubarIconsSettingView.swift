@@ -30,7 +30,7 @@ struct HideMenubarIconsSettingView: View {
                 .padding(.vertical)
 
             if vm.showsNativeVisibilityLimitation {
-                Text("On macOS 27, hiding icons requires Accessibility permission and may be unavailable after a macOS update.".localized())
+                Text(vm.permissionRequirementKey.localized())
                     .padding(.horizontal, 5)
                     .padding(.bottom)
 
@@ -44,12 +44,13 @@ struct HideMenubarIconsSettingView: View {
                     Toggle("Show hidden icons in a second row".localized(), isOn: $vm.usesSecondRow)
                         .toggleStyle(.switch)
                         .settingsTarget("Show hidden icons in a second row")
-                    Text("Second Row uses Accessibility to find and open menu bar icons.".localized())
+                    Text(vm.secondRowExplanationKey.localized())
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     if vm.needsAccessibility {
-                        Text("Allow Accessibility access and try again.".localized())
+                        Text(vm.permissionRetryKey.localized())
                             .foregroundStyle(.orange)
+                        Button("Open System Settings".localized(), action: vm.openPermissionSettings)
                     }
                     if vm.usesSecondRow {
                         iconCaptureSettings
@@ -76,6 +77,12 @@ struct HideMenubarIconsSettingView: View {
 
             }.padding(.horizontal)
 
+            Divider()
+            DisclosureGroup("Menu Bar Spacing".localized()) {
+                MenuBarSpacingPanel(compact: true, managesScrolling: false)
+            }
+            .settingsTarget("Menu Bar Spacing")
+            .padding()
         }
     }
 

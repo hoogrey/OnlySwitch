@@ -1,4 +1,43 @@
-# OnlySwitch Local 3.18.0 validation
+# OnlySwitch Local validation
+
+## 3.19.0 coverage
+
+Run the focused menu bar and System Monitor tests from the repository root. These commands do not install the app. They use the macOS 14 deployment target and the existing Xcode scheme. The build directory can be changed to an isolated location.
+
+```sh
+xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath build/validation-319 -skipMacroValidation \
+  -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES \
+  -only-testing:MenuBarSpacingTests \
+  -only-testing:AppFeatureTests/MenuBarControlMonitoringSuspensionTests \
+  -only-testing:AppFeatureTests/MenuBarInterruptionRestoreTests \
+  -only-testing:AppFeatureTests/MenuBarSessionMonitorTests \
+  -only-testing:AppFeatureTests/CPUCoreTopologyTests \
+  -only-testing:AppFeatureTests/CPUCoreUsageSamplerTests \
+  -only-testing:AppFeatureTests/SystemMonitorPanelLayoutTests \
+  -only-testing:AppFeatureTests/SystemMonitorPanelVisibilityTests \
+  -only-testing:AppFeatureTests/OnlyControlMonitorTabSwitchTests \
+  -only-testing:AppFeatureTests/DockSoundWaveTests test
+```
+
+Run the live second-row timing tests separately, as in the Local build workflow.
+
+```sh
+xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
+  -configuration Debug -destination 'platform=macOS,arch=arm64' \
+  -derivedDataPath build/validation-319 -skipMacroValidation \
+  -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES \
+  -only-testing:AppFeatureTests/MenuBarSecondRowTests test
+```
+
+The spacing tests cover value limits, persistence, permission-independent slider use and confirmation before restarting apps. Monitor tests cover core topology and load, panel layout and stopping or resuming sampling with visibility. Second-row and interruption tests exercise menu-bar behavior; Dock sound-wave tests cover its timing. These are test targets and cases to run, not a record of a particular run.
+
+On a target Mac, also check the combined indicator with the monitor tab visible and hidden, spacing with and without Accessibility access, and the selected-app restart confirmation. Check supported second-row menus, sleep and lock recovery on macOS 27, and restoration of the menu-bar background after Hide Notch. These OS and app interactions cannot be established by injected tests alone.
+
+The 3.19.0 README captures use the production System Monitor view with synthetic readings and the About view with the public release history available before publication.
+
+## 3.18.0 validation
 
 The macOS scheme targets macOS 14. Use Xcode 27.3 from the repository root. The focused tests below use the scheme's package graph and a separate build directory. They do not install the app.
 
@@ -38,7 +77,7 @@ xcodebuild -project OnlySwitch.xcodeproj -scheme OnlySwitch \
   -disableAutomaticPackageResolution CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES test
 ```
 
-The Codex tests use synthetic accounts to check quota durations, weekly-only Pro, subscription ordering, extra credits, reset counts and Only Control summaries. The README shows actual 3.18.0 views rendered with sample usage data. About shows build 351 and the public history before release. Microphone behavior, provider authorization and physical devices need separate checks.
+The Codex tests use synthetic accounts to check quota durations, weekly-only Pro, subscription ordering, extra credits, reset counts and Only Control summaries. At the 3.18.0 release, the README showed actual views rendered with sample usage data; its About image showed build 351 and the public history before release. Microphone behavior, provider authorization and physical devices need separate checks.
 
 ## Regression cases
 

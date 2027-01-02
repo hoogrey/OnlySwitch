@@ -214,6 +214,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         guard !isStoppingRemoteAccess else { return .terminateLater }
         isStoppingRemoteAccess = true
         Task {
+            // Finish reopening any apps the user asked us to restart before quitting.
+            await MenuBarRestarts.finishBeforeTermination()
             await remoteAccessController.stopForTermination()
             didStopRemoteAccess = true
             sender.reply(toApplicationShouldTerminate: true)
